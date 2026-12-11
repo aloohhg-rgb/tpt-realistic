@@ -11,7 +11,7 @@
 // pigment and sunscreen; amphoteric, so it dissolves in
 // BOTH acid and strong alkali:
 //     ZnO + 2 HCl -> ZnCl2 + H2O
-// (ZNOX becomes SALT, ACID becomes WATR; 1/50)
+// (ZNOX becomes ZNCL, ACID becomes WATR; 1/50)
 //     ZnO + 2 KOH + H2O -> K2[Zn(OH)4]
 // (ZNOX becomes SALT as a zincate proxy, KOH/BASE becomes
 // WATR; 1/100 — slower, needs concentrated alkali).
@@ -87,11 +87,11 @@ static int update(UPDATE_FUNC_ARGS)
 				if (!r)
 					continue;
 				auto rt = TYP(r);
-				// ZnO + 2 HCl -> ZnCl2 + H2O (amphoteric, acid side).
+				// ZnO + 2 HCl -> ZnCl2 (ZNCL, v0.22) + H2O.
 				if (rt==PT_ACID && sim->rng.chance(1, 50))
 				{
-					//@ ZNOX + ACID -> SALT + WATR
-					sim->part_change_type(i,x,y,PT_SALT);
+					//@ ZNOX + ACID -> ZNCL + WATR
+					sim->part_change_type(i,x,y,PT_ZNCL);
 					sim->part_change_type(ID(r),x+rx,y+ry,PT_WATR);
 					return 0;
 				}

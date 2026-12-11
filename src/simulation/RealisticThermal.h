@@ -367,6 +367,16 @@ inline const ThermalProps *PropsForType(int type)
 		{ PT_HQON, { 1330.0f, 1200.0f,  0.15f, kNoTransitionC, kNoTransitionC } }, // hydroquinone
 		{ PT_GELT, { 1300.0f, 1500.0f,  0.15f, kNoTransitionC, kNoTransitionC } }, // gelatin
 		{ PT_FILM, { 1350.0f, 1300.0f,  0.15f, kNoTransitionC, kNoTransitionC } }, // photographic film
+		// v0.22 battery elements (battery-materials/CRC references,
+		// 2-3 s.f.; powder-effective k, ELYT liquid, SEPR bulk).
+		{ PT_LICO, { 5050.0f,  850.0f,  1.0f,  kNoTransitionC, kNoTransitionC } }, // lithium cobalt oxide
+		{ PT_LIFP, { 3600.0f,  900.0f,  1.0f,  kNoTransitionC, kNoTransitionC } }, // lithium iron phosphate
+		{ PT_LIPF, { 2840.0f, 1000.0f,  0.5f,  kNoTransitionC, kNoTransitionC } }, // lithium hexafluorophosphate
+		{ PT_ELYT, { 1200.0f, 1800.0f,  0.15f, kNoTransitionC, kNoTransitionC } }, // Li-ion electrolyte
+		{ PT_PBSU, { 6290.0f,  360.0f,  0.5f,  kNoTransitionC, kNoTransitionC } }, // lead sulfate
+		{ PT_ZNCL, { 2910.0f,  730.0f,  0.5f,  kNoTransitionC, kNoTransitionC } }, // zinc chloride
+		{ PT_NIOH, { 4100.0f,  900.0f,  0.5f,  kNoTransitionC, kNoTransitionC } }, // nickel hydroxide
+		{ PT_SEPR, {  900.0f, 1900.0f,  0.1f,  kNoTransitionC, kNoTransitionC } }, // polyolefin separator (bulk)
 		// NOT in the table (deliberate): FIRE / PLSM / SMKE / EXOT.
 		// Their vanilla HeatConduct (88 / 5 / 88 / 250) makes the
 		// fallback give them metal-like k, which is wrong for a gas

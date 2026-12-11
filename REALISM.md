@@ -3587,3 +3587,97 @@ the HasDaylight proxy (no light field, no dose
 accumulation — latent image is compressed into
 fogging/development), and developed silver on FILM
 is a SOOT image proxy.
+
+## Round 22 — 8 new elements, 70 reactions, batteries + thermal runaway (v0.22)
+
+Full table, equations, sources, proxies, dead-gate
+check and test numbers in
+[REALISM-elements-v22.md](sandbox://workspace/tpt-realistic/REALISM-elements-v22.md).
+
+### 22.1 New elements (8, IDs 356–363) and reactions (70)
+
+| ID | Element | Type | Key real properties |
+|----|---------|------|---------------------|
+| 356 | LICO — lithium cobalt oxide | powder | LiCoO2 cathode, releases O2 above ~200 °C |
+| 357 | LIFP — lithium iron phosphate | powder | LiFePO4 cathode, phosphate-bound O, stable |
+| 358 | LIPF — lithium hexafluorophosphate | powder | electrolyte salt, hydrolyses to HF |
+| 359 | ELYT — Li-ion electrolyte | liquid | LiPF6/carbonate, flammable, vents hot |
+| 360 | PBSU — lead sulfate | powder | discharged lead-acid plate, acid-insoluble |
+| 361 | ZNCL — zinc chloride | powder | Leclanché electrolyte, deliquescent |
+| 362 | NIOH — nickel hydroxide | powder | NiMH/NiCd cathode, dehydrates to NiO |
+| 363 | SEPR — separator membrane | solid | PE/PP, melts shut ~135 °C (shutdown) |
+
+70 reactions (63 in the new elements, ELYT 7 and 8
+each for the rest, + 7 integration in COBT/FERO/PHAC/
+LEAD/ZINC/NICK/PPRO; PBOX/ZNOX/ZINC precipitate
+products upgraded SALT -> PBSU/ZNCL, not counted),
+all temperature gates verified reachable (v0.7
+dead-gate rule; ITH powders/solid, ELYT 450 K
+transition above its gates, formation gates below
+product decomposition gates, molten LITH/ZINC/ALUM
+accepted as LAVA(ctype)).
+
+### 22.2 Thermal-runaway ladder (system deepened)
+
+The chain reaches stored electrochemical energy.
+Charged LICO releases O2 at 480 K (1/50) and oxidises
+ELYT at 420 K (1/20); LIFP's phosphate-bound oxygen
+holds to 700 K (1/200) and barely attacks ELYT —
+the LCO-vs-LFP safety contrast as a rate table. SEPR
+melts shut at 430 K before either cathode runs away,
+LIPF decomposes at 450 K, ELYT vents at 420 K: the
+runaway sequence in temperature order. Moisture
+hydrolyses LIPF/ELYT to HFAC; PBSU ignores acid and
+ZNCL deliquesces to BRIN. Lead-acid discharge makes
+PBSU at both plates, smelting returns LEAD; NIOH
+oxidises to the NiOOH proxy (charging); acid leaching
+and carbothermal reduction recycle LICO/LIFP to
+COBT/IRON. Neutral parcels, no pH change; thermal
+table gained the 8 v0.22 rows. Reaction-site
+arithmetic only.
+
+### 22.3 Build + headless tests (v0.22)
+
+- **Build:** Meson `-Dstatic=prebuilt` (v0.17
+  workaround, `/tmp/luapc` present), `ninja -j1
+  powder`: **596/596, exit 0, 13m33s, binary 55 MB**
+  (two incremental rebuilds for formation-rate tuning,
+  exit 0). Runtime IDs LICO 356 … SEPR 363.
+- **New-elements scene** (`run-v22-new/`, Xvfb):
+  frame 1200, "done", no crash; totals 28494 ->
+  19241 (600) -> 18778 (1200); all 8 present at
+  frame 1. Hot-block contrast: LICO 2728 -> 1574
+  with O2 529 (runaway release) vs LIFP 2729 -> 2130
+  (phosphate stability), ELYT 3144 -> 251 (venting/
+  hydrolysis/SEI), LIPF -> 852 with HFAC formed,
+  PBSU -> 2439 (acid-insoluble persistence), ZNCL
+  -> 1322 with BRIN 419 (deliquescence), NIOH ->
+  2127, SEPR -> 586 with POLY 40 (shutdown/ageing),
+  SALT 2984, ZNOX 335, LEAD 31. Screenshot
+  `screenshot-v22-600.png`. Caveat: powders fall and
+  rows mix.
+- **Micro scene** (`run-v22-micro/`, frame 300,
+  "done"): hot LICO 683 -> 51 vs LIFP 683 -> 335 at
+  500 K (runaway ladder), SEPR 683 -> 63 (shutdown),
+  LIPF 685 -> 72 with FLUO 393 (decomposition),
+  NIOH 683 -> 409 (dehydration), PBSU 685 -> 578,
+  ZNCL 690 -> 502 with BRIN 321, ELYT -> 0.
+- **Formation micro scene** (`run-v22-micro2/`,
+  frame 300, "done"): all formations nonzero from
+  zero/near-zero — LICO 0 -> 9, LIFP 0 -> 30, PBSU
+  5 -> 120, ZNCL 7 -> 81, NIOH 1 -> 2, SEPR 2 -> 66,
+  ELYT 4 -> 24 (LIPF net 681 -> 332 as dissolution
+  and hydrolysis consume it). Caveat: LICO/NIOH
+  formation is contact-limited in this layout
+  (solid blocks, partners fall away) even after
+  rate tuning 1/100 -> 1/20 and 1/500 -> 1/50.
+
+### 22.4 Totals after v0.22
+
+168 new elements (160 through v0.21 + 8) and 959
+new reactions (889 + 70). Known limits from §7.5
+otherwise stand; battery charge state is compressed
+(LICO modelled as the charged, unstable oxide; no
+voltage/current model — BTRY remains the electrical
+element), and cathode/separator melting is modelled
+by decomposition/shutdown gates (ITH).

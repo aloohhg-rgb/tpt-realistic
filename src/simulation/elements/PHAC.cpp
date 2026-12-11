@@ -123,6 +123,15 @@ static int update(UPDATE_FUNC_ARGS)
 					}
 					return 0;
 				}
+				// v0.22: fluorination to LiPF6 electrolyte salt
+				// (lithium compressed out); ungated, HFAC boils low.
+				else if (rt==PT_HFAC && sim->rng.chance(1, 100))
+				{
+					//@ PHAC + HFAC -> LIPF + WATR (electrolyte salt)
+					sim->part_change_type(i,x,y,PT_LIPF);
+					sim->part_change_type(ID(r),x+rx,y+ry,PT_WATR);
+					return 0;
+				}
 				// Rust converter: Fe2O3 + 2 H3PO4 -> 2 FePO4 + 3 H2O.
 				else if (rt==PT_RUST && sim->rng.chance(1, 50))
 				{

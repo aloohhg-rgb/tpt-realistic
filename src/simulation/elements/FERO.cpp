@@ -134,6 +134,16 @@ static int update(UPDATE_FUNC_ARGS)
 					sim->part_change_type(ID(r),x+rx,y+ry,PT_CO2);
 					return 0;
 				}
+				// v0.22: hydrothermal LiFePO4 synthesis (lithium
+				// source compressed out). Gate 380 K below PHAC's
+				// 431 K transition and LIFP's 700 K gate.
+				else if (rt==PT_PHAC && parts[i].temp > 380.15f && sim->rng.chance(1, 100))
+				{
+					//@ FERO + PHAC -> LIFP + WATR (cathode synthesis)
+					sim->part_change_type(i,x,y,PT_LIFP);
+					sim->part_change_type(ID(r),x+rx,y+ry,PT_WATR);
+					return 0;
+				}
 				// Slow acid dissolution:
 				// Fe2O3 + 6 HCl -> 2 FeCl3 + 3 H2O.
 				else if (rt==PT_ACID && sim->rng.chance(1, 200))

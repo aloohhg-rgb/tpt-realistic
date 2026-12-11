@@ -112,6 +112,15 @@ static int update(UPDATE_FUNC_ARGS)
 					sim->part_change_type(ID(r),x+rx,y+ry,PT_SALT);
 					return 0;
 				}
+				// v0.22: slow alkaline corrosion to Ni(OH)2, the
+				// NiMH cathode material; BASE is ITH, ungated.
+				else if (TYP(r)==PT_BASE && sim->rng.chance(1, 50))
+				{
+					//@ NICK + BASE -> NIOH + H2 (alkaline corrosion)
+					sim->part_change_type(i,x,y,PT_NIOH);
+					sim->part_change_type(ID(r),x+rx,y+ry,PT_H2);
+					return 0;
+				}
 				// High-temperature oxidation in air:
 				// 2 Ni + O2 -> 2 NiO. Both particles become
 				// ASH as a powder proxy for the oxide.

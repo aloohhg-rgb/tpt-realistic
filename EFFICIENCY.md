@@ -902,3 +902,26 @@ any push, because the syntax check stubs jsoncpp.
   frame 300, no crash. Render-bound as always;
   particle totals are not frame times. **No speedup
   or slowdown is measured or claimed** for v0.21.
+
+## v0.22 — battery neighbour scans only; no measurement claimed
+
+- Build: 596/596 targets, exit 0, 13m33s, binary
+  55 MB (Meson, ninja -j1, `-Dstatic=prebuilt`
+  reusing the v0.17 workaround; /tmp/luapc present).
+  Target count 588 -> 596: +8 elements. One
+  incremental rebuild (formation-rate tuning) exit 0.
+- New per-frame costs: the 8 new elements' updates
+  are per-particle neighbour scans with `rng.chance`
+  gates, same shape as v0.2–v0.21 (self-decomposition
+  spawn tries at most 4 neighbour cells, only on a
+  decomposition event); formation adds one branch
+  each inside the existing COBT/FERO/PHAC/LEAD/ZINC/
+  NICK/PPRO scans and changes only product types in
+  PBOX/ZNOX/ZINC; 8 new `PropsForType` rows are read
+  once when the pair cache is built. No new O(n^2)
+  scan or allocation.
+- Xvfb new-elements scene reached frame 1200
+  (totals 28494 -> 18778) and both micro scenes
+  frame 300, no crash. Render-bound as always;
+  particle totals are not frame times. **No speedup
+  or slowdown is measured or claimed** for v0.22.

@@ -106,6 +106,16 @@ static int update(UPDATE_FUNC_ARGS)
 					sim->part_change_type(ID(r),x+rx,y+ry,PT_SALT);
 					return 0;
 				}
+				// v0.22: calcination with lithium (air O2 compressed
+				// out) -> LiCoO2 cathode. Gate 420 K: below LICO's
+				// 480 K runaway gate; molten LAVA(LITH) accepted.
+				else if ((rt==PT_LITH || (rt==PT_LAVA && parts[ID(r)].ctype==PT_LITH)) && parts[i].temp > 420.15f && sim->rng.chance(1, 20))
+				{
+					//@ COBT + LITH -> LICO + ASH (cathode calcination)
+					sim->part_change_type(i,x,y,PT_LICO);
+					sim->part_change_type(ID(r),x+rx,y+ry,PT_ASH);
+					return 0;
+				}
 				// Co + S -> CoS, heated. Gate < melt.
 				else if (rt==PT_SULF && parts[i].temp > 700.15f && sim->rng.chance(1, 100))
 				{

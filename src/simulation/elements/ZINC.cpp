@@ -90,14 +90,22 @@ static int update(UPDATE_FUNC_ARGS)
 				if (!r)
 					continue;
 				// Zn + 2 HCl -> ZnCl2 + H2. The ZINC particle
-				// becomes H2 and the ACID particle becomes SALT
+				// becomes H2 and the ACID particle becomes ZNCL
 				// (proxy for zinc chloride); 1:1 per particle,
 				// the real 1:2 stoichiometry is compressed.
 				if (TYP(r)==PT_ACID && sim->rng.chance(1, 20))
 				{
-					//@ ZINC + ACID -> H2 + SALT
+					//@ ZINC + ACID -> H2 + ZNCL
 					sim->part_change_type(i,x,y,PT_H2);
-					sim->part_change_type(ID(r),x+rx,y+ry,PT_SALT);
+					sim->part_change_type(ID(r),x+rx,y+ry,PT_ZNCL);
+					return 0;
+				}
+				// v0.22: Zn + Cl2 -> ZnCl2 (dry-cell electrolyte salt).
+				else if (TYP(r)==PT_CHLO && sim->rng.chance(1, 50))
+				{
+					//@ ZINC + CHLO -> 2xZNCL
+					sim->part_change_type(i,x,y,PT_ZNCL);
+					sim->part_change_type(ID(r),x+rx,y+ry,PT_ZNCL);
 					return 0;
 				}
 				// Sacrificial protection: zinc restores rusted

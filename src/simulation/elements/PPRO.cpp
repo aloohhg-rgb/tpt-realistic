@@ -96,8 +96,18 @@ static int update(UPDATE_FUNC_ARGS)
 				if (!r)
 					continue;
 				auto rt = TYP(r);
+				// v0.22: PP/PE trilayer separator lamination/
+				// stretching at room temperature, ungated (a hot
+				// gate would fight SEPR's 430 K shutdown gate).
+				if (rt==PT_POLY && sim->rng.chance(1, 200))
+				{
+					//@ PPRO + POLY -> 2xSEPR (separator lamination)
+					sim->part_change_type(i,x,y,PT_SEPR);
+					sim->part_change_type(ID(r),x+rx,y+ry,PT_SEPR);
+					return 0;
+				}
 				// PPRO + O2 -> CO2 + WTRV (burning)
-				if (rt==PT_O2 && parts[i].temp > 580.15f && sim->rng.chance(1, 50))
+				else if (rt==PT_O2 && parts[i].temp > 580.15f && sim->rng.chance(1, 50))
 				{
 					//@ PPRO + O2 -> CO2 + WTRV (burning)
 					sim->part_change_type(i,x,y,PT_CO2);

@@ -28,7 +28,7 @@
 //     PbO + 2 HCl -> PbCl2 + H2O
 // (PBOX becomes SALT, ACID becomes WATR; 1/50)
 //     PbO + H2SO4 -> PbSO4 + H2O
-// (PBOX becomes SALT as a lead-sulfate proxy, HSO4
+// (PBOX becomes PBSU (v0.22), HSO4
 // becomes WATR; 1/20 — the battery-plate reaction).
 // No loop risk: LEAD, CO2, WTRV, ASH, SALT and WATR
 // never become PBOX (LEAD oxidation gives ASH).
@@ -128,8 +128,8 @@ static int update(UPDATE_FUNC_ARGS)
 				// PbO + H2SO4 -> PbSO4 + H2O (battery plate).
 				else if (rt==PT_HSO4 && sim->rng.chance(1, 20))
 				{
-					//@ PBOX + HSO4 -> SALT + WATR (PbSO4)
-					sim->part_change_type(i,x,y,PT_SALT);
+					//@ PBOX + HSO4 -> PBSU + WATR (PbSO4)
+					sim->part_change_type(i,x,y,PT_PBSU);
 					sim->part_change_type(ID(r),x+rx,y+ry,PT_WATR);
 					return 0;
 				}

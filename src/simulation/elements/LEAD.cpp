@@ -114,6 +114,16 @@ static int update(UPDATE_FUNC_ARGS)
 					sim->part_change_type(ID(r),x+rx,y+ry,PT_SALT);
 					return 0;
 				}
+				// v0.22: lead-acid discharge at the negative plate:
+				// Pb + H2SO4 -> PbSO4 + H2 (PBSU). Ungated, LEAD
+				// melts at 600 K so no hot gate.
+				else if (TYP(r)==PT_HSO4 && sim->rng.chance(1, 50))
+				{
+					//@ LEAD + HSO4 -> PBSU + H2 (battery discharge)
+					sim->part_change_type(i,x,y,PT_PBSU);
+					sim->part_change_type(ID(r),x+rx,y+ry,PT_H2);
+					return 0;
+				}
 				// High-temperature oxidation in air:
 				// 2 Pb + O2 -> 2 PbO (litharge). Both particles
 				// become ASH as a pale-powder proxy for PbO.
