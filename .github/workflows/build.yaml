@@ -45,7 +45,7 @@ jobs:
           PUBLISH_HOSTPORT: ${{ vars.STARCATCHER_PUBLISH_HOSTPORT }}
           GITHUB_REF: ${{ github.ref }}
       - if: steps.prepare.outputs.do_publish == 'yes'
-        run: bash -c './.github/starcatcher-publish.sh'
+        run: bash -c 'bash ./.github/starcatcher-publish.sh'
         env:
           PUBLISH_HOSTPORT: ${{ vars.STARCATCHER_PUBLISH_HOSTPORT }}
           PUBLISH_USERNAME: ${{ vars.STARCATCHER_PUBLISH_USERNAME }}
@@ -56,7 +56,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           RELEASE_NAME: ${{ steps.prepare.outputs.release_name_with_prefix }}
-        run: bash -c './.github/create-release.sh'
+        run: bash -c 'bash ./.github/create-release.sh'
   build:
     runs-on: ${{ matrix.runs_on }}
     name: ${{ matrix.job_name }}
@@ -88,7 +88,7 @@ jobs:
         run: python -m pip install meson ninja
       - if: matrix.bsh_build_platform == 'darwin'
         run: brew install bash coreutils
-      - run: bash -c './.github/build.sh'
+      - run: bash -c 'bash ./.github/build.sh'
         env:
           BSH_HOST_ARCH: ${{ matrix.bsh_host_arch }}
           BSH_HOST_PLATFORM: ${{ matrix.bsh_host_platform }}
@@ -115,14 +115,14 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           ASSET_PATH: build/${{ matrix.asset_path }}
           ASSET_NAME: ${{ matrix.asset_name }}
-        run: bash -c './.github/upload-release-asset.sh'
+        run: bash -c 'bash ./.github/upload-release-asset.sh'
         shell: bash
       - if: needs.prepare.outputs.do_release == 'yes' && matrix.publish == 'yes' && matrix.separate_debug == 'yes'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           ASSET_PATH: build/${{ matrix.debug_asset_path }}
           ASSET_NAME: ${{ matrix.debug_asset_name }}
-        run: bash -c './.github/upload-release-asset.sh'
+        run: bash -c 'bash ./.github/upload-release-asset.sh'
         shell: bash
       - uses: actions/upload-artifact@v6
         if: matrix.artifact == 'yes'
@@ -148,7 +148,7 @@ jobs:
         with:
           name: ${{ matrix.asset_name }}
       - run: mv ${{ matrix.asset_path }} ${{ matrix.starcatcher_name }}
-      - run: bash -c './.github/starcatcher-publish.sh'
+      - run: bash -c 'bash ./.github/starcatcher-publish.sh'
         env:
           PUBLISH_HOSTPORT: ${{ vars.STARCATCHER_PUBLISH_HOSTPORT }}
           PUBLISH_USERNAME: ${{ vars.STARCATCHER_PUBLISH_USERNAME }}
@@ -162,7 +162,7 @@ jobs:
     steps:
       - run: git config --global core.autocrlf false
       - uses: actions/checkout@v6
-      - run: ./.github/starcatcher-release.sh
+      - run: bash ./.github/starcatcher-release.sh
         env:
           RELEASE_NAME: ${{ needs.prepare.outputs.release_name }}
           RELEASE_TYPE: ${{ needs.prepare.outputs.release_type }}
