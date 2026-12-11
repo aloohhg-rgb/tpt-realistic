@@ -241,6 +241,14 @@ inline const ThermalProps *PropsForType(int type)
 		{ PT_FERO, { 5240.0f,  650.0f, 12.0f, kNoTransitionC, kNoTransitionC } }, // hematite Fe2O3 (crystalline; RUST is porous, k 6)
 		{ PT_CMON, {    1.14f, 1040.0f, 0.025f, kNoTransitionC, kNoTransitionC } }, // carbon monoxide gas
 		{ PT_GLUC, { 1540.0f, 1200.0f,  0.3f, kNoTransitionC, kNoTransitionC } }, // glucose (decomposes)
+		{ PT_COBT, { 8900.0f,  420.0f, 100.0f, 1495.0f, kNoTransitionC } }, // cobalt
+		{ PT_MANG, { 7210.0f,  479.0f,  7.8f, 1246.0f, kNoTransitionC } }, // manganese (poor conductor for a metal)
+		{ PT_NO2,  {    1.88f,  850.0f, 0.015f, kNoTransitionC, kNoTransitionC } }, // nitrogen dioxide gas
+		{ PT_HNO3, { 1510.0f, 1720.0f, 0.37f, kNoTransitionC,   83.0f } }, // nitric acid
+		{ PT_CITR, { 1665.0f, 1200.0f,  0.3f, kNoTransitionC, kNoTransitionC } }, // citric acid (decomposes)
+		{ PT_CUOX, { 6310.0f,  535.0f, 20.0f, kNoTransitionC, kNoTransitionC } }, // copper(II) oxide
+		{ PT_ZNOX, { 5606.0f,  494.0f, 20.0f, kNoTransitionC, kNoTransitionC } }, // zinc oxide powder (crystal k ~50)
+		{ PT_MTOH, {  792.0f, 2530.0f, 0.20f, kNoTransitionC,   65.0f } }, // methanol
 		// NOT in the table (deliberate): FIRE / PLSM / SMKE / EXOT.
 		// Their vanilla HeatConduct (88 / 5 / 88 / 250) makes the
 		// fallback give them metal-like k, which is wrong for a gas

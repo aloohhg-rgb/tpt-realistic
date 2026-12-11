@@ -609,3 +609,20 @@ any push, because the syntax check stubs jsoncpp.
   render-bound under Xvfb, particle totals are not frame
   times, and **no speedup or slowdown is measured or
   claimed** for v0.8.
+
+## v0.9 — pH arithmetic at reaction sites only; no measurement claimed
+
+- Build: 491/491 targets, exit 0, 11m01s, binary 14 MB
+  (Meson, ninja -j1).
+- New per-frame costs: the 8 new elements' updates are
+  per-particle neighbour scans with `rng.chance` gates,
+  same shape as v0.2–v0.8; the pH extension
+  (`DefaultPH(HNO3)`, HNO3+BASE `MixPH`, CITR pH 2
+  dissolve) runs only at reaction sites, not per frame;
+  8 new `PropsForType` rows are read once when the pair
+  cache is built. No new O(n^2) scan or allocation.
+- Xvfb new-elements scene reached frame 1200 (totals
+  19024 → 14309) and the micro scene frame 300, no crash.
+  Render-bound as always; particle totals are not frame
+  times. **No speedup or slowdown is measured or claimed**
+  for v0.9.

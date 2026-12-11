@@ -292,6 +292,14 @@ simulation_elem_names = [
 	'FERO',
 	'CMON',
 	'GLUC',
+	'COBT',
+	'MANG',
+	'NO2',
+	'HNO3',
+	'CITR',
+	'CUOX',
+	'ZNOX',
+	'MTOH',
 ]
 
 simulation_elem_src = []

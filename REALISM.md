@@ -2500,3 +2500,71 @@ in the table comment since v0.6).
 56 new elements (48 in v0.2–v0.7 + 8) and 149 new reactions
 (114 + 35). Known limits from §7.5 otherwise stand, except
 the thermal-table gap for v0.6/v0.7 elements is closed.
+
+## Round 9 — 8 new elements, 36 reactions, pH model extended (v0.9)
+
+Full table, equations, sources, proxies, dead-gate check
+and test numbers in
+[REALISM-elements-v09.md](sandbox://workspace/tpt-realistic/REALISM-elements-v09.md).
+
+### 9.1 New elements (8, IDs 252–259) and reactions (36)
+
+| ID | Element | Type | Key real properties |
+|---|---|---|---|
+| 252 | COBT — cobalt | solid metal | mp 1768 K, k ~100 W/m/K, pink Co(II) salts |
+| 253 | MANG — manganese | solid metal | mp 1519 K, k ~7.8 W/m/K, brisk acid reaction |
+| 254 | NO2 — nitrogen dioxide | gas | brown oxidiser, acid-rain precursor, makes HNO3 with water |
+| 255 | HNO3 — nitric acid | liquid | oxidising acid, dissolves Cu/Ag/Co releasing NO2, boils/decomposes to NO2 at 356 K |
+| 256 | CITR — citric acid | powder | weak acid, dissolves to pH 2, fizzes with SODA/CALC |
+| 257 | CUOX — copper(II) oxide | powder | reduced by H2/CO/coke/Al to COPR |
+| 258 | ZNOX — zinc oxide | powder | amphoteric, desulfurises H2S, coke-smelted to ZINC |
+| 259 | MTOH — methanol | liquid | toxic flammable alcohol, bp 337.85 K, reacts with SODM releasing H2 |
+
+36 reactions, each element with 4–6 interactions, all
+temperature gates verified reachable (v0.7 dead-gate
+rule; MTOH auto-ignition deliberately not a branch —
+liquid boils first, ACET precedent; CUOX thermite gate
+on the ITH side accepting solid or molten LAVA(ALUM)).
+Deliberate non-reactions: concentrated HNO3 passivates
+IRON/ALUM; MANG in cold water; NO2 dimer not modelled.
+Loop note: NO2 + WATR → HNO3 →(heat) NO2 is a real
+cycle consuming water and heat, not a free loop.
+
+### 9.2 pH model extended (system deepened)
+
+`DefaultPH(HNO3) = 0.0`; HNO3 + BASE neutralisation uses
+the ACID + BASE `MixPH` outcome rules (mismatched pairs
+spend only the weaker reagent, survivor pH in tmp2);
+CITR dissolving produces ACID at pH 2.0, so pH-scaled
+dissolve rate/cost in ACID.cpp makes citric solution
+genuinely weaker. Reaction-site arithmetic only, no
+per-frame cost. Thermal table gained the 8 v0.9 rows.
+
+### 9.3 Build + headless tests (v0.9)
+
+- **Build:** Meson, `meson setup build --buildtype=plain
+  -Dcan_install=no -Dlua=lua5.2`, `ninja -C build -j1
+  powder`: **491/491, exit 0, 11m01s, binary 14 MB**.
+  Runtime IDs from `build/src/ElementNumbers.h`:
+  COBT 252 … MTOH 259.
+- **New-elements scene** (`run-v9-new/`, Xvfb): frame
+  1200, "done", no crash; totals 19024 → 15207 (600) →
+  14309 (1200); all 8 present at frame 1; by 1200
+  SALT 902, NO2 3317, SOOT 191, CO2 197, H2 136.
+  Screenshot `screenshot-v09-600.png`. Caveats: ZINC 0
+  in this scene (smelt patch produced no surviving
+  ZINC), CUOX fell only ~90 (contact exhaustion).
+- **Micro scene** (`run-v9-micro/`): HNO3 −82, COPR −68,
+  NO2 +82; CITR+SODA CO2 +71; CUOX thermite −14/−14/+14
+  ASH by frame 60; KOH 354→2 with ZNOX; MTOH+SODM
+  H2 +102; CITR+WATR ACID transient 5 at frame 60.
+- **Efficiency:** 8 neighbour-scan updates, pH arithmetic
+  only at reaction sites, thermal rows read once at cache
+  build. No frame-time measurement (Xvfb render-bound);
+  no speedup or slowdown claimed. See EFFICIENCY.md.
+
+### 9.4 Totals after v0.9
+
+64 new elements (56 through v0.8 + 8) and 185 new
+reactions (149 + 36). Known limits from §7.5 otherwise
+stand.

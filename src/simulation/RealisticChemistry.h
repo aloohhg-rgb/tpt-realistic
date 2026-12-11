@@ -502,6 +502,10 @@ inline float DefaultPH(int type)
 {
 	if (type == PT_ACID)
 		return 1.0f;
+	// v0.9: concentrated nitric acid is stronger still
+	// (pH ~0 or below; the model clamps at 0).
+	if (type == PT_HNO3)
+		return 0.0f;
 	if (type == PT_BASE)
 		return 13.0f;
 	return 7.0f;
