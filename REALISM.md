@@ -2423,3 +2423,80 @@ Completed §9 items, for the record: radiation and latent heat
 explicit oxygen field, heat shimmer and its GUI toggle,
 transition-temperature alignment, and the dead-gate audit
 (ETOH fixed via ETOV, GLYC branch removed).
+## Round 8 — 8 new elements, 35 reactions, thermal table completed (v0.8)
+
+Added after the v0.7 "final" round at the user's request to
+continue. Full table, equations, sources, proxies, dead-gate
+check and test numbers in
+[REALISM-elements-v08.md](sandbox://workspace/tpt-realistic/REALISM-elements-v08.md).
+
+### 8.1 New elements (8, IDs 244–251) and reactions (35)
+
+| ID | Element | Type | Key real properties |
+|---|---|---|---|
+| 244 | IODN — iodine | solid | solid halogen, mp 386.85 K, weakest halogen oxidiser |
+| 245 | H2S — hydrogen sulfide | gas | toxic, heavier than air, auto-ignition 533 K |
+| 246 | ANTM — antimony | solid metal | metalloid, mp 903.78 K, inert to dilute acid |
+| 247 | BARI — barium | solid metal | group-2, faster than STRN, burns in hot CO2 |
+| 248 | NH4C — ammonium chloride | powder | dissociates 611 K, laboratory ammonia source |
+| 249 | FERO — iron(III) oxide | powder | hematite ore, thermite + reduction chemistry |
+| 250 | CMON — carbon monoxide | gas | toxic, auto-ignition 882 K, blast-furnace reductant |
+| 251 | GLUC — glucose | powder | fermented by YEST to ETOH + CO2, chars when heated |
+
+35 reactions, each element with 4–5 interactions, all
+temperature gates verified reachable against the element's
+own melt/decomposition transition (the v0.7 dead-gate rule;
+thermite gate sits on the ITH FERO side and accepts solid or
+molten LAVA(ALUM) aluminium). Deliberate non-reactions:
+ANTM in water/dilute acid, iodine vapour not tracked,
+CMON + CHLO (phosgene) not implemented.
+
+### 8.2 Thermal table completed (system deepened)
+
+`PropsForType` in `RealisticThermal.h` gained 24 rows: the
+16 v0.6/v0.7 elements (TIN…KOH) that those rounds never
+added — they had been using the iron-like `FallbackProps`
+(TIN k ≈ 0.3 instead of 67, CH4/ETOV gases with iron-like
+ρ·cp) — plus the 8 v0.8 elements. The per-pair exchange
+table is cached once at first use, so the extra rows cost
+nothing per frame; conduction for those 24 elements now
+follows real diffusivities. FIRE/PLSM/SMKE/EXOT remain on
+the fallback by design (fire-behaviour change, documented
+in the table comment since v0.6).
+
+### 8.3 Build + headless tests (v0.8)
+
+- **Build:** Meson 1.12.1, `meson setup build
+  --buildtype=plain -Dcan_install=no -Dlua=lua5.2`,
+  `ninja -C build -j1 powder`: **exit 0, binary 14 MB**.
+  First build interrupted by a VM restart after 91 objects
+  (dev libraries lost, restored by os-intent replay);
+  resumed build **383/383 targets, 9m23s**. Runtime IDs
+  verified from `build/src/ElementNumbers.h` (IODN 244 …
+  GLUC 251).
+- **New-elements scene** (`run-v8-new/`, Xvfb): reached
+  frame 1200, "done", no crash. Totals 18525 (frame 1) →
+  16584 (600) → 16480 (1200); all 8 new elements present at
+  frame 1; by frame 1200 SALT 1002, ASH 214, SOOT 727,
+  AMMO 524, SO2 167, SULF 199, H2 188, CO2 252. Screenshot
+  `screenshot-v08-600.png`. Powder rows pile at the floor
+  and mix in later frames (scene artefact); MIRON/ETOH/CACL
+  read 0 here and were verified in the micro scene.
+- **Micro scene** (`run-v8-micro/`): thermite FERO −26,
+  ALUM −27, ASH +26, IRON +26 by frame 60 (MIRON solidifies
+  to IRON before snapshots); fermentation ETOH 0→27, CO2
+  0→37 by frame 300 with YEST unchanged (catalyst);
+  NH4C + CAO → CACL and AMMO both 3→32; hot IODN and H2
+  both fell by 77.
+- **Efficiency:** no new per-frame cost of note — 8 element
+  updates are the usual per-particle neighbour scans with
+  `rng.chance` gates; thermal-table rows are read only when
+  the pair cache is built once. No frame-time measurement
+  was made (Xvfb is render-bound); no speedup or slowdown
+  is claimed. See EFFICIENCY.md v0.8 note.
+
+### 8.4 Totals after v0.8
+
+56 new elements (48 in v0.2–v0.7 + 8) and 149 new reactions
+(114 + 35). Known limits from §7.5 otherwise stand, except
+the thermal-table gap for v0.6/v0.7 elements is closed.

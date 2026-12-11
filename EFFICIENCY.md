@@ -589,3 +589,23 @@ any push, because the syntax check stubs jsoncpp.
   final frames inside their 300 s windows with no crash.
   No isolated sim-only benchmark exists, so no frame-time
   claim beyond "same order as v0.6" is made.
+
+## v0.8 — thermal table rows are free per frame; no measurement claimed
+
+- Build: exit 0, binary 14 MB (Meson 1.12.1, ninja -j1;
+  resumed build 383/383 targets in 9m23s after a VM restart
+  interrupted the first build at 91 objects).
+- New per-frame costs: the 8 new elements' updates are
+  per-particle neighbour scans with `rng.chance` gates, the
+  same shape as every v0.2–v0.7 element; no new O(n^2) scan,
+  allocation or lookup. The 24 new `PropsForType` rows
+  (v0.6/v0.7/v0.8 elements) are read only when the cached
+  per-pair exchange table is built once at first use, so
+  they add zero per-frame cost; they change conduction
+  *values* for those elements from iron-fallback to real
+  diffusivities, which is a realism change, not a speed one.
+- Xvfb new-elements scene reached frame 1200 (totals 18525 →
+  16480) with no crash. As in every round the run is
+  render-bound under Xvfb, particle totals are not frame
+  times, and **no speedup or slowdown is measured or
+  claimed** for v0.8.

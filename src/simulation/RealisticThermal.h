@@ -206,6 +206,41 @@ inline const ThermalProps *PropsForType(int type)
 		{ PT_CALC, { 2710.0f,   820.0f, 2.5f,  kNoTransitionC, kNoTransitionC } }, // calcite (CaCO3)
 		{ PT_ALUM, { 2700.0f,   900.0f, 237.0f,   660.0f, kNoTransitionC } }, // aluminium
 		{ PT_SODM, {  970.0f,  1230.0f, 140.0f,    98.0f, kNoTransitionC } }, // sodium
+		// v0.8: the v0.6, v0.7 and v0.8 elements. The v0.6/v0.7
+		// rounds added 16 elements but never extended this table,
+		// so TIN conducted like fallback iron (k ~0.3 from
+		// HeatConduct 1, vs the real 67), CH4/ETOV/H2S-class
+		// gases carried iron-like rho*cp, and GALL/BISM/STRN
+		// metals all shared one fallback. Same value class as
+		// above (CRC Handbook / NIST, 2-3 s.f.; gases at
+		// ~300 K, 1 atm; salts/oxides as bulk solids; hydrates
+		// and decomposing solids keep kNoTransitionC). The
+		// per-pair cache is built once from this table, so the
+		// extra rows cost nothing per frame (EFFICIENCY.md).
+		{ PT_TIN,  { 7310.0f,  228.0f, 67.0f,   232.0f, kNoTransitionC } }, // tin
+		{ PT_POTA, { 2430.0f,  820.0f,  0.5f,   891.0f, kNoTransitionC } }, // potash K2CO3
+		{ PT_BORX, { 1730.0f, 1000.0f,  0.5f, kNoTransitionC, kNoTransitionC } }, // borax (dehydrates)
+		{ PT_CH4,  {    0.66f, 2220.0f, 0.034f, kNoTransitionC, kNoTransitionC } }, // methane gas
+		{ PT_ACET, {  784.0f, 2150.0f,  0.16f,   -95.0f,    56.0f } }, // acetone
+		{ PT_CACL, { 2150.0f,  760.0f,  0.5f,   772.0f, kNoTransitionC } }, // calcium chloride
+		{ PT_MGOX, { 3580.0f,  940.0f, 45.0f,  2852.0f, kNoTransitionC } }, // magnesia MgO
+		{ PT_CUSO, { 2290.0f, 1000.0f,  0.5f, kNoTransitionC, kNoTransitionC } }, // copper sulfate hydrate
+		{ PT_KNO3, { 2110.0f,  950.0f,  0.5f,   334.0f, kNoTransitionC } }, // potassium nitrate
+		{ PT_ETOV, {    1.59f, 1420.0f, 0.015f, kNoTransitionC,    78.0f } }, // ethanol vapour
+		{ PT_GALL, { 5910.0f,  371.0f, 40.6f,    30.0f, kNoTransitionC } }, // gallium
+		{ PT_BROM, { 3120.0f,  474.0f,  0.12f,    -7.0f,    59.0f } }, // bromine liquid
+		{ PT_UREA, { 1320.0f, 1550.0f,  0.25f, kNoTransitionC, kNoTransitionC } }, // urea (decomposes)
+		{ PT_STRN, { 2630.0f,  300.0f, 35.4f,   777.0f, kNoTransitionC } }, // strontium
+		{ PT_BISM, { 9780.0f,  122.0f,  7.97f,  271.0f, kNoTransitionC } }, // bismuth
+		{ PT_KOH,  { 2040.0f, 1160.0f,  0.5f,   360.0f, kNoTransitionC } }, // potassium hydroxide
+		{ PT_IODN, { 4930.0f,  214.0f,  0.449f, 114.0f,   184.0f } }, // iodine
+		{ PT_H2S,  {    1.36f, 1010.0f, 0.013f, kNoTransitionC, kNoTransitionC } }, // hydrogen sulfide gas
+		{ PT_ANTM, { 6700.0f,  207.0f, 24.4f,   631.0f, kNoTransitionC } }, // antimony
+		{ PT_BARI, { 3510.0f,  204.0f, 18.4f,   727.0f, kNoTransitionC } }, // barium
+		{ PT_NH4C, { 1530.0f, 1570.0f,  0.5f, kNoTransitionC, kNoTransitionC } }, // ammonium chloride (dissociates)
+		{ PT_FERO, { 5240.0f,  650.0f, 12.0f, kNoTransitionC, kNoTransitionC } }, // hematite Fe2O3 (crystalline; RUST is porous, k 6)
+		{ PT_CMON, {    1.14f, 1040.0f, 0.025f, kNoTransitionC, kNoTransitionC } }, // carbon monoxide gas
+		{ PT_GLUC, { 1540.0f, 1200.0f,  0.3f, kNoTransitionC, kNoTransitionC } }, // glucose (decomposes)
 		// NOT in the table (deliberate): FIRE / PLSM / SMKE / EXOT.
 		// Their vanilla HeatConduct (88 / 5 / 88 / 250) makes the
 		// fallback give them metal-like k, which is wrong for a gas
