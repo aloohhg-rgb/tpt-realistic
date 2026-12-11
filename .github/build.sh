@@ -86,7 +86,14 @@ if [[ -z ${BSH_NO_PACKAGES-} ]]; then
 			sdkmanager "platforms;$android_platform"
 		)
 		if [[ $BSH_LINT == yes ]]; then
-			sudo apt install clang-tidy
+			# Ubuntu's clang-tidy 18 cannot parse the NDK 30 libc++ headers
+			# (__builtin_clzg and friends); install clang-tidy 21 instead.
+			wget -q https://apt.llvm.org/llvm.sh
+			chmod +x llvm.sh
+			sudo ./llvm.sh 21
+			sudo apt install clang-tidy-21
+			sudo ln -sf /usr/bin/clang-tidy-21 /usr/local/bin/clang-tidy
+			sudo ln -sf /usr/bin/run-clang-tidy-21 /usr/local/bin/run-clang-tidy
 		fi
 		;;
 	windows)
