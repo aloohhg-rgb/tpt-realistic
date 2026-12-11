@@ -61,8 +61,26 @@ static int update(UPDATE_FUNC_ARGS)
 				if (!r)
 					continue;
 				auto rt = TYP(r);
+				// v0.23: nitrogen-rich composting of sawdust
+				// (moisture/microbes compressed out) -> humus.
+				if (rt==PT_AMMO && sim->rng.chance(1, 200))
+				{
+					//@ SAWD + AMMO -> HUMS + WATR (composting)
+					sim->part_change_type(i,x,y,PT_HUMS);
+					sim->part_change_type(ID(r),x+rx,y+ry,PT_WATR);
+					return 0;
+				}
+				// v0.23: waterlogged plant litter accumulates
+				// as peat, very slow, acidic leachate.
+				else if (rt==PT_WATR && sim->rng.chance(1, 1000))
+				{
+					//@ SAWD + WATR -> PEAT + BRIN (peat accumulation)
+					sim->part_change_type(i,x,y,PT_PEAT);
+					sim->part_change_type(ID(r),x+rx,y+ry,PT_BRIN);
+					return 0;
+				}
 				// SAWD + BASE -> CELL + SALT (kraft pulping)
-				if (rt==PT_BASE && parts[i].temp > 400.15f && sim->rng.chance(1, 100))
+				else if (rt==PT_BASE && parts[i].temp > 400.15f && sim->rng.chance(1, 100))
 				{
 					//@ SAWD + BASE -> CELL + SALT (kraft pulping)
 					sim->part_change_type(i,x,y,PT_CELL);

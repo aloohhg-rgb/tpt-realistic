@@ -3681,3 +3681,98 @@ otherwise stand; battery charge state is compressed
 voltage/current model — BTRY remains the electrical
 element), and cathode/separator melting is modelled
 by decomposition/shutdown gates (ITH).
+
+## Round 23 — 8 new elements, 70 reactions, fertilisers + soil (v0.23)
+
+Full table, equations, sources, proxies, dead-gate
+check and test numbers in
+[REALISM-elements-v23.md](sandbox://workspace/tpt-realistic/REALISM-elements-v23.md).
+
+### 23.1 New elements (8, IDs 364–371) and reactions (70)
+
+| ID | Element | Type | Key real properties |
+|----|---------|------|---------------------|
+| 364 | AMSU — ammonium sulfate | powder | (NH4)2SO4 fertiliser, loses NH3 to alkali/heat |
+| 365 | MAPH — monoammonium phosphate | powder | NH4H2PO4 (MAP), acidic, soluble P |
+| 366 | DAPH — diammonium phosphate | powder | (NH4)2HPO4 (DAP), loses NH3 from ~155 °C |
+| 367 | POTC — potassium chloride | powder | KCl muriate of potash, neutral salt |
+| 368 | SSPH — single superphosphate | powder | monocalcium phosphate + gypsum |
+| 369 | APAT — apatite | powder | Ca5(PO4)3F phosphate rock, near-insoluble |
+| 370 | HUMS — humus/compost | powder | soil organic matter, urease, biochar |
+| 371 | PEAT — peat | solid | waterlogged plant matter, fuel, coalifies |
+
+70 reactions (64 in the new elements, POTC 7, HUMS 9
+and 8 each for the rest, + 6 integration in AMMO/
+PHAC/SAWD x2/UREA/GYPS; PHAC+CALC, KOH+ACID and
+KCLO precipitate/decomposition products upgraded
+SALT -> SSPH/POTC, not counted), all temperature
+gates verified reachable (v0.7 dead-gate rule; seven
+ITH powders + ITH PEAT solid, PEAT coalification
+gate checked before pyrolysis, MAPH ammoniation
+gated below 400 K under DAPH's 430 K ammonia-loss
+gate so no hot mass loop).
+
+### 23.2 Nutrient availability ladder (system deepened)
+
+The chain reaches plant nutrition. Phosphorus
+availability is structural: APAT ignores water and
+feeds PLNT at 1/500 (root acids only), SSPH leaches
+at 1/200 uptake, MAPH/DAPH dissolve and feed at
+1/100–1/50 — and every rung falls back down: CALC
+reverts MAPH/DAPH to SSPH and SSPH to APAT,
+LIME/CAO fix MAPH/DAPH straight to APAT while
+driving off AMMO, RUST fixes phosphate as the FePO4
+proxy. Nitrogen is volatile: AMSU/DAPH lose AMMO to
+BASE, KOH, CAO, ASH and heat (surface-application
+loss). Soil biology closes the loop: HUMS urease
+hydrolyses UREA at 1/50 (vs 1/500 in plain water),
+SAWD+AMMO composts to HUMS, waterlogged SAWD
+accumulates PEAT, PEAT decays to HUMS or coalifies
+to COAL+CH4 at 700 K. POTC is the neutral salt;
+hot HSO4 runs the Mannheim process. Neutral
+parcels, no pH change; thermal table gained the 8
+v0.23 rows. Reaction-site arithmetic only.
+
+### 23.3 Build + headless tests (v0.23)
+
+- **Build:** Meson `-Dstatic=prebuilt` (v0.17
+  workaround), `ninja -j1 powder`: **604/604, exit
+  0, 13m56s, binary 55 MB**. Runtime IDs AMSU 364
+  … PEAT 371.
+- **New-elements scene** (`run-v23-new/`, Xvfb):
+  frame 1200, "done", no crash; totals 28505 ->
+  26643 (600) -> 25746 (1200); all 8 present at
+  frame 1. By frame 1200: AMSU -> 1901, MAPH ->
+  2110, DAPH -> 1592, POTC -> 2276 (neutral-salt
+  persistence), SSPH -> 2000, APAT -> 2331
+  (near-insoluble; PHOS 21 from the 950 K
+  APAT+COAL block), HUMS -> 1413, PEAT -> 1944,
+  BRIN 2327, SALT 1479, GYPS 866, PLNT 1458 ->
+  1917 (fertiliser-fed growth). Screenshot
+  `screenshot-v23-600.png`. Caveat: powders fall
+  and rows mix.
+- **Micro scene** (`run-v23-micro/`, frame 300,
+  "done"): hot blocks ~1003 each — DAPH 445 K ->
+  48, MAPH 445 K -> 296 (net of DAPH inflow),
+  AMSU 520 K -> 67, SSPH 470 K -> 462 with GYPS
+  545, PEAT 720 K -> 21 with CH4 78 + SOOT 422,
+  HUMS 620 K -> 289, APAT+COAL 950 K -> 958 with
+  PHOS 5, POTC+HSO4 420 K -> 758 with SALT 868
+  (Mannheim; ACID does not accumulate), AMMO 1915.
+- **Formation micro scene** (`run-v23-micro2/`,
+  frame 300, "done"): AMSU 5 -> 105, DAPH 8 ->
+  235, POTC 4 -> 381, PEAT 0 -> 19; seeded MAPH
+  1000 -> 697, SSPH 1004 -> 914, APAT 1000 ->
+  852, HUMS 315 -> 88 (urease consumption outruns
+  composting in this layout), CO2 2 -> 236.
+
+### 23.4 Totals after v0.23
+
+176 new elements (168 through v0.22 + 8) and 1029
+new reactions (959 + 70). Known limits from §7.5
+otherwise stand; nutrient uptake is compressed to
+PLNT growth rates (no N/P/K bookkeeping in the
+plant), soil microbes/moisture are folded into
+composting and urease rates, and coalification
+compresses geological time/pressure into a 700 K
+gate.

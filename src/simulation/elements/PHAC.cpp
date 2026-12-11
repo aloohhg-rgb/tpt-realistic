@@ -132,6 +132,15 @@ static int update(UPDATE_FUNC_ARGS)
 					sim->part_change_type(ID(r),x+rx,y+ry,PT_WATR);
 					return 0;
 				}
+				// v0.23: H3PO4 + NH3 -> NH4H2PO4 (MAP fertiliser);
+				// ungated, PHAC transition 431 K is the ceiling.
+				else if (rt==PT_AMMO && sim->rng.chance(1, 20))
+				{
+					//@ PHAC + AMMO -> MAPH + WATR (MAP fertiliser)
+					sim->part_change_type(i,x,y,PT_MAPH);
+					sim->part_change_type(ID(r),x+rx,y+ry,PT_WATR);
+					return 0;
+				}
 				// Rust converter: Fe2O3 + 2 H3PO4 -> 2 FePO4 + 3 H2O.
 				else if (rt==PT_RUST && sim->rng.chance(1, 50))
 				{
@@ -148,12 +157,13 @@ static int update(UPDATE_FUNC_ARGS)
 					sim->part_change_type(ID(r),x+rx,y+ry,PT_SALT);
 					return 0;
 				}
-				// 2 H3PO4 + 3 CaCO3 -> Ca3(PO4)2 + 3 CO2 + 3 H2O.
+				// v0.23 product upgrade: 2 H3PO4 + CaCO3 ->
+				// Ca(H2PO4)2 + CO2 + H2O (superphosphate, was SALT).
 				else if (rt==PT_CALC && sim->rng.chance(1, 50))
 				{
-					//@ PHAC + CALC -> CO2 + SALT
+					//@ PHAC + CALC -> CO2 + SSPH
 					sim->part_change_type(i,x,y,PT_CO2);
-					sim->part_change_type(ID(r),x+rx,y+ry,PT_SALT);
+					sim->part_change_type(ID(r),x+rx,y+ry,PT_SSPH);
 					return 0;
 				}
 				// 2 H3PO4 + 3 CaO -> Ca3(PO4)2 + 3 H2O.

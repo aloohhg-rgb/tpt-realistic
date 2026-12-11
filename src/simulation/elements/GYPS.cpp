@@ -77,7 +77,16 @@ static int update(UPDATE_FUNC_ARGS)
 				auto r = pmap[y+ry][x+rx];
 				if (!r)
 					continue;
-				if (TYP(r)==PT_WATR && sim->rng.chance(1, 100))
+				// v0.23: Merseburg process, CaSO4 + 2 NH3 + CO2
+				// + H2O -> (NH4)2SO4 + CaCO3 (CO2 compressed out).
+				if (TYP(r)==PT_AMMO && sim->rng.chance(1, 500))
+				{
+					//@ GYPS + AMMO -> AMSU + CALC (Merseburg process)
+					sim->part_change_type(i,x,y,PT_AMSU);
+					sim->part_change_type(ID(r),x+rx,y+ry,PT_CALC);
+					return 0;
+				}
+				else if (TYP(r)==PT_WATR && sim->rng.chance(1, 100))
 				{
 					//@ GYPS + WATR -> STNE
 					sim->kill_part(ID(r));

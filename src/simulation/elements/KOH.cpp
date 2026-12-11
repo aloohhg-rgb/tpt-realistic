@@ -101,12 +101,12 @@ static int update(UPDATE_FUNC_ARGS)
 					return 0;
 				}
 				// Neutralisation: KOH + HCl -> KCl + H2O. The
-				// KOH particle becomes SALT (KCl proxy) and
-				// the ACID particle becomes WATR.
+				// KOH particle becomes POTC (v0.23; was SALT
+				// proxy) and the ACID particle becomes WATR.
 				else if (rt==PT_ACID && sim->rng.chance(1, 20))
 				{
-					//@ KOH + ACID -> SALT + WATR (KCl)
-					sim->part_change_type(i,x,y,PT_SALT);
+					//@ KOH + ACID -> POTC + WATR (KCl potash)
+					sim->part_change_type(i,x,y,PT_POTC);
 					sim->part_change_type(ID(r),x+rx,y+ry,PT_WATR);
 					return 0;
 				}

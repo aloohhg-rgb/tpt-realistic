@@ -109,7 +109,16 @@ static int update(UPDATE_FUNC_ARGS)
 				// 350 K — still enormously faster than the real
 				// uncatalysed reaction (half-life of years),
 				// compressed so the scene shows it.
-				if (rt==PT_WATR)
+				// v0.23: soil urease in humus hydrolyses urea
+				// far faster than plain water (days, not years).
+				if (rt==PT_HUMS && sim->rng.chance(1, 50))
+				{
+					//@ UREA + HUMS -> AMMO + CO2 (soil urease hydrolysis)
+					sim->part_change_type(i,x,y,PT_AMMO);
+					sim->part_change_type(ID(r),x+rx,y+ry,PT_CO2);
+					return 0;
+				}
+				else if (rt==PT_WATR)
 				{
 					int rate = parts[i].temp > 350.15f ? 100 : 500;
 					if (sim->rng.chance(1, rate))

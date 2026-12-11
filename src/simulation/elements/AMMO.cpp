@@ -71,7 +71,15 @@ static int update(UPDATE_FUNC_ARGS)
 				auto r = pmap[y+ry][x+rx];
 				if (!r)
 					continue;
-				if (TYP(r)==PT_ACID && sim->rng.chance(1, 20))
+				// v0.23: 2 NH3 + H2SO4 -> (NH4)2SO4 fertiliser.
+				if (TYP(r)==PT_HSO4 && sim->rng.chance(1, 20))
+				{
+					//@ AMMO + HSO4 -> AMSU + WATR (ammonium sulfate fertiliser)
+					sim->part_change_type(i,x,y,PT_AMSU);
+					sim->part_change_type(ID(r),x+rx,y+ry,PT_WATR);
+					return 0;
+				}
+				else if (TYP(r)==PT_ACID && sim->rng.chance(1, 20))
 				{
 					// NH3 + HCl -> NH4Cl (solid). The ammonia
 					// particle becomes SALT and the acid particle

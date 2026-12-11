@@ -86,7 +86,8 @@ void Element::Element_KCLO()
 // cell when one exists (else the oxygen is lost).
 static void decompose(Simulation *sim, int i, int x, int y)
 {
-	sim->part_change_type(i,x,y,PT_SALT);
+	// v0.23: KCl product is POTC now (was SALT proxy).
+	sim->part_change_type(i,x,y,PT_POTC);
 	for (auto tries = 0; tries < 4; tries++)
 	{
 		auto rx = sim->rng.between(-1, 1);
@@ -104,7 +105,7 @@ static int update(UPDATE_FUNC_ARGS)
 	// Thermal decomposition above ~629 K (356 C).
 	if (parts[i].temp > 629.15f && sim->rng.chance(1, 100))
 	{
-		//@ KCLO -> SALT + O2 (thermal decomposition)
+		//@ KCLO -> POTC + O2 (thermal decomposition)
 		decompose(sim, i, x, y);
 		return 0;
 	}
@@ -121,15 +122,15 @@ static int update(UPDATE_FUNC_ARGS)
 				// MnO2 catalysis: gate drops to 500 K, MNDX kept.
 				if (rt==PT_MNDX && parts[i].temp > 500.15f && sim->rng.chance(1, 20))
 				{
-					//@ KCLO + MNDX -> SALT + O2 + MNDX (catalyst)
+					//@ KCLO + MNDX -> POTC + O2 + MNDX (catalyst)
 					decompose(sim, i, x, y);
 					return 0;
 				}
 				// 2 KClO3 + 3 S -> 2 KCl + 3 SO2, exothermic.
 				else if (rt==PT_SULF && sim->rng.chance(1, 50))
 				{
-					//@ KCLO + SULF -> SALT + SO2
-					sim->part_change_type(i,x,y,PT_SALT);
+					//@ KCLO + SULF -> POTC + SO2
+					sim->part_change_type(i,x,y,PT_POTC);
 					sim->part_change_type(ID(r),x+rx,y+ry,PT_SO2);
 					parts[i].temp = std::min(parts[i].temp + 80.0f, 600.0f);
 					return 0;
@@ -137,8 +138,8 @@ static int update(UPDATE_FUNC_ARGS)
 				// 5 KClO3 + 6 P -> 5 KCl + 3 P2O5, violent.
 				else if (rt==PT_PHOS && sim->rng.chance(1, 20))
 				{
-					//@ KCLO + PHOS -> SALT + ASH
-					sim->part_change_type(i,x,y,PT_SALT);
+					//@ KCLO + PHOS -> POTC + ASH
+					sim->part_change_type(i,x,y,PT_POTC);
 					sim->part_change_type(ID(r),x+rx,y+ry,PT_ASH);
 					parts[i].temp = std::min(parts[i].temp + 100.0f, 700.0f);
 					return 0;
@@ -146,8 +147,8 @@ static int update(UPDATE_FUNC_ARGS)
 				// Gummy-bear reaction, compressed, exothermic.
 				else if (rt==PT_GLUC && sim->rng.chance(1, 50))
 				{
-					//@ KCLO + GLUC -> SALT + CO2
-					sim->part_change_type(i,x,y,PT_SALT);
+					//@ KCLO + GLUC -> POTC + CO2
+					sim->part_change_type(i,x,y,PT_POTC);
 					sim->part_change_type(ID(r),x+rx,y+ry,PT_CO2);
 					parts[i].temp = std::min(parts[i].temp + 60.0f, 600.0f);
 					return 0;

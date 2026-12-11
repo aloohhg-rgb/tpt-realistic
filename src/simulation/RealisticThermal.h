@@ -377,6 +377,17 @@ inline const ThermalProps *PropsForType(int type)
 		{ PT_ZNCL, { 2910.0f,  730.0f,  0.5f,  kNoTransitionC, kNoTransitionC } }, // zinc chloride
 		{ PT_NIOH, { 4100.0f,  900.0f,  0.5f,  kNoTransitionC, kNoTransitionC } }, // nickel hydroxide
 		{ PT_SEPR, {  900.0f, 1900.0f,  0.1f,  kNoTransitionC, kNoTransitionC } }, // polyolefin separator (bulk)
+		// v0.23 fertiliser/soil elements (CRC/fertiliser/soil
+		// references, 2-3 s.f.; powder-effective k, HUMS/PEAT
+		// bulk assembly densities).
+		{ PT_AMSU, { 1770.0f, 1400.0f,  0.5f,  kNoTransitionC, kNoTransitionC } }, // ammonium sulfate
+		{ PT_MAPH, { 1800.0f, 1100.0f,  0.5f,  kNoTransitionC, kNoTransitionC } }, // monoammonium phosphate
+		{ PT_DAPH, { 1620.0f, 1200.0f,  0.5f,  kNoTransitionC, kNoTransitionC } }, // diammonium phosphate
+		{ PT_POTC, { 1980.0f,  690.0f,  0.5f,  kNoTransitionC, kNoTransitionC } }, // potassium chloride potash
+		{ PT_SSPH, { 2200.0f, 1000.0f,  0.5f,  kNoTransitionC, kNoTransitionC } }, // single superphosphate
+		{ PT_APAT, { 3200.0f,  800.0f,  1.0f,  kNoTransitionC, kNoTransitionC } }, // apatite phosphate rock
+		{ PT_HUMS, {  600.0f, 1500.0f,  0.1f,  kNoTransitionC, kNoTransitionC } }, // humus/compost (bulk)
+		{ PT_PEAT, {  400.0f, 1900.0f,  0.1f,  kNoTransitionC, kNoTransitionC } }, // peat (bulk)
 		// NOT in the table (deliberate): FIRE / PLSM / SMKE / EXOT.
 		// Their vanilla HeatConduct (88 / 5 / 88 / 250) makes the
 		// fallback give them metal-like k, which is wrong for a gas
