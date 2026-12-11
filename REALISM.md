@@ -2568,3 +2568,76 @@ per-frame cost. Thermal table gained the 8 v0.9 rows.
 64 new elements (56 through v0.8 + 8) and 185 new
 reactions (149 + 36). Known limits from §7.5 otherwise
 stand.
+
+## Round 10 — 8 new elements, 45 reactions, pH model: strong + weak acid liquids (v0.10)
+
+Full table, equations, sources, proxies, dead-gate
+check and test numbers in
+[REALISM-elements-v10.md](sandbox://workspace/tpt-realistic/REALISM-elements-v10.md).
+
+### 10.1 New elements (8, IDs 260–267) and reactions (45)
+
+| ID | Element | Type | Key real properties |
+|----|---------|------|---------------------|
+| 260 | VAND — vanadium | solid metal | mp 2183 K, corrosion-resistant, V2O5 catalyst metal |
+| 261 | CADM — cadmium | solid metal | mp 594.22 K (low), toxic, CdS yellow pigment |
+| 262 | HSO4 — sulfuric acid | liquid | strong/dehydrating, hot conc. dissolves Cu to CUSO + SO2, exothermic dilution |
+| 263 | ACOH — acetic acid | liquid | weak acid pH 2.4 parcel, bp 391.25 K, esterifies with ETOH |
+| 264 | PROP — propane | gas | heavier than air, auto-ignition 743 K, absorbed by oil |
+| 265 | ANIT — ammonium nitrate | powder | endothermic dissolution, NH3 with bases, decomposes hot |
+| 266 | ALOX — alumina | powder | refractory amphoteric Al2O3, carbothermal reduction >1900 K |
+| 267 | PBOX — lead(II) oxide | powder | litharge, smelted by coke/CO/H2/Al to LEAD |
+
+45 reactions, each element with 5–8 interactions, all
+temperature gates verified reachable (v0.7 dead-gate
+rule; CADM's 500/450 K gates sit under its low 594 K
+melt; HSO4's 400 K copper gate under its 610 K
+decomposition transition; PBOX thermite gate on the
+ITH side accepting solid or molten LAVA(ALUM)).
+Deliberate non-reactions: VAND in cold water (passive
+film), CADM vapour untracked, ANIT fuel-mixture
+proportions not modelled, Hall–Héroult electrolysis
+not modelled.
+
+### 10.2 pH model: strong + weak acid liquids (system deepened)
+
+`DefaultPH(HSO4) = 0.0` and `DefaultPH(ACOH) = 2.4`
+(vinegar-strength, pKa 4.76) — ACOH is the first weak
+acid carried as its own liquid, so its MixPH outcome
+against pH 13 BASE is asymmetric (acid spent to
+acetate, base survives weakened), unlike matched
+strong pairs. Exothermic H2SO4 dilution (+25 K/event,
+capped 360 K) and endothermic NH4NO3 dissolution
+(−15 K, floored) add opposite signs of solution
+enthalpy. Reaction-site arithmetic only, no per-frame
+cost. Thermal table gained the 8 v0.10 rows.
+
+### 10.3 Build + headless tests (v0.10)
+
+- **Build:** Meson 1.3.2, `meson setup build
+  --buildtype=plain -Dcan_install=no -Dlua=lua5.2`,
+  `ninja -C build -j1 powder`: **499/499, exit 0,
+  11m10s, binary 14 MB**. Runtime IDs from
+  `build/src/ElementNumbers.h`: VAND 260 … PBOX 267.
+- **New-elements scene** (`run-v10-new/`, Xvfb): frame
+  1200, "done", no crash; totals 20841 → 16166 (600)
+  → 14822 (1200); all 8 present at frame 1; by 1200
+  SALT 1372, SO2 396, CO2 389, ASH 230, AMMO 167.
+  Screenshot `screenshot-v10-600.png`. Caveats: CMON
+  and CNCR 0 at every snapshot (ALOX hot patches
+  produced no surviving product in this scene).
+- **Micro scene** (`run-v10-micro/`): HSO4+COPR
+  SO2/CUSO +18/+18 by frame 60; ACOH+SODA CO2 +213;
+  ANIT+BASE AMMO +52; PBOX thermite ASH +17, LAVA +18;
+  PROP+O2 PROP −161, WTRV +152; ALOX+BASE ALOX −84.
+- **Efficiency:** 8 neighbour-scan updates, pH/thermal
+  arithmetic only at reaction sites, thermal rows read
+  once at cache build. No frame-time measurement
+  (Xvfb render-bound); no speedup or slowdown claimed.
+  See EFFICIENCY.md.
+
+### 10.4 Totals after v0.10
+
+72 new elements (64 through v0.9 + 8) and 230 new
+reactions (185 + 45). Known limits from §7.5 otherwise
+stand.

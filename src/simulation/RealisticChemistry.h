@@ -506,6 +506,16 @@ inline float DefaultPH(int type)
 	// (pH ~0 or below; the model clamps at 0).
 	if (type == PT_HNO3)
 		return 0.0f;
+	// v0.10: concentrated sulfuric acid likewise (pH below
+	// 0; the model clamps at 0).
+	if (type == PT_HSO4)
+		return 0.0f;
+	// v0.10: acetic acid parcel is vinegar-strength
+	// (pKa 4.76; household vinegar pH ~2.4) — the first
+	// weak acid carried as its own liquid, so MixPH
+	// against strong base is asymmetric.
+	if (type == PT_ACOH)
+		return 2.4f;
 	if (type == PT_BASE)
 		return 13.0f;
 	return 7.0f;

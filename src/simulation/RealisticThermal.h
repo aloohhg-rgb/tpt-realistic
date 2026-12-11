@@ -249,6 +249,14 @@ inline const ThermalProps *PropsForType(int type)
 		{ PT_CUOX, { 6310.0f,  535.0f, 20.0f, kNoTransitionC, kNoTransitionC } }, // copper(II) oxide
 		{ PT_ZNOX, { 5606.0f,  494.0f, 20.0f, kNoTransitionC, kNoTransitionC } }, // zinc oxide powder (crystal k ~50)
 		{ PT_MTOH, {  792.0f, 2530.0f, 0.20f, kNoTransitionC,   65.0f } }, // methanol
+		{ PT_VAND, { 6110.0f,  489.0f, 30.7f, 1910.0f, kNoTransitionC } }, // vanadium
+		{ PT_CADM, { 8650.0f,  231.0f, 96.6f,  321.0f, kNoTransitionC } }, // cadmium
+		{ PT_HSO4, { 1840.0f, 1420.0f, 0.43f, kNoTransitionC,  337.0f } }, // sulfuric acid (conc.)
+		{ PT_ACOH, { 1049.0f, 2040.0f, 0.18f, kNoTransitionC,  118.0f } }, // acetic acid
+		{ PT_PROP, {    1.83f, 1670.0f, 0.018f, kNoTransitionC, kNoTransitionC } }, // propane gas
+		{ PT_ANIT, { 1725.0f, 1740.0f, 0.5f, kNoTransitionC, kNoTransitionC } }, // ammonium nitrate (decomposes)
+		{ PT_ALOX, { 3950.0f,  880.0f, 30.0f, kNoTransitionC, kNoTransitionC } }, // alumina (polycrystalline)
+		{ PT_PBOX, { 9530.0f,  200.0f, 2.0f, kNoTransitionC, kNoTransitionC } }, // lead(II) oxide litharge
 		// NOT in the table (deliberate): FIRE / PLSM / SMKE / EXOT.
 		// Their vanilla HeatConduct (88 / 5 / 88 / 250) makes the
 		// fallback give them metal-like k, which is wrong for a gas
