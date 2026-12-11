@@ -2641,3 +2641,85 @@ cost. Thermal table gained the 8 v0.10 rows.
 72 new elements (64 through v0.9 + 8) and 230 new
 reactions (185 + 45). Known limits from §7.5 otherwise
 stand.
+
+## Round 11 — 8 new elements, 50 reactions, pH base side + prepare.py (v0.11)
+
+Full table, equations, sources, proxies, dead-gate
+check and test numbers in
+[REALISM-elements-v11.md](sandbox://workspace/tpt-realistic/REALISM-elements-v11.md).
+
+### 11.1 New elements (8, IDs 268–275) and reactions (50)
+
+| ID | Element | Type | Key real properties |
+|----|---------|------|---------------------|
+| 268 | MOLY — molybdenum | solid metal | mp 2896 K, k ~138 W/m/K, MoS2 lubricant chemistry |
+| 269 | FLUO — fluorine | gas | most reactive element, burns water to HF + O2, etches glass |
+| 270 | OZON — ozone | gas | strong oxidiser, decomposes to O2 above 400 K |
+| 271 | BUTN — butane | gas | much heavier than air, auto-ignition 678 K |
+| 272 | CALH — slaked lime | powder | sparingly soluble, limewater pH 12.4, limewater CO2 test |
+| 273 | PHAC — phosphoric acid | liquid | triprotic, pH 1.5 parcel, rust converter |
+| 274 | PERM — potassium permanganate | powder | purple oxidiser, ignites glycerol, decolourised by H2O2/SO2 |
+| 275 | SELN — selenium | solid | photoconductor, low mp 494 K, gates below melt |
+
+50 reactions, each element with 6–7 interactions, all
+temperature gates verified reachable (v0.7 dead-gate
+rule; SELN's 450/400 K gates sit under its low 494 K
+melt; CALH/PHAC branches under their 785/431 K
+decomposition transitions). Deliberate non-reactions:
+FLUO passivation of nickel/steel, OZON formation from
+O2 by UV (no light field), CAO slaking back to CALH
+(avoiding a CALH↔CAO loop).
+
+### 11.2 pH model: base side + triprotic acid (system deepened)
+
+`DefaultPH(PHAC) = 1.5` (pKa1 2.15; between the strong
+acids at 0–1 and vinegar ACOH at 2.4) and
+`DefaultPH(CALH) = 12.4` — the first base-side parcel
+weaker than BASE (13.0). CALH dissolving becomes a BASE
+parcel with stored pH 12.4 (`tmp2 = StorePH(12.4)`), so
+MixPH neutralisation is asymmetric in the base's
+disfavour, mirroring ACOH on the acid side in v0.10.
+Thermal table gained the 8 v0.11 rows. Reaction-site
+arithmetic only, no per-frame cost.
+
+### 11.3 prepare.py version assertions removed
+
+The upstream assertions in `.github/prepare.py` (tag
+version must equal the meson display_version 100.1.400)
+are removed so fork releases can use fork version tags
+such as v0.11.0. The tag still drives `release_name` /
+`release_type` exactly as upstream; only the equality
+check is gone. Behaviour otherwise identical; syntax
+verified with `python3 -m py_compile`. No workflow file
+was modified.
+
+### 11.4 Build + headless tests (v0.11)
+
+- **Build:** Meson, `meson setup build
+  --buildtype=plain -Dcan_install=no -Dlua=lua5.2`,
+  `ninja -C build -j1 powder`: **507/507, exit 0,
+  11m15s, binary 14 MB**. Runtime IDs from
+  `build/src/ElementNumbers.h`: MOLY 268 … SELN 275.
+- **New-elements scene** (`run-v11-new/`, Xvfb): frame
+  1200, "done", no crash; totals 20490 → 18251 (600)
+  → 18051 (1200); all 8 present at frame 1; by 1200
+  SALT 1138, ASH 524, CALC 232, AMMO 86, GAS 287,
+  O2 2702. Screenshot `screenshot-v11-600.png`.
+  Caveats: SOOT 0 at every snapshot (MOLY + SULF /
+  SELN patches produced no surviving SOOT here);
+  ACOH only transient (4 at frame 300).
+- **Micro scene** (`run-v11-micro/`): FLUO 591→233,
+  O2 418→703; PERM + GLYC ASH 0→83, GLYC 354→3;
+  CALH + CO2 CALC 1→63; PHAC + RUST SALT 2→151;
+  BUTN + O2 WTRV 0→262; OZON + H2S SO2 3→94.
+- **Efficiency:** 8 neighbour-scan updates, pH
+  arithmetic only at reaction sites, thermal rows read
+  once at cache build. No frame-time measurement
+  (Xvfb render-bound); no speedup or slowdown claimed.
+  See EFFICIENCY.md.
+
+### 11.5 Totals after v0.11
+
+80 new elements (72 through v0.10 + 8) and 280 new
+reactions (230 + 50). Known limits from §7.5 otherwise
+stand.

@@ -257,6 +257,16 @@ inline const ThermalProps *PropsForType(int type)
 		{ PT_ANIT, { 1725.0f, 1740.0f, 0.5f, kNoTransitionC, kNoTransitionC } }, // ammonium nitrate (decomposes)
 		{ PT_ALOX, { 3950.0f,  880.0f, 30.0f, kNoTransitionC, kNoTransitionC } }, // alumina (polycrystalline)
 		{ PT_PBOX, { 9530.0f,  200.0f, 2.0f, kNoTransitionC, kNoTransitionC } }, // lead(II) oxide litharge
+		// v0.11 elements (same value class: CRC Handbook /
+		// NIST, 2-3 s.f.; gases at ~300 K, 1 atm).
+		{ PT_MOLY, {10280.0f,  251.0f, 138.0f, 2623.0f, kNoTransitionC } }, // molybdenum
+		{ PT_FLUO, {    1.70f, 820.0f, 0.028f, kNoTransitionC, kNoTransitionC } }, // fluorine gas
+		{ PT_OZON, {    2.14f, 820.0f, 0.020f, kNoTransitionC, kNoTransitionC } }, // ozone gas (approx.)
+		{ PT_BUTN, {    2.48f, 1720.0f, 0.016f, kNoTransitionC, kNoTransitionC } }, // butane gas
+		{ PT_CALH, { 2210.0f, 1180.0f, 0.5f, kNoTransitionC, kNoTransitionC } }, // slaked lime Ca(OH)2 (decomposes)
+		{ PT_PHAC, { 1685.0f, 2100.0f, 0.4f, kNoTransitionC,  158.0f } }, // phosphoric acid 85% (approx.)
+		{ PT_PERM, { 2700.0f,  740.0f, 0.5f, kNoTransitionC, kNoTransitionC } }, // potassium permanganate (decomposes)
+		{ PT_SELN, { 4810.0f,  321.0f, 0.52f,  221.0f, kNoTransitionC } }, // selenium (grey)
 		// NOT in the table (deliberate): FIRE / PLSM / SMKE / EXOT.
 		// Their vanilla HeatConduct (88 / 5 / 88 / 250) makes the
 		// fallback give them metal-like k, which is wrong for a gas

@@ -516,6 +516,18 @@ inline float DefaultPH(int type)
 	// against strong base is asymmetric.
 	if (type == PT_ACOH)
 		return 2.4f;
+	// v0.11: phosphoric acid parcel (pKa1 2.15, triprotic)
+	// sits between the strong acids (0-1) and vinegar
+	// ACOH (2.4): concentrated parcel pH ~1.5.
+	if (type == PT_PHAC)
+		return 1.5f;
+	// v0.11: slaked lime is the first base-side parcel
+	// weaker than BASE: saturated limewater pH ~12.4
+	// (sparingly soluble). CALH dissolving stamps this
+	// pH into the BASE parcel it becomes (CALH.cpp);
+	// DefaultPH(CALH) records the same value here.
+	if (type == PT_CALH)
+		return 12.4f;
 	if (type == PT_BASE)
 		return 13.0f;
 	return 7.0f;

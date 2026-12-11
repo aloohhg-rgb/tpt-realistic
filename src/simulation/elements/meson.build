@@ -314,6 +314,20 @@ simulation_elem_names = [
 	'ANIT',
 	'ALOX',
 	'PBOX',
+	# Realistic fork v0.11 (new elements): appended at the end
+	# so every existing element keeps its ID and old saves
+	# still load. IDs 268-275 (ID = list index + 1: the
+	# disabler() entry above EMBR occupies ID 146 — see
+	# build/src/ElementNumbers.h, not the list index, for the
+	# true IDs).
+	'MOLY',
+	'FLUO',
+	'OZON',
+	'BUTN',
+	'CALH',
+	'PHAC',
+	'PERM',
+	'SELN',
 ]
 
 simulation_elem_src = []

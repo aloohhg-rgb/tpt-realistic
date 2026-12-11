@@ -90,13 +90,13 @@ set_output('release_type', release_type)
 set_output('release_name', release_name)
 set_output('release_name_with_prefix', release_name_prefix + release_name)
 
-if mod_id == 0 and not match_varx:
-	if display_version_major:
-		assert(display_version_major == display_version[0])
-	if display_version_minor:
-		assert(display_version_minor == display_version[1])
-	if build_num:
-		assert(build_num == display_version[2])
+# tpt-realistic fork: the upstream version assertions that
+# used to live here (tag version must equal the meson
+# display_version, 100.1.400) are removed so fork releases
+# can use fork version tags such as v0.11.0. The tag still
+# drives release_name / release_type above exactly as
+# upstream; only the equality check against the upstream
+# display_version is gone. Behaviour is otherwise identical.
 
 steam_builds = False
 if mod_id == 0:
