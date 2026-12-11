@@ -1,0 +1,2425 @@
+# REALISM.md — The Realistic Fork of The Powder Toy v100.1
+
+**Fork:** `~/workspace/tpt-realistic/` — a modification of
+[The Powder Toy](https://powdertoy.co.uk/) **v100.1** (tag `v100.1.400`,
+commit `d768aeb`), built from the upstream source in
+`~/workspace/powder-toy/The-Powder-Toy` (read-only reference copy).
+
+**Licence:** GNU General Public License v3.0 — `LICENSE` is unchanged.
+All original credits are preserved (`resources/credits.json`,
+`README.md`); this fork only adds realism-oriented simulation and
+rendering changes on top. Original authors: Stanislaw K. Skowronek,
+Simon Robertshaw, jacob1 and the contributors listed in the upstream
+credits.
+
+**What this fork is:** four focused realism passes over the vanilla
+game — liquids & fire, heat & air, visuals & lighting, chemistry —
+merged into one tree. No element IDs or names were changed anywhere, so
+old v100.1 saves still load. Nothing here claims to be a full physics
+or chemistry engine: real values are used where they fit the game's
+per-particle, per-frame model, and every place where the game compresses
+or simplifies reality is documented below rather than hidden.
+
+The four area notes this document merges are kept in the tree for
+reference: `REALISM-liquids-fire.md`, `REALISM-heat-air.md`,
+`REALISM-visuals.md`, `REALISM-chemistry.md`. Where this document and an
+area note disagree, this document is the merged record.
+
+## Temperature mapping (game units)
+
+The Powder Toy stores particle temperature in **Kelvin**:
+
+| Real temperature | Game value |
+|---|---|
+| Water freezes, 0 °C | 273.15 K |
+| Water boils, 100 °C | 373.15 K |
+| Room temperature, 22 °C | 295.15 K (`R_TEMP = 22`) |
+| Wood chars, ~300 °C | ~573 K |
+| Basalt lava solidus, ~700 °C (game value) | 973 K |
+| Thermite ignites, ~1200 °C | 1473 K |
+| Iron melts, 1538 °C | 1811.15 K |
+
+Ambient air temperature (`hv`) is also Kelvin
+(`Air::Air` initialises `ambientAirTemp = R_TEMP + 273.15`).
+Melt/boil points in `RealisticThermal.h` are stored in Celsius; add
+273.15 before comparing with a particle's `temp`.
+
+## 1. Liquids & fire (Area 1)
+
+New header `src/simulation/RealisticLiquids.h` (namespace
+`RealisticLiquids`): a central table of real liquid properties plus the
+game-scale helpers that turn them into per-frame behaviour.
+
+### Real values used (with sources)
+
+| Element | Real density | Real viscosity | Real spec. heat | Game mapping |
+|---|---|---|---|---|
+| WATR / DSTW | 998 kg/m³ [W1] | 1.002 mPa·s @ 20 °C [W1] | 4186 J/kg/K [W1] | Loss 0.95 (ref), Weight 30, HeatCapacity 2.0 |
+| SLTW | ~1025 kg/m³ [W2] | ~1.08 mPa·s [W2] | ~3990 J/kg/K [W2] | Loss 0.95 → 0.94, Weight 35, HeatCapacity 2.0 |
+| OIL (crude) | ~870 kg/m³ [O1] | ~50 mPa·s mid-range, 10–1000+ [O1] | ~1900 J/kg/K [O1] | Loss 0.95 → 0.88 + temperature drag 0.90–0.99, Weight 20 → 26, HeatCapacity 0.8 |
+| LAVA (basalt) | ~2700 kg/m³ [L1] | 10² Pa·s @ 1200 °C → 10⁵ Pa·s near solidus [L1] | ~1000 J/kg/K [L1] | Loss 0.80 → 0.70 + temperature drag 0.55–0.98, Gravity 0.15 → 0.10, Weight 45 → 60, HeatCapacity 1.3 |
+| ACID (H₂SO₄, table only) | ~1840 kg/m³ [A1] | ~24 mPa·s @ 25 °C [A1] | — | No code change (chemistry, §4) |
+
+Sources: [W1] CRC Handbook / NIST WebBook (water); [W2] UNESCO
+equation of state, Millero & Poisson (seawater); [O1] Speight,
+*Handbook of Petroleum Product Analysis*; API data (crude oil); [L1]
+Kilburn, *Lava Flows*; Cashman & Sparks, J. Volcanol. (basalt lava);
+[A1] CRC Handbook (sulfuric acid); [F1] Babrauskas, *Ignition
+Handbook* (wood autoignition ~300 °C); [F2] Urbanski, *Chemistry and
+Technology of Explosives* (black powder carries its own oxidiser,
+KNO₃).
+
+### Files changed
+
+| File | Change |
+|---|---|
+| `src/simulation/RealisticLiquids.h` | **Created.** Property table + `LavaViscosityDrag()`, `OilViscosityDrag()`, `ApplyLiquidCohesion()`. |
+| `src/simulation/elements/WATR.cpp` | HeatCapacity 2.0; cohesion call in `update()`. |
+| `src/simulation/elements/DSTW.cpp` | HeatCapacity 2.0; cohesion call in `update()`. |
+| `src/simulation/elements/SLTW.cpp` | Loss 0.95 → 0.94; HeatCapacity 2.0; cohesion call in `update()`. |
+| `src/simulation/elements/OIL.cpp` | Loss 0.95 → 0.88; Weight 20 → 26; HeatCapacity 0.8; **new** `update()` with temperature-dependent viscosity drag + cohesion (strength 0.5). |
+| `src/simulation/elements/LAVA.cpp` | Loss 0.80 → 0.70; Gravity 0.15 → 0.10; Weight 45 → 60; HeatCapacity 1.3. |
+| `src/simulation/elements/FIRE.cpp` | Lava viscosity drag in `Element_FIRE_update` (`PT_LAVA` case); flame fuel/oxygen/pressure logic after the neighbour scan; hot-flame → ember (SMKE at 600 K) on death; **merge change:** lava + water now produces steam — `1 LAVA + 1 WATR -> 1 STNE + 1 WTRV` (see §5). |
+| `src/simulation/elements/SMKE.cpp` | **New** `update()`: hot-smoke ember ignition of fuel; cold smoke clears twice as fast. |
+| `src/simulation/elements/WOOD.cpp` | Autoignition in `update()`: temp > 600 K + pressure > −5 → FIRE (chance 1/200 per frame). |
+
+### How viscosity is expressed (no new solver)
+
+Liquid sideways spread in `Simulation::update_particles` is driven by
+particle velocity and a hardcoded search range that is **not**
+per-element. Rewriting the solver was out of scope and risky, so
+viscosity is expressed through the existing per-frame velocity
+retention (`parts[i].vx *= elements[t].Loss`, applied every frame
+before `update()`) plus an extra temperature-dependent multiplier in
+`update()`. Effective per-frame retention: water 0.95, cold oil
+≈ 0.88 × 0.90 ≈ 0.79, hot oil ≈ 0.87, hot lava ≈ 0.70 × 0.98 ≈ 0.69,
+cold lava ≈ 0.70 × 0.55 ≈ 0.39. The ordering water > oil > lava, and
+hot > cold, is therefore visible in-game. Real viscosity ratios are
+compressed by orders of magnitude — lava is not 10⁵× slower than
+water, only ~2–3× slower per frame in effect.
+
+### Surface tension — what it is and is not
+
+`ApplyLiquidCohesion` is a **heuristic, not real surface tension**: a
+liquid particle with 1–4 same-type neighbours in its 3×3 neighbourhood
+(edge of a droplet / free surface) gets a small velocity nudge
+(0.03 px/frame² × strength) toward the centroid of those neighbours.
+Bulk particles (5+ neighbours) and lone particles are untouched. Cost
+is 8 pmap lookups per particle per frame. Strength 1.0 for
+water/seawater (0.0728 N/m [W1]), 0.5 for oil (~0.025–0.030 N/m).
+Effect: small droplets hold together and free surfaces smooth instead
+of spraying apart. It does not model curvature pressure, contact
+angles, or a meniscus at walls.
+
+### Fire
+
+- **Fuel + oxygen.** `Element_FIRE_update` tracks, during its existing
+  radius-2 neighbour scan, whether any flammable neighbour (`nearFuel`)
+  or O₂ particle (`nearO2`) is adjacent. After the scan, for a particle
+  that is still FIRE: no fuel nearby → flame cools 4 K/frame towards a
+  400 K floor and loses 1 extra life/frame; O₂ nearby → 1/30 chance per
+  frame to gain 1 life (oxygen feed); ambient pressure < −20 with no O₂
+  nearby → loses 2 extra life/frame (suffocation in near-vacuum).
+  Ambient air is still implicit: a fire in plain air burns normally.
+  Only a near-vacuum starves it, and only O₂ *particles* feed it. The
+  ignition chance itself (`Flammable/1000` per neighbour) is unchanged.
+- **Embers.** A flame dying while still ≥625 K now becomes SMKE at
+  600 K with life 200–269 instead of vanishing. 600 K is deliberately
+  just below SMKE's re-ignition point (625 K → FIRE), so the ember does
+  not immediately re-ignite itself, but the new SMKE `update()` lets hot
+  smoke (>550 K, in open air) ignite adjacent fuel (chance
+  `Flammable/4000` per neighbour per frame), like a spark landing on
+  kindling.
+- **Smoke.** Cold smoke (<320 K) loses 1 extra life/frame, so cold smoke
+  clears about twice as fast instead of lingering.
+- **Wood (fuel side only).** Autoignition above 600 K (~327 °C, cf. real
+  ~300 °C [F1]) when pressure > −5 (oxygen available), chance 1/200 per
+  frame. Wood's existing charcoal conversion (>773 K, pressure ≤ −10)
+  and all other wood chemistry are untouched.
+- **Gunpowder (fuel side only).** No change by Area 1 — Area 4's
+  `Flammable` 600 → 400 change (§4) already covers the fuel-side
+  realism. Black powder's own oxidiser [F2] is already expressed by
+  `Explosive = 1`.
+- **Explosions.** Not touched. BOMB/BANG and the pressure kick on
+  explosive ignition are Area 4's — and explosion falloff was not done
+  (see §5).
+
+### Lava cooling to stone — unchanged engine behaviour, now visible
+
+Solidification was already in the engine
+(`Simulation::TransitionPhase`: LAVA → STNE below 973 K, and
+`life = (temp − 700)/7`). Area 1 makes the *approach* to that point
+visible: as lava cools its flow drag falls to 0.55, so a cooling flow
+visibly stiffens and crusts before it turns to stone. Lava Weight
+45 → 60 also makes it sink through water/oil while molten, as the
+densest liquid here. Lava Weight 60 is a deliberate compromise, not
+the full density ratio (~81 vs water 30), to avoid excessively
+aggressive displacement.
+
+## 2. Heat & air (Area 2)
+
+New header `src/simulation/RealisticThermal.h` (namespace
+`RealisticThermal`): a data-driven thermal-properties table plus the
+game exchange-rate math.
+
+### Real values used (approximate textbook/reference values, ~room temperature, 1 atm)
+
+| Material | rho kg/m³ | cp J/kg/K | k W/m/K | a = k/(rho·cp) m²/s | Melt / boil °C |
+|---|---|---|---|---|---|
+| Water (WATR/DSTW) | 1000 | 4186 | 0.6 | 1.4e-7 | 0 / 100 |
+| Salt water (SLTW) | 1025 | 3990 | 0.6 | 1.5e-7 | −2 / 100 |
+| Ice (ICEI) | 917 | 2100 | 2.2 | 1.1e-6 | 0 / 100 |
+| Snow (SNOW) | 300 | 2100 | 0.2 | 3.2e-7 | 0 / 100 |
+| Steam (WTRV) | 0.6 | 2000 | 0.025 | 2.1e-5 | — / 100 (condenses) |
+| Stone/granite (STNE) | 2700 | 790 | 2.5 | 1.2e-6 | ~1200 / — |
+| Sand, quartz (SAND) | 1600 | 800 | 0.3 | 2.3e-7 | 1713 / — |
+| Glass, soda-lime (GLAS) | 2500 | 840 | 1.0 | 4.8e-7 | ~1400 / — |
+| Iron (IRON) | 7870 | 449 | 80 | 2.3e-5 | 1538 / — |
+| Steel (METL) | 7850 | 490 | 50 | 1.3e-5 | ~1400 / — |
+| Brass (BMTL) | 8500 | 380 | 110 | 3.4e-5 | ~900 / — |
+| Wood (WOOD) | 700 | 1700 | 0.15 | 1.3e-7 | chars ~300 / — |
+| Mineral oil (OIL) | 900 | 1900 | 0.15 | 8.8e-8 | — / ~300 |
+| Basalt lava (LAVA) | 2800 | 1200 | 1.5 | 4.5e-7 | ~800 game / — |
+| Air (reference only) | 1.2 | 1005 | 0.026 | 2.2e-5 | — / — |
+
+Sources: water cp 4186 / k 0.598 (NIST, standard tables); ice k 2.2,
+cp 2100 (CRC Handbook); steam tables at 100 °C, 1 atm; granite k
+1.7–3.5, cp 790; quartz melts 1713 °C; soda-lime glass k ~1.0, cp 840;
+iron k 80, cp 449, melts 1538 °C; steel k ~50, cp ~490; brass k ~110,
+cp ~380; wood k ~0.15 across grain, cp ~1700; mineral oil k ~0.15,
+cp ~1900; basalt melt rho ~2800, cp ~1200, k ~1.5, solidus 700–1200 °C.
+
+### Files changed
+
+| File | Change |
+|---|---|
+| `src/simulation/RealisticThermal.h` | **Created.** `ThermalProps` table (15 materials), `VolumetricHeatCapacity()`, `ThermalDiffusivity()`, `InterfaceConductivity()` (harmonic mean), `ExchangeFraction()`, `FallbackProps()`. |
+| `src/simulation/Simulation.cpp` | `#include "RealisticThermal.h"`; `SimulationImpl::TransitionPhase()` — **heat-transfer code only** (was ~lines 2452–2526 of the 3,994-line file). Neighbour conduction replaced (see below). The pressure-adjusted boiling/condensing point and all phase-transition temperatures are unchanged. |
+| `src/simulation/Air.cpp` | `Air::update_air()` — new pressure-diffusion pass between the "pressure adjustments from velocity" loop and the "velocity adjustments from pressure" loop. Each interior cell is blended 5% towards the mean of its four neighbours (`AIR_PRESSURE_SMOOTH = 0.05f`). A pure checkerboard (+a/−a) mode loses ~10% of its amplitude per frame; smooth, long-wavelength pressure waves are almost untouched. Blocked-air cells are skipped. `opv` is used as scratch — the final loop below overwrites `opv` fully for every cell before copying it back into `pv`, so this is safe. |
+| `src/simulation/Air.h` | Comment block only, documenting the air grid resolution and the pressure damping. No members, no signatures changed. |
+
+### Heat conduction: what changed and why
+
+Vanilla snapped the whole 8-neighbour group to one
+heat-capacity-weighted equilibrium temperature whenever a
+`HeatConduct/250` chance fired — that made wood conduct almost as fast
+as metal (WOOD `HeatConduct` 164 vs METL 251). Now each conducting
+neighbour pair exchanges heat Fourier-law style: flux proportional to
+interface conductivity (harmonic mean of the two k values) times the
+temperature difference, each particle's temperature change is that flux
+divided by its volumetric heat capacity (rho·cp), and both particles
+move the same fraction of the way towards their pair equilibrium
+temperature (energy-weighted by rho·cp). The exchange conserves energy
+exactly per pair (up to float rounding and the `MIN_TEMP`/`MAX_TEMP`
+clamps) and can never overshoot, so the explicit update is stable.
+
+- The neighbour eligibility rules are unchanged (heat insulators,
+  FILT/BRAY/BIZR, ELEC/DEUT, HSWC/FILT special cases).
+- The vanilla `HeatConduct/250` chance gate no longer gates neighbour
+  conduction (it is now the physics, not a dice roll). It still gates
+  the **air** heat exchange (`hv`), so ambient heating/cooling rates
+  are unchanged. GEL's variable insulation (`gel_scale = tmp*2.55`) is
+  preserved by scaling the exchange fraction for GEL.
+- `pt` (used by the phase-transition checks below the block) is now the
+  particle's **own** post-exchange temperature. Vanilla used the whole
+  neighbourhood's equilibrium temperature; per-particle temperature is
+  the correct quantity now that conduction is gradual.
+
+### Game-time compression (deliberate, not a physics claim)
+
+Real diffusivities span ~180:1 (iron 2.3e-5 vs wood 1.3e-7 m²/s). Used
+linearly, wood next to lava would take minutes of game time to respond
+and the difference would be unmeasurable in play. The exchange fraction
+therefore scales with `sqrt(a_pair / a_iron)`: ordering is preserved,
+the iron:wood ratio is ~13:1 in game instead of ~180:1 in SI units.
+
+Per-pair exchange fraction against **one hot iron neighbour** (each
+frame closes this fraction of the remaining gap; ~63% equilibrated
+after 1/fraction frames at 60 fps):
+
+| Material next to hot iron | Fraction / frame | ~Time to 63% |
+|---|---|---|
+| Iron | 0.25 | ~4 frames (~0.07 s) |
+| Stone / ice | ~0.078 | ~13 frames (~0.2 s) |
+| Glass / lava | ~0.05 | ~20 frames (~0.3 s) |
+| Sand | ~0.036 | ~28 frames (~0.5 s) |
+| Water | ~0.028 | ~36 frames (~0.6 s) |
+| Wood | ~0.026 | ~38 frames (~0.6 s) |
+| Oil | ~0.022 | ~45 frames (~0.75 s) |
+
+With several hot neighbours the times shrink roughly proportionally.
+Vanilla, for comparison, equilibrated wood almost as fast as metal.
+
+### Phase-transition verification (read-only; element files not Area 2's)
+
+- **WATR**: freezes 273.15 K (0 °C) → ICEI; boils 373.0 K (99.85 °C)
+  → WTRV. Correct as-is.
+- **ICEI / SNOW**: `HighTemperature = 252.05 K` is only the entry gate
+  for the `ST` transition branch; the branch itself melts only when
+  `pt >= 273.15 K`, i.e. effective melt point 0 °C.
+- **Steam**: v100.1 has **no `STMH` element** — steam is **WTRV**.
+  It condenses at `LowTemperature = 371.0 K` (97.85 °C) via the `ST`
+  branch → DSTW (or RIME below 273 K). That is ~2 K below the true
+  373.15 K; the fix is a one-number change in `WTRV.cpp`, not made here.
+- **LAVA**: solidifies when `pt < 973 K` (700 °C) → STNE. 700 °C is
+  the **low end** of the basalt solidus range (700–1200 °C).
+  Deliberately **not** raised to ~800 °C (1073 K): stone melts at
+  983 K (`STNE.cpp` `HighTemperature = 983.0`), so a lava solidus above
+  983 K would make a particle in the 983–1073 K band flip LAVA↔STNE
+  every frame. Moving the lava solidus to 800 °C requires raising
+  STNE's melt point to ≥1073 K first.
+- **IRON** melts 1687 K (1414 °C) vs real 1811 K (1538 °C); **METL/BMTL**
+  melt 1273 K (1000 °C) vs real steel ~1640–1780 K; **STNE** melts
+  983 K (710 °C) vs real basalt ~1270–1470 K. All are element-file
+  values, not changed here.
+
+### Air grid resolution (measured from source)
+
+From `src/SimulationConfig.h`: `CELL = 4`, `CELLS = (153, 96)` →
+simulation area 612×384 px. The pressure (`pv`), velocity (`vx`,
+`vy`) and ambient-heat (`hv`) fields therefore live on a **153×96 grid
+of 4×4 px cells** — one air cell covers 16 particle pixels. Pressure
+and wind cannot resolve features smaller than ~4 px, and
+particle-scale temperature detail is averaged into the cell's `hv`.
+The air constants are unchanged (`AIR_TSTEPP 0.3`, `AIR_TSTEPV 0.4`,
+`AIR_VADV 0.3`, `AIR_VLOSS 0.999`, `AIR_PLOSS 0.9999`); velocity and
+pressure are still capped at ±`MAX_PRESSURE` (±256). The
+Navier-Stokes-ish solver itself is untouched.
+
+## 3. Visuals & lighting (Area 3)
+
+Rendering-only pass. No simulation, element-update or particle-data
+code was changed; nothing here writes back to `graphicscache` or to
+any `Particle`.
+
+### Toggle
+
+`RendererSettings::realisticVisuals`, default `true`
+(`src/graphics/RendererSettings.h`). `Renderer::ApplySettings()`
+copies the whole struct, so the flag propagates everywhere settings
+are applied (GameView, RenderView, thumbnails, `PowderToyRenderer`).
+To restore the original v100.1 look, set
+`rendererSettings.realisticVisuals = false` before `ApplySettings()`
+(or set the field to `false` in the header). There is no GUI checkbox:
+adding one would mean editing `gui/render/RenderView.*`, which was
+outside this pass's scope. Render presets do not touch the flag.
+
+### Files changed
+
+| File | Change |
+|---|---|
+| `src/graphics/RealisticVisuals.h` | **Created.** All tuning constants + `GlowHaloAlpha()`. |
+| `src/graphics/Renderer.cpp` | Include; `prepare_alpha()` fire-splat constant; `PMODE_GLOW` halo falloff; new lava/smoke/liquid block in `render_parts()`. |
+| `src/graphics/RendererSettings.h` | `realisticVisuals` flag (default `true`). |
+
+### What changed
+
+1. **Fire / hot-particle glow falloff** — `Renderer::prepare_alpha()`.
+   The fire splat kernel was already a Gaussian, `exp(-0.10 * r^2)`
+   (sigma ≈ 2.24 px), but the constant was an unnamed magic number. It
+   is now `realistic::kFireAlphaFalloff = 0.12f` (sigma ≈ 2.04 px): the
+   core stays hot, the skirt falls off faster. `render_fire()` itself is
+   unchanged.
+2. **Glow halo falloff** — `Renderer::render_parts()`, `PMODE_GLOW`
+   block. Vanilla drew the halo at one constant alpha (`5 * cola / 255`)
+   out to Manhattan distance 7 — a flat disc. The halo now uses
+   `realistic::GlowHaloAlpha(cola, dist)`: base alpha 12 (slightly
+   brighter near the core, so the falloff is visible) multiplied by a
+   Gaussian permille table, sigma ≈ 2.5 px — 1000, 923, 726, 487, 278,
+   135, 56, 20 for distances 0–7 (Chebyshev distance, `max(|x|, |y|)`).
+   Centre (192) and immediate neighbours (96) keep their vanilla
+   weights. `PMODE_BLUR` was left alone: it already has stepped alphas
+   (30/20/10).
+3. **Lava glow scaled by temperature** — new block in
+   `Renderer::render_parts()`, after the colour-clamping block, before
+   the finding-element highlight. `LAVA::graphics()` returns a constant
+   `firea = 40` and a life-driven body colour that saturates, so
+   temperature is the honest signal. Glow factor
+   `= clamp((temp − 700 K) / (2000 K − 700 K), 0.10, 1.0)`: 700 K is
+   where LAVA's own life formula, `(temp − 700) / 7`, reaches 0 —
+   dull-red floor, and the glow never fully vanishes (floor 0.10) so
+   cooling lava does not pop to black. 2000 K is the full-glow ceiling;
+   freshly placed lava (~1795 K) keeps ≈ 84% of its vanilla glow.
+   `firea` and `firer/fireg/fireb` are multiplied by the factor; the
+   body colour is multiplied by `0.35 + 0.65 * factor`, so a cooling
+   crust dims less than its glow and stays readable as dark rock.
+4. **Liquid surface highlight / depth darkening** — same new block;
+   applies to any element with `TYPE_LIQUID` in its `Properties`,
+   except `PT_LAVA` (handled above). Surface: the `pmap` cell directly
+   above is empty → each channel `+20`, capped at 255. Water
+   `(32, 48, 208)` becomes `(52, 68, 228)` at the surface. Otherwise:
+   count the run of same-type cells below (max 6) and darken 3% per
+   cell (max 18% darker at 6 deep). Cost is at most 6 `pmap` reads per
+   liquid particle, only for liquids. This is a depth *proxy*, not
+   Beer–Lambert absorption: there is no true per-cell depth, no light
+   transport, and a surface under another liquid (e.g. water under oil)
+   is not highlighted — only air above counts.
+5. **Smoke dissipation** — same new block; `PT_SMKE` only.
+   `SMKE::graphics()` returns 1 (static, cached in `graphicscache`
+   with `firea = 75`, `FIRE_BLEND` only), so per-particle fading can
+   only happen here, on the local `firea`, after the cache lookup.
+   Smoke with remaining life fades over its last 90 frames
+   (`kSmokeFadeLife`, ≈ 1.5 s): `firea *= min(1, life / 90)`.
+   Fire-created smoke starts at life 250–269, so it holds full opacity
+   for ~160 frames, then fades instead of popping out when life hits 0.
+
+   **Caveat — `life == 0` smoke is left at full opacity.**
+   Brush-drawn smoke has `life == 0` (no `Create` function, default
+   `life` is 0) and survives indefinitely, because SMKE has
+   `PROP_LIFE_KILL_DEC` but not `PROP_LIFE_KILL` (the kill-on-zero
+   branch requires the latter). Treating `life == 0` as "about to die"
+   would have made all brush-drawn smoke invisible, so `life == 0` is
+   treated as indefinite.
+6. **Heat shimmer — explicitly skipped.** It would need a time-varying,
+   per-pixel displacement of the finished frame driven by the air-heat
+   field (`sim->hv`), i.e. a full-screen resample every frame. The
+   renderer has a warp path (`render_gravlensing`, `DISPLAY_WARP`), but
+   it is driven by gravity, not heat, and repurposing it was not trivial
+   within this pass. No shimmer code exists anywhere in this change.
+
+### Scope / gating
+
+The new per-particle block runs only when `realisticVisuals` is on
+**and** `colorMode == COLOUR_DEFAULT`. `COLOUR_HEAT`, `COLOUR_LIFE`,
+`COLOUR_GRAD` and `COLOUR_BASC` already remap colour by temperature/life
+and are not double-scaled. The finding-element highlight still
+dominates (the block runs before it). `PowderToyRenderer.cpp` was **not**
+changed: it default-constructs `RendererSettings`, so it gets
+`realisticVisuals = true` automatically. `Renderer.h` was **not**
+changed — no new members were needed.
+
+### Constants (all in `src/graphics/RealisticVisuals.h`)
+
+| Constant | Value | Why |
+|---|---|---|
+| `kFireAlphaFalloff` | `0.12f` (was unnamed `0.10f`) | Gaussian fire-splat exponent; sigma ≈ 2.04 px |
+| `kGlowHaloBaseAlpha` / `kGlowHaloPermille[8]` | `12`, `{1000,923,726,487,278,135,56,20}` | Halo falloff ≈ Gaussian, sigma ≈ 2.5 px |
+| `kLavaGlowTempMin` / `kLavaGlowTempMax` | `700 K` / `2000 K` | Glow floor = LAVA life-zero temp; ceiling near spawn temp |
+| `kLavaGlowMinFactor` / `kLavaBodyMinFactor` | `0.10` / `0.35` | Cooling lava stays faintly visible / readable |
+| `kSmokeFadeLife` | `90` frames | Fade-out tail, ≈ 1.5 s |
+| `kLiquidSurfaceHighlight` | `+20` / channel | Subtle surface lift |
+| `kLiquidDepthMax` / `kLiquidDepthDarkenPerCell` | `6` cells / `3%` | Max 18% darker at depth |
+
+## 4. Chemistry (Area 4)
+
+New header `src/simulation/RealisticChemistry.h` — a documented
+reaction table (comments only, plus `#pragma once`): real equation,
+in-game simplification, ratio used, and what is still simplified, for
+each reaction group. It is included by every edited element file so
+the table travels with the code. One particle is **not** one molecule:
+a particle is a fixed, arbitrary amount of material (a "parcel"), so
+ratios are stated per particle, not per mole.
+
+### Files changed
+
+| File | Function / site | Change |
+|---|---|---|
+| `src/simulation/RealisticChemistry.h` | (new file, comments only) | Documented reaction table for all 6 reaction groups below. |
+| `src/simulation/elements/ACID.cpp` | `update()` | Dissolving now costs `ACID_DISSOLVE_COST = 2` life instead of 1. One ACID particle (life 75, dissolves only while life > 50) dissolves at most 13 target particles, then dies. Was: at most 25. Pool life-sharing by diffusion is unchanged and conserves the total budget. |
+| `src/simulation/elements/O2.cpp` | `update()`, `TYP(r)==PT_FIRE` branch | O2 next to FIRE is still consumed, but only 2/3 of the time does the flame advance into it (`O2 -> FIRE`); 1/3 of the time it is fully reacted to CO2 (`O2 -> CO2`) and the flame does not advance there. The fire's temperature boost is unchanged. |
+| `src/simulation/elements/CO2.cpp` | (header comment only) | No behaviour change: CO2 smothering of FIRE and 1:1 carbonation (`CO2 + WATR -> CBNW`) were already mass-conserving. Documented as such. |
+| `src/simulation/elements/THRM.cpp` | new `update()`, `Element_THRM()` gains `Update = &update` | THRM now self-ignites when its own temperature reaches 1473 K (~1200 °C, the real thermite ignition temperature), converting to `LAVA(THRM)` at 3500 K with `life = 400`, `tmp = 20` — the exact burn state `FIRE.cpp` already uses for flame-contact ignition. `Simulation.cpp` then holds it at 3500 K while `tmp > 0` and solidifies it to BMTL (iron) on cooling. |
+| `src/simulation/elements/GUNP.cpp` | `Element_GUNP()` properties | `Flammable` 600 → 400. Ignition chance per tick per adjacent flame is `Flammable/1000`, so a pile now burns as a visible front over several ticks instead of flashing in 1-2 ticks, while staying 20x more ignitable than OIL/WOOD (20). `Explosive = 1` and auto-ignition at 673 K kept. |
+
+### Reaction equations + ratios used
+
+1. **Acid dissolution** — real: `2 HCl + CaCO3 -> CaCl2 + CO2 + H2O`.
+   In game: `1 ACID : <= 13 dissolved targets`, then the acid is spent.
+   Special cases kept: `ACID + LITH -> H2`; acid on PLEX/NITR/GUNP/RBDM/
+   LRBD ignites both particles; `ACID + WTRV -> CAUS`.
+2. **Combustion / oxygen depletion** — real: `2 C8H18 + 25 O2 ->
+   16 CO2 + 18 H2O + heat`. In game: `1 O2 consumed : 2/3 flame advance
+   (O2 -> FIRE), 1/3 fully reacted (O2 -> CO2)`. FIRE already tracks O2/H2
+   contact in its tmp bits (both set -> FIRE becomes WTRV, i.e. H2 + O2
+   -> water). CO2 smothers FIRE (unchanged).
+3. **Lava + water** — real mass ratio ~`1 lava : 0.2–0.35 water`
+   (cooling + solidification release ~900 kJ/kg; boiling water needs
+   ~2600 kJ/kg). In game (`FIRE.cpp` `updateLegacy`): `1 LAVA + 1 WATR
+   -> 1 STNE + 1 WTRV` — the steam was added at merge time (see §5).
+   The 1:1 per-particle ratio is kept as a gameplay simplification.
+4. **Thermite** — real: `Fe2O3 + 2 Al -> 2 Fe + Al2O3`, ignites
+   ~1200 °C, burns ~2500 °C, leaves molten iron, needs no air. In game:
+   `1 THRM -> 1 LAVA(THRM, 3500 K, tmp 20) -> 1 BMTL`. Ignition routes:
+   flame/lava/plasma contact (`FIRE.cpp`, 1/500 per tick per neighbour)
+   plus the new 1473 K self-ignition in `THRM.cpp`.
+5. **Gunpowder** — real (idealised): `2 KNO3 + S + 3 C -> K2S + N2 +
+   3 CO2 + heat`. Deflagration, not detonation; internal oxidiser, so no
+   air needed. In game: ignition 40% per adjacent flame per tick,
+   `1 GUNP -> 1 FIRE` (+ pressure via `Explosive = 1`), auto-ignition
+   673 K.
+6. **Explosions** — documented only, not changed. Real blast
+   overpressure falls off roughly as 1/r³; the game uses flat radii
+   (see §5).
+
+### New elements & reactions (Area 4, part 2)
+
+Eleven new elements were appended at the end of
+`simulation_elem_names` in `src/simulation/elements/meson.build`
+(IDs 196–206; no existing ID moved, old saves still load):
+**RUST** (rust, Fe2O3·nH2O), **BRIN** (saturated brine, ~1200 kg/m³,
+freezes 252 K, boils 382 K), **MGLS** (molten glass, sets 1473 K),
+**MIRON** (molten iron, freezes 1687 K to match IRON.cpp; real
+1811 K), **ASH** (wood ash), **SOOT** (carbon), **CHLO** (chlorine
+gas), **AMMO** (ammonia gas), **LIME** (limestone, CaCO3),
+**CAO** (quicklime), **CNCR** (wet concrete). Full property tables,
+equations, sources and simplifications are in
+`REALISM-reactions-elements.md` and in `RealisticChemistry.h`
+reactions 7–20.
+
+New reactions (equations; sites in parentheses):
+
+- Rusting: `4 Fe + 3 O2 + 6 H2O -> 4 Fe(OH)3` — IRON + BRIN → RUST,
+  solid BMTL + BRIN/WATR → RUST, MIRON + O2 → RUST (hot), CHLO +
+  IRON/METL → RUST. Oxygen is ambient, not a consumed particle.
+- Rust reduction: `Fe2O3 + 3 H2 -> 2 Fe + 3 H2O` above 773 K
+  (RUST + H2 → IRON + WTRV).
+- Electrolysis: `2 H2O -> 2 H2 + O2` (WATR + SPRK → H2 + O2).
+- Brine: BRIN + WATR → 2×SLTW (dilution); hot BRIN → SALT.
+- Limestone: `CaCO3 + 2 HCl -> CaCl2 + CO2 + H2O` (ACID + LIME →
+  CO2, acid pays its dissolve cost); calcination `CaCO3 -> CaO +
+  CO2` above 1098 K (LIME → CAO + CO2).
+- Slaking: `CaO + H2O -> Ca(OH)2`, ΔH ≈ −63.7 kJ/mol (CAO + WATR
+  → BASE, +150 K). Ash leaching: ASH + WATR → BASE (lye).
+- Ammonia: `NH3 + HCl -> NH4Cl` (AMMO + ACID → SALT); AMMO
+  fertilises PLNT (new sprout).
+- Chlorine: `Cl2 + H2O ⇌ HCl + HOCl` (CHLO + WATR → ACID);
+  `H2 + Cl2 -> 2 HCl` (CHLO + H2 → 2×ACID).
+- Photosynthesis growth: `6 CO2 + 6 H2O + light -> C6H12O6 +
+  6 O2` — PLNT absorbing CO2 now also grows a sprout (light not
+  checked; see the area note).
+- Soot oxidation: `C + O2 -> CO2` above 800 K.
+- Quenching: MIRON + WATR → IRON + WTRV; MGLS + WATR → GLAS
+  (¾) or BGLA (¼, thermal shock).
+- Concrete curing: `2 C3S + 6 H2O -> C3S2H3 + 3 Ca(OH)2`
+  (CNCR + WATR → STNE, +20 K; slow self-cure).
+
+Not added: SOAP already exists (with soap+oil foam and BASE + OIL
+→ SOAP saponification); H2O2 was dropped (needs a catalyst family
+for one reaction); hydrogen already exists as H2. Property entries
+for brine / molten glass / liquid iron were added to
+`RealisticLiquids.h` (`Real::Brine*`, `Real::MoltenGlass*`,
+`Real::LiquidIron*`, sources [B1]/[G1]/[I1]).
+
+## 5. Merge review (what the merge itself did and found)
+
+The four areas were developed concurrently in this tree; the merge
+agent reviewed them for conflicts before building.
+
+- **No symbol clashes.** The three new headers live in separate
+  namespaces (`RealisticLiquids`, `RealisticThermal`,
+  `realistic`) and `RealisticChemistry.h` contains no code at all.
+  No renames were needed.
+- **Duplicated liquid densities (documented, not "fixed").**
+  `RealisticLiquids.h` (`Real::` namespace) and `RealisticThermal.h`
+  (material table) both record water / seawater / oil / lava densities,
+  with small differences that are all inside the cited real ranges:
+  water 998 vs 1000 kg/m³, oil 870 vs 900 kg/m³, lava 2700 vs 2800
+  kg/m³, seawater 1025 kg/m³ in both. The two tables serve different
+  purposes (Area 1: viscosity/heat-capacity game mapping; Area 2:
+  conduction via rho·cp) and are consumed by different code, so they
+  were left as-is rather than risking a refactor; a future cleanup
+  could make `RealisticThermal.h` the single source of truth. The
+  values are not used together anywhere, so the duplication cannot
+  produce inconsistent behaviour.
+- **Steam from lava + water — DONE at merge.** Area 4's open item:
+  `FIRE.cpp` `updateLegacy()` killed the water particle when lava
+  touched it, producing stone but no steam. The merge adds, in the
+  `rt == PT_WATR || PT_DSTW || PT_SLTW` branch and only for
+  `t == PT_LAVA`: `part_change_type(ID(r), x+rx, y+ry, PT_WTRV)` followed
+  by `parts[ID(r)].temp = 450.0f` (freshly boiled steam, well above
+  WTRV's 371 K condensation point), so the reaction now reads
+  `1 LAVA + 1 WATR -> 1 STNE + 1 WTRV`. `part_change_type` preserves
+  the particle's temperature, which is why the explicit 450 K is
+  needed; it also correctly updates `pmap` for the gas type, and the
+  same in-place type-change pattern is already used elsewhere in
+  `updateLegacy` (ICEI → WATR). Fire + water is unchanged (fire is
+  still doused, water still deleted) — only the lava quench path makes
+  steam.
+- **Fire without oxygen — partially handled (Area 1, as designed).**
+  FIRE life countdown + low-pressure decay (pressure < −20 with no O₂
+  nearby → −2 extra life/frame) and the no-fuel cooling are in place.
+  A fire in a sealed box at normal pressure with no O₂ particles still
+  burns out only by its life countdown — ambient air is implicit, and
+  there is no explicit oxygen field. See §7.
+- **Explosion falloff — NOT done.** BOMB still destroys everything in
+  a fixed radius of 8 with no falloff and flat +0.1 pressure per cell;
+  BANG still adds +0.5 pressure at its own cell. DEST already consumes
+  its own life as it destroys (life −= 4 per kill, −= 12 for solids),
+  which is a built-in falloff. Left as an open item (§7).
+- **Steam is WTRV in v100.1; there is NO STMH element.** Nothing to
+  rename or add.
+- **Lava solidus kept at 973 K.** Raising it to ~1073 K (800 °C) would
+  make particles in the 983–1073 K band flip LAVA↔STNE every frame,
+  because STNE melts at 983 K. See §2.
+- **Simulation.cpp brace balance — verified, no problem.** A naive
+  brace count reported a −1 imbalance; a proper count that strips
+  comments and string/char literals gives exactly 0 for both the fork
+  and the pristine v100.1 copy. The −1 was a counting artefact
+  (braces inside comments/strings), pre-existing upstream, and no
+  upstream code was "fixed".
+- **Merge edits in total:** one change, the lava+water steam patch in
+  `src/simulation/elements/FIRE.cpp` (13 lines added, 1 line replaced).
+  Everything else in the fork is the four areas' work as delivered.
+
+## 6. Build, test & performance
+
+Merged and verified by the build agent on 2026-12-11 (UTC 2026-12-10
+evening) on this Ubuntu 24.04 VM (4 cores, ~300 MB free RAM, gcc
+13.3.0). All four areas' code plus the one merge change (lava+water
+steam) compile and run.
+
+### Build
+
+- **Dependencies installed via apt:** `meson` 1.3.2, `ninja-build`
+  1.11.1, `libsdl2-dev` 2.30.0, `libfftw3-dev` 3.3.10,
+  `liblua5.2-dev` 5.2.4, `libcurl4-openssl-dev`, `libpng-dev`,
+  `zlib1g-dev`, `libbz2-dev`, `libjsoncpp-dev`, plus `imagemagick`
+  and `x11-apps` (screenshot tooling). One environment quirk:
+  `apt-get update` stalled for ~10 minutes on the
+  `mirror.cogentco.com` Ubuntu mirror; removing that mirror from
+  `/etc/apt/sources.list.d/ubuntu.sources` (leaving only
+  `azure.archive.ubuntu.com`) made the update finish in ~10 s. The
+  original sources file is backed up at `/tmp/ubuntu.sources.bak`.
+- **Meson configure:** `meson setup build --buildtype=plain
+  -Dcan_install=no -Dlua=lua5.2`. The default `-Dlua=auto` picks
+  `luajit`, which is not installed, so `-Dlua=lua5.2` was used
+  (recorded here; the default was not changed in the tree). All
+  dependencies were found (libcurl 8.5.0, fftw3f 3.3.10, libpng16
+  1.6.43, sdl2 2.30.0, bzip2 1.0.8, jsoncpp 1.9.5).
+- **Build:** `ninja -C build -j1 powder` — 355/355 targets, exit 0,
+  ~8.5 minutes. `-j1` was used because the VM has only ~300 MB free
+  RAM (a swapfile could not be enabled: `swapon` is not permitted in
+  this VM). Binary: `build/powder` (12,263,168 bytes). The build
+  directory was removed after testing (see below).
+- **One fork-introduced build error was fixed at merge time.**
+  `RealisticThermal.h` included `"ElementNumbers.h"` on the
+  assumption that it defines the `PT_*` element constants; it does
+  not — the generated header only defines the `ELEMENT_NUMBERS(X)`
+  macro. The `PT_*` constants are enumerated in
+  `src/simulation/ElementClasses.h`, so the include was changed to
+  that header (with a comment explaining why). No values or logic
+  were changed. No other build errors occurred: the
+  `RealisticLiquids.h`, `RealisticChemistry.h` and
+  `RealisticVisuals.h` headers, all element edits, the
+  `Simulation.cpp` heat rewrite, the `Air.cpp` diffusion pass, the
+  `Renderer.cpp` changes and the lava+water steam patch in `FIRE.cpp`
+  all compiled cleanly under the project's own `cpp_std=c++20`.
+  (The earlier `-std=c++17` failure on upstream `Pixel.h` reported by
+  Area 1 is an upstream C++20 requirement, not a fork problem.)
+- **Control build:** the pristine upstream v100.1 (copied to
+  `/tmp/tpt-original`, never modifying `~/workspace/powder-toy/`)
+  was built the same way for the before/after comparison: 427/427
+  targets, exit 0, binary `/tmp/tpt-original/build/powder`
+  (12,250,256 bytes). The `/tmp` copy was removed after testing.
+
+### Efficiency round — core physics (2026-12-11, no behaviour change)
+
+See `EFFICIENCY.md` and `REALISM-core-physics.md` for the full
+account. In short: the conduction loop in `TransitionPhase` now
+reads precomputed tables instead of searching the material table
+and evaluating divisions + `sqrt` per neighbour pair per frame, the
+`UpdateParticles` loop caches `elements[t]`, `Air::update_air`
+precomputes vorticity once per frame instead of five
+`vorticityBmap()` calls per cell, and both air 3×3 kernels hoist
+their bounds checks for interior cells. The cached tables were
+verified **bit-identical** to the old evaluation for all 512 types
+and all 262,144 type pairs, so temperatures, phase transitions,
+pressure and wind are unchanged; only per-frame cost changes
+(~24 ns saved per conducting neighbour pair, ~2.3 ms one-time
+table build on the first conducting frame, 1 MiB static pair table).
+No latent heat, temperature-dependent k/cp, or gas-law coupling was
+added in this round — each is costed as a deferred item in
+`REALISM-core-physics.md` §4.
+
+**Not re-verified by a full build in this round:** the VM no longer
+has the build dependencies installed (`meson`, `ninja`, SDL,
+jsoncpp, Lua dev packages are absent) and only ~330 MB RAM is free
+with another worker active, so the game was **not** rebuilt or run
+headless this round. What was verified: `RealisticThermal.h`,
+`Air.cpp` and `Simulation.cpp` all compile clean with
+`g++ -fsyntax-only -std=c++20` (meson-generated
+`ElementNumbers.h`/`ToolNumbers.h` regenerated into `/tmp/gen`,
+`json/json.h` stubbed minimally, `-include stack` working around a
+pre-existing transitive-include gap — see `EFFICIENCY.md` §5), plus
+the bit-identity test and microbenchmarks above. **Coordinator: run
+the full build + Xvfb headless test before any push** (commands in
+`EFFICIENCY.md` §5), including a hot lava/metal conduction scene
+and a windy scene, and compare frame-30/600/1200 counts against the
+pre-round binary.
+
+### Headless test method
+
+Both binaries were run under Xvfb (`xvfb-run -a`, 1280×1024) with
+`ddir` pointing at a run directory, driving the scene from
+`run/autorun.lua` (TPT's built-in `autorun.lua` startup script). The
+script builds the scene with the Lua API (`sim.createParts`,
+`sim.createLine`, `sim.edgeMode(1)` for solid border walls),
+registers a `TICK` handler, logs per-type particle counts to
+`run/test-results.txt`, and takes in-game screenshots with
+`tpt.screenshot(0, 0)` at frames 30, 600 and 1200. Counts are taken
+by scanning all particle slots (0–30000), not just `0..partCount()`,
+because the particle array is a free list: after deaths, live
+particles can sit above the live count.
+
+**Two harness pitfalls found (both affect vanilla identically, and
+neither is a fork bug):** (1) STNE is a *powder* (`TYPE_PART`,
+Gravity 0.3), not a solid — a floating stone block falls, and a
+stone floor with nothing under it falls out of the sim. The first
+scene put the floor at y=378 (its bottom rows sit inside the
+y≥380 out-of-bounds kill line) and floated a stone block 35 px
+above it, so the whole scene drained out of the bottom in ~240
+frames — in vanilla too. The fixed scene uses `sim.edgeMode(1)`
+(solid border walls) and a floor whose bottom row sits at y=379,
+resting on the wall. (2) The default edge mode in a fresh profile
+is `EDGE_VOID` (no border walls), so an unsupported floor cannot
+rest on the bottom edge at all.
+
+**Test scene** (612×384, `run/autorun.lua`): stone floor with three
+dividers making four trays — (1) water pool; (2) water with an oil
+layer on top; (3) lava pool with a water blob dropped on it;
+(4) wood pile lit with fire, plus ice, thermite, gunpowder and acid;
+an oxygen pocket with a spark of fire (top right); and a metal rod
+and a wood rod with lava on one end of each (heat conduction).
+
+### Results (same scene, same frame counts)
+
+Particle counts per type (full-scan counts; totals are
+`sim.partCount()`):
+
+| Type | Fork f1 | Fork f30 | Fork f600 | Fork f1200 | Vanilla f1 | Vanilla f30 | Vanilla f600 |
+|---|---|---|---|---|---|---|---|
+| total | 21393 | 21381 | 15166 | 15135 | 21393 | 21383 | 15547 |
+| WATR | 5672 | 5585 | 4358 | 2294 | 5672 | 5562 | 2649 |
+| OIL | 1291 | 1286 | 6 | 1 | 1291 | 1287 | 1 |
+| LAVA | 2330 | 2403 | 3722 | 3556 | 2330 | 2866 | 1689 |
+| STNE | 5407 | 5338 | 4156 | 4316 | 5407 | 4909 | 6188 |
+| FIRE | 366 | 1175 | 19 | 3 | 368 | 930 | 184 |
+| WOOD | 3004 | 2611 | 145 | 140 | 3002 | 2711 | 12 |
+| ICEI | 435 | 435 | 296 | 262 | 435 | 435 | 0 |
+| WTRV | 0 | 71 | 1316 | 3382 | 0 | 95 | 3360 |
+| SMKE | 0 | 0 | 7 | 1 | 0 | 0 | 803 |
+| THRM | 146 | 146 | 0 | 0 | 146 | 146 | 0 |
+| BMTL | 0 | 0 | 21 | 21 | 0 | 0 | 6 |
+| GUNP | 167 | 0 | 0 | 0 | 167 | 142 | 0 |
+| ACID | 257 | 0 | 0 | 0 | 257 | 1 | 0 |
+| METL | 549 | 545 | 533 | 539 | 549 | 511 | 549 |
+| CO2 | 0 | 0 | 445 | 445 | 0 | 0 | 0 |
+| O2 | 1769 | 1769 | 63 | 63 | 1769 | 1769 | 0 |
+
+(Vanilla only reached frame 600 in the 90 s timeout, so there is no
+vanilla frame-1200 row. Full logs: `run/test-results-fork.txt`,
+`run/test-results-vanilla.txt`.)
+
+What the comparison shows, per change:
+
+- **Heat conduction is gradual now (Area 2).** Vanilla ice is
+  entirely gone by frame 600 (ICEI 0) and vanilla water has boiled
+  away much faster (WATR 2649 vs fork 4358; WTRV 3360 vs 1316);
+  vanilla lava has mostly solidified (LAVA 1689, STNE 6188) while
+  fork lava stays molten far longer (LAVA 3722, STNE 4156). The
+  fork's metal rod also melts less at frame 30 (METL 545 vs 511).
+  The fork's numbers are consistent with Fourier-law pairwise
+  exchange instead of vanilla's instant whole-neighbourhood
+  equilibration.
+- **Fire dies when its fuel runs out (Area 1).** Fork fire is nearly
+  out by frame 600 (FIRE 19, then 3) and 140–145 wood particles
+  survive unburnt; vanilla fire is still burning at frame 600
+  (FIRE 184) and has consumed nearly all the wood (12 left).
+- **Oxygen chemistry (Area 4).** The fork's oxygen pocket leaves
+  63 O2 and produces 445 CO2 (the 1/3 `O2 -> CO2` branch); vanilla
+  converts the whole pocket to fire and leaves 0 O2 and 0 CO2.
+- **Thermite (Area 4).** Fork produces 21 BMTL (molten iron) from
+  the thermite pile vs vanilla's 6.
+- **Smoke clears (Area 1).** Fork smoke is essentially gone by
+  frame 600 (SMKE 7); vanilla still has 803 smoke particles
+  lingering.
+- **Steam from lava + water (merge change).** Steam (WTRV) is
+  present at the lava/water contact from frame 30 onward in the
+  fork (71 at frame 30, rising as water boils). Note: vanilla also
+  makes steam by ordinary boiling where water touches hot lava
+  (95 at frame 30), so the aggregate counts do not isolate the
+  new 1:1 quench path (`1 LAVA + 1 WATR -> 1 STNE + 1 WTRV`) from
+  boil-off; the quench conversion itself is in the code and the
+  contact produces steam rather than deleting the water. Overall
+  the fork makes *less* steam than vanilla by frame 600 because
+  its gradual conduction boils water more slowly.
+- **Oil floats; oil burns away.** In both builds the oil layer sits
+  on the water in tray 2 at frame 30 and is essentially gone by
+  frame 600 (OIL 6 fork / 1 vanilla) — it boils off at 333 K
+  (`OIL -> GAS`) as heat reaches it through the stone divider
+  from the lava tray. The oil-vs-water *speed* race was not
+  timed in this run (see §8).
+- **Acid is consumed.** ACID is gone by frame 30 in both builds
+  (257 → 0 fork, 1 vanilla); the fork's ≤13-target budget was not
+  counted particle-by-particle, but the acid does not eat through
+  the whole scene — the floor and dividers survive.
+
+Screenshots (612×384, in-game captures, sim area only):
+
+- `screenshot-fork.png` — fork, frame 600: water pool still
+  present, oil gone, lava pool a dull orange-red cooling crust
+  (its glow has dimmed with temperature — Area 3), wood pile
+  burnt out, ice blob intact, thin steam haze, rods intact.
+- `screenshot-original.png` — vanilla, frame 600: the screen is
+  filled with a blue-grey steam/smoke cloud (3360 WTRV + 803
+  SMKE), the lava pool is a small bright spot (mostly solidified),
+  the water pool is smaller, the ice is gone, fire is still
+  burning at bottom right.
+- `screenshot-fork-30.png` / `screenshot-original-30.png` — both
+  builds at frame 30: nearly identical (scene intact, oil floating
+  on water, lava pool bright, wood pile burning, O2 cloud).
+- `screenshot-fork-1200.png` — fork, frame 1200: steam has filled
+  much of the screen (WTRV 3382), the lava pool is a dark
+  orange-brown crust with only a faint glow, the water pool is
+  smaller, the rods and the ice blob are still there; the sim is
+  stable (total 15135).
+
+The binary starts, loads the scene, runs for 1200+ frames and
+takes screenshots without crashing in all runs (fork: three
+full-scene runs plus four diagnostic runs; vanilla: two runs).
+No crashes, no hangs, no assertion failures were observed. The
+game was killed by timeout at the end of each run (`timeout 90`),
+not by exiting on its own.
+
+### Performance
+
+No isolated simulation benchmark was run. Under Xvfb (software
+rendering, 1.5 shared CPUs) the fork advanced ~1200 frames in
+~86 s (~14 fps) and vanilla ~600 frames in ~56 s (~11 fps) for
+the same scene — but those wall-clock numbers are dominated by
+software rendering under Xvfb and by the differing particle
+counts (vanilla had far more airborne steam/smoke to render), so
+they are **not** a measurement of the simulation cost of the
+fork's changes and no speedup or slowdown is claimed. The expected
+per-frame costs are unchanged from the area notes: ~8 neighbour
+checks + up to 2 table lookups per particle for heat conduction,
+8 pmap lookups per liquid particle for cohesion, ≤6 pmap reads
+per liquid particle in the renderer. No new allocations, no new
+passes.
+
+### Clean-up
+
+The `build/` directory was removed after testing (the fork's
+`.gitignore` already contains `build*/*`, so a future build
+directory would be ignored anyway). The `/tmp/tpt-original` copy
+of upstream used for the control build was also removed. The
+`run/` directory is kept: it holds `autorun.lua` (the test scene),
+`test-results.txt` / `test-results-fork.txt` /
+`test-results-vanilla.txt` (count logs) and the per-run
+screenshots. `~/workspace/powder-toy/` and `~/workspace/tpt-rust/`
+were not modified. No GitHub repository was created and nothing
+was pushed.
+
+## 7. What is still simplified / not done
+
+- **Viscosity ratios are compressed by orders of magnitude.** Lava is
+  not 10⁵× slower than water, only ~2–3× slower per frame in effect.
+  True rheology (yield stress, shear-thinning) is not modelled. The
+  sideways-spread search range (`rt`) in `Simulation.cpp` is still
+  global, not per-element.
+- **No real surface tension, contact angle, or capillary action.**
+  `ApplyLiquidCohesion` is a droplet-shape heuristic only.
+- **Fire still has no explicit oxygen field.** Ambient air is implicit;
+  only O₂ particles / pressure stand in for oxygen availability. A fire
+  in a sealed, oxygen-free box at normal pressure still burns out only
+  by its life countdown.
+- **No real gas law.** Pressure is not computed from temperature and
+  density; hot air rises only via the Boussinesq convection term in
+  `update_airh` (weight capped at 0.01, gravity-capped). Heating air
+  does not raise its pressure by pV = nRT.
+- **No radiation.** Heat moves only by conduction to neighbours and by
+  the ambient-heat (`hv`) exchange. A hot object does not warm distant
+  objects across empty space.
+- **No latent heat.** Melting/boiling/freezing happen instantly at the
+  threshold with no energy absorbed or released; there is no
+  solid/liquid mixture state.
+- **No temperature dependence of k, rho, cp.** Real values drift with
+  temperature (e.g. water cp, metal k); the tables use constants.
+- **Compressed time.** The sqrt() diffusivity scaling (§2) is a
+  gameplay compromise, not SI time. HeatCapacity values (2.0 / 0.8 /
+  1.3) are compressed ratios, not the real volumetric values (4.19 /
+  1.65 / 2.7 MJ/m³/K).
+- **Air is still explicit and coarse.** 4 px cells, no sub-grid
+  turbulence model; the new damping only removes the grid-scale
+  checkerboard mode. Ambient-heat exchange is still vanilla: it ignores
+  that there are `CELL²` air pixels per cell and uses vanilla
+  `HeatCapacityOf` (default 1.0 for most elements), not the table's
+  rho·cp.
+- **Explosion falloff not done.** BOMB/BANG use flat radii / flat
+  pressure; real blast overpressure falls off roughly as 1/r³.
+- **Chemistry is one-step particle swaps.** No pH, no acid/base
+  strength scale, no molar masses per particle, no multi-step
+  mechanisms, no reaction kinetics beyond per-tick chances; temperature
+  is the only rate variable. Thermite produces no separate Al₂O₃ slag;
+  gunpowder produces no K₂S/N₂ split; acid targets just vanish (except
+  LITH → H₂). O₂ → CO₂ 1/3 branching is a tuning choice, not a
+  measured rate. Lava+water uses 1:1 per particle, not the real
+  ~1:0.2–0.35 mass ratio.
+- **Rendering is still fakes, not light transport.** No ray tracing,
+  no real shadows, no global illumination, no refraction, no specular
+  model, no heat shimmer. Fire falloff is a 2-D Gaussian splat, not
+  volumetric emission; lava "temperature glow" is a linear ramp between
+  two chosen temperatures, not black-body radiation; liquid shading is
+  a top-surface test plus a same-type run count, not a depth buffer.
+  Smoke fading keys off `life`, which for brush-drawn smoke is 0
+  (indefinite) rather than a real age.
+- **Element transition temperatures not aligned to real values.**
+  WTRV condenses at 371.0 K instead of 373.15 K; IRON melts at 1687 K
+  instead of 1811 K; METL/BMTL melt at 1273 K instead of ~1640–1780 K;
+  STNE melts at 983 K instead of ~1270–1470 K. These are one-number
+  changes in element files, deliberately left for a follow-up pass so
+  this fork does not change phase behaviour beyond what the four areas
+  scoped.
+- **Performance:** the heat block now runs every frame for every
+  non-insulator particle (previously gated by a `HeatConduct/250`
+  chance). Cost is ~8 neighbour checks per particle per frame; the
+  per-pair work is now a cached table lookup instead of a material
+  table search + divisions + `sqrt` (see `EFFICIENCY.md` — the
+  tables are bit-identical to the old evaluation, and the
+  2026-12-11 efficiency round also cached `elements[t]` in
+  `UpdateParticles`, precomputed vorticity in `update_air`, and
+  hoisted the air kernels' bounds checks). The cohesion pass adds 8
+  pmap lookups per liquid particle; the renderer adds ≤ 6 pmap
+  reads per liquid particle plus one table lookup per halo pixel.
+  No new allocations, no new passes. Measured frame-time impact:
+  see §6 and `EFFICIENCY.md` §4 (microbenchmarks only — no
+  full-game frame rate was measured in the efficiency round).
+
+## 8. Manual test scenes (expected outcomes)
+
+Observed results from the headless run (§6) are marked **[observed]**,
+**[partial]** or **[not measured]** per scene. The full scene is
+`run/autorun.lua`; counts are in `run/test-results-fork.txt` and
+screenshots are `screenshot-fork*.png` / `screenshot-original*.png`.
+
+1. **Oil vs water race.** Two identical ramps / flat trays, one WATR,
+   one OIL, released at the same time. Water visibly outruns oil; oil
+   pools thicker and spreads slower. Heated oil (e.g. placed on HEAC or
+   pre-heated with the heat tool) spreads noticeably faster than cold
+   oil. **[not measured]** — no race was timed in the headless run;
+   oil floating on water was observed (scene 2).
+2. **Oil floats.** Pour OIL onto WATR: oil stays on top (Weight 26 < 30).
+   **[observed]** — frame-30 screenshots show the oil layer sitting
+   on the water in tray 2, in both builds.
+3. **Lava flow.** Pour LAVA on a slope: hot lava creeps slowly; as it
+   cools (place a small amount and wait, or cool with WATR nearby) it
+   stiffens, stops, and turns to STNE below 973 K. Lava sinks through
+   water/oil. **[partial]** — the lava pool is still largely molten
+   at frame 1200 (LAVA 3556) and its rendered glow has dimmed to a
+   dull crust (screenshots), and LAVA↔STNE conversions are visible
+   in the counts; a full cool-to-stone of the pool was not reached
+   in 1200 frames, and sinking through water/oil was not isolated.
+4. **Lava + water = stone + steam.** Pour LAVA into WATR: stone forms
+   where they meet **and** steam (WTRV) rises from the contact point.
+   (Merge change — verify this in-game.)
+   **[observed]** — WTRV appears at the contact from frame 30
+   (71) and grows as water boils; see the §6 caveat that aggregate
+   counts do not isolate the 1:1 quench path from ordinary boil-off.
+5. **Water droplets.** Flick a few isolated WATR particles into the air
+   (spray tool, small brush): droplets hold together better and surfaces
+   look smoother than before; no change to bulk pooling.
+   **[not measured]** in the headless run.
+6. **Fire needs fuel.** Light a single FIRE particle in open air: it
+   cools and dies quickly (a few dozen frames). Light FIRE on WOOD/OIL:
+   sustained burning. FIRE surrounded by O₂ lasts longer than the same
+   fire in plain air. **[observed]** — fork fire is nearly out by
+   frame 600 (FIRE 19, then 3) with 140 wood particles surviving
+   unburnt, while vanilla fire is still burning (184) with only 12
+   wood left.
+7. **Fire suffocates.** Light FIRE on WOOD inside a sealed box, then
+   pump the box to low pressure (or use the vacuum tool / BHOL): the
+   flame dies much faster than the same setup at normal pressure.
+   **[not measured]** — no low-pressure box was built in the
+   headless run.
+8. **Embers.** Burn a WOOD pile and watch the end of the fire: hot smoke
+   drifts, and where it touches unburnt WOOD it can start a new flame.
+   Cold smoke from an old fire clears faster than before.
+   **[partial]** — cold smoke clearing is observed (SMKE 7 fork vs
+   803 vanilla at frame 600); ember re-ignition of unburnt wood
+   was not isolated.
+9. **Wood autoignition.** Heat a WOOD block with HEAC (no flame) past
+   ~600 K: it catches fire on its own. The same block in a vacuum
+   (pressure < −5) does not autoignite. **[not measured]** in the
+   headless run.
+10. **Metal vs wood rod.** Two horizontal rods (IRON/METL and WOOD), one
+    end touching lava. The metal rod heats along its length within
+    ~1 s; the wood rod takes several seconds to heat through and chars /
+    ignites much later. In vanilla both heated in ~1 frame.
+    **[partial]** — both rods survive to frame 1200 (screenshots);
+    the metal rod loses slightly less to melting at frame 30
+    (METL 545 fork vs 511 vanilla) and the wood rod is intact,
+    consistent with gradual conduction, but no temperature readout
+    along the rods was taken, so the heating *rate* difference was
+    not measured.
+11. **Water pot.** WATR over a heater / lava (through metal). Water warms
+    gradually, starts boiling (→ WTRV) at ~373 K. Verify with the HUD
+    temperature display that boiling starts at 100 °C, not earlier.
+    **[not measured]** — no HUD temperature readout was taken; steam
+    production was observed but the exact 373 K threshold was not
+    verified.
+12. **Ice in warm water.** ICEI in 20 °C water melts at 0 °C (particle
+    temp 273 K) into WATR; steam above boiling water (WTRV) condenses
+    back to DSTW when it cools below ~98 °C (371 K — note the 2 K
+    deviation). **[partial]** — fork ice survives far longer than
+    vanilla (ICEI 296 at frame 600 vs 0 vanilla), consistent with
+    gradual conduction; the exact 273 K melt point and the 371 K
+    condensation point were not verified with a temperature readout.
+13. **Lava pool cooling.** LAVA left to cool solidifies to STNE below
+    700 °C (973 K); no flicker between LAVA and STNE at the boundary.
+    **[partial]** — see scene 3; no flicker was observed in the
+    counts (STNE rises monotonically as lava cools/quenches).
+14. **Pressure wave.** Stamp an explosion / use the air tools to make a
+    sharp pressure pulse; with the pressure display on, the wave should
+    look smooth and decay without a persistent fine-grained checkerboard
+    shimmer. Wind from a fan should look steadier than vanilla.
+    **[not measured]** — no pressure-display readout was taken.
+15. **Acid is consumed.** Draw a small pool of ACID on a large block of
+    STNE (or WOOD). The acid dissolves a limited patch (~13 target
+    particles per acid particle) and then disappears; it does not eat
+    through an arbitrarily large block. A larger acid pool dissolves
+    proportionally more. **[partial]** — ACID is gone by frame 30
+    (257 → 0) and the floor/dividers survive, so the acid is
+    consumed rather than eating the scene; the exact ≤13 budget was
+    not counted particle-by-particle.
+16. **Fire in pure oxygen decays.** Fill a sealed box with O2, ignite one
+    corner. The fire spreads a short distance, throws off CO2, and dies
+    out instead of converting the whole O2 cloud into a self-sustaining
+    fireball. (Full "fire dies without oxygen" still needs an oxygen
+    field — see §7.) **[observed]** — fork: 63 O2 left and 445 CO2
+    produced at frame 600; vanilla: 0 O2 and 0 CO2.
+17. **CO2 smothers fire.** A FIRE in/near CO2 is extinguished, as before.
+    **[not measured]** as an isolated scene.
+18. **Thermite burns hotter/longer than gunpowder.** Ignite a THRM pile
+    and a GUNP pile side by side. THRM converts to white-hot
+    `LAVA(THRM)` held at 3500 K, sustains, and cools into solid BMTL
+    (iron); it also ignites when heated to 1473 K with no flame in
+    contact (e.g. placed on very hot metal). GUNP burns as a fast visible
+    front over several ticks, produces FIRE + pressure, and is gone —
+    no lingering molten metal, lower peak temperature.
+    **[partial]** — THRM is gone by frame 600 in both builds and
+    the fork leaves 21 BMTL vs vanilla's 6; GUNP is gone by frame
+    600 in both. The 1473 K *self*-ignition route (no flame in
+    contact) was not isolated from flame-contact ignition.
+19. **Gunpowder needs no air.** A GUNP pile ignites and burns in a vacuum
+    / sealed box with no O2, as real black powder does (internal
+    oxidiser). **[not measured]** as an isolated scene.
+20. **Visuals.** Fire: hot core with a halo that visibly fades with
+    distance instead of a uniform bright disc. Lava: freshly placed lava
+    looks near-vanilla; as it cools its glow shrinks faster than its body
+    colour, ending as a faintly glowing dark crust. Water/oil pools: a
+    slightly lighter top line and gentle darkening with depth (up to
+    ~18%). Smoke: fire-generated smoke thins and fades over its last
+    ~1.5 s instead of vanishing in one frame; brush-drawn smoke is
+    unchanged. Toggle `realisticVisuals = false` to compare with the
+    vanilla look. **[partial]** — the lava cooling/dimming is
+    clearly visible comparing the frame-30 and frame-600 fork
+    screenshots, and the fork frame-600 air is far clearer than
+    vanilla's (smoke fade); the fire-halo falloff and the liquid
+    surface/depth shading are subtle at this scale and were not
+    measured pixel-by-pixel.
+21. **No regression / save compatibility.** A save with mixed materials
+    at room temperature stays at room temperature; PHOT heat conduction
+    still works; GEL tmp still controls insulation. Load an old v100.1
+    save containing WATR/OIL/LAVA/FIRE: it loads (IDs and names
+    unchanged); behaviour follows the new values above.
+    **[partial]** — the scene builds and runs stably for 1200+
+    frames with no crashes; an old-save load was not exercised in
+    the headless run (IDs/names are unchanged in the diff, so the
+    format risk is nil beyond that).
+
+## 9. Next steps
+
+- **SPH / real liquid solver.** Replace the Loss-based viscosity and
+  the global sideways-spread range with a per-element, particle-based
+  (SPH-style) or grid-based liquid solver with true viscosity,
+  pressure and surface tension (curvature pressure, contact angles).
+- **Full Navier–Stokes air.** Replace the current pressure/velocity
+  grid update with a proper incompressible (or weakly compressible)
+  solver, and implement the real gas law (pV = nRT) so heating air
+  raises its pressure.
+- **Radiation + latent heat.** Add radiative heat transfer across empty
+  space and latent heat at phase transitions (energy absorbed/released
+  on melting/boiling/freezing, with a solid/liquid mixture state).
+- **Temperature-dependent material properties.** k, rho and cp as
+  functions of temperature instead of constants.
+- **Single source of truth for material data.** Merge the duplicated
+  liquid densities in `RealisticLiquids.h` and `RealisticThermal.h`
+  (§5) into one table.
+- **Explosion falloff.** Distance-based (roughly 1/r³) blast
+  overpressure and damage for BOMB/BANG, with shielding.
+- **Explicit oxygen field.** An air-composition field so fire in a
+  sealed, oxygen-free box suffocates at normal pressure, and so
+  combustion can deplete oxygen over time.
+- **Align element transition temperatures.** WTRV condensation
+  371.0 → 373.15 K; IRON melt 1687 → 1811 K; METL/BMTL 1273 K towards
+  real steel values; STNE 983 K towards real basalt values — together
+  with the lava solidus, which can then move to ~1073 K (800 °C) once
+  STNE's melt point is raised above it.
+- **Heat shimmer.** A time-varying, per-pixel displacement of the
+  finished frame driven by the air-heat field (`sim->hv`).
+- **GUI toggle for `realisticVisuals`.** A checkbox in
+  `gui/render/RenderView.*` so the vanilla look can be restored
+  without editing code.
+
+## Full file list (fork vs upstream v100.1)
+
+Created (4 headers, 4 area notes, this document):
+
+- `src/simulation/RealisticLiquids.h`
+- `src/simulation/RealisticThermal.h`
+- `src/simulation/RealisticChemistry.h`
+- `src/graphics/RealisticVisuals.h`
+- `REALISM-liquids-fire.md`, `REALISM-heat-air.md`,
+  `REALISM-visuals.md`, `REALISM-chemistry.md`
+- `REALISM.md` (this file)
+
+Created by the Area 4 part-2 pass (new elements & reactions;
+see §4 and `REALISM-reactions-elements.md`):
+
+- `src/simulation/elements/RUST.cpp`, `BRIN.cpp`, `MGLS.cpp`,
+  `MIRON.cpp`, `ASH.cpp`, `SOOT.cpp`, `CHLO.cpp`, `AMMO.cpp`,
+  `LIME.cpp`, `CAO.cpp`, `CNCR.cpp`
+- `REALISM-reactions-elements.md`
+
+Edited (18 files; `git diff` vs upstream tag `v100.1.400`):
+
+- `src/graphics/Renderer.cpp`, `src/graphics/RendererSettings.h`
+- `src/simulation/Air.cpp`, `src/simulation/Air.h`
+- `src/simulation/Simulation.cpp`
+- `src/simulation/elements/ACID.cpp`, `CO2.cpp`, `DSTW.cpp`,
+  `FIRE.cpp`, `GUNP.cpp`, `LAVA.cpp`, `O2.cpp`, `OIL.cpp`,
+  `SLTW.cpp`, `SMKE.cpp`, `THRM.cpp`, `WATR.cpp`, `WOOD.cpp`
+- `src/simulation/elements/BMTL.cpp`, `IRON.cpp`, `PLNT.cpp`
+  (Area 4 part-2 reaction hooks), `src/simulation/elements/
+  meson.build` (11 new element names appended)
+
+Unchanged: `LICENSE`, element IDs/names, `~/workspace/powder-toy/`
+(original, read-only), `~/workspace/tpt-rust/` (unrelated project).
+No GitHub repository was created and nothing was pushed.
+
+## Round 2 — more reactions, new elements, efficiency (v0.2)
+
+Worked on overnight, no user questions. See also REALISM-reactions-elements.md,
+REALISM-core-physics.md and EFFICIENCY.md.
+
+### New elements (11, IDs 196-206, appended after SEED)
+RUST, BRIN, MGLS, MIRON, ASH, SOOT, CHLO, AMMO, LIME, CAO, CNCR.
+Each has density / heat capacity / thermal conductivity / melting-boiling
+points, colour, update() and at least one reaction. SOAP and H2O2 were
+deliberately NOT added (SOAP already exists; H2O2 needs a catalyst family).
+
+### New reactions (21)
+Rusting (4 routes), rust reduction by hot H2, electrolysis
+2H2O -> 2H2 + O2, brine dilution/evaporation, limestone+acid,
+calcination CaCO3 -> CaO + CO2, slaking, ash lye, NH3+HCl -> NH4Cl,
+ammonia fertiliser, chlorine hydrolysis, H2+Cl2 -> 2HCl, photosynthesis
+growth, soot oxidation, iron/glass quenching, concrete curing.
+Equations and sources are in the element files and
+REALISM-reactions-elements.md.
+
+### Build fix found during the round
+The new-elements worker wrote `//` comments inside the Meson list in
+src/simulation/elements/meson.build; Meson only accepts `#` comments,
+so `meson setup` failed at line 198. Fixed to `#` comments — one line,
+no behaviour change. Full build then succeeded 438/438 in ~9.8 min
+(-j1, meson 1.3.2, lua5.2).
+
+### v2 headless test (run-v2/autorun-v2.lua, frame 600, 90 s timeout)
+New elements appear and react: MGLS 2929 -> 664 with GLAS 0 -> 1672
+(quench/set), MIRON 643 -> 0 with IRON 324 -> 668, ACID 417 -> 0,
+ASH 297 -> 0, CAO 363 -> 10, SALT 0 -> 276, RUST 4 -> 9, CO2 fell
+1316 -> 95 as it was consumed / dispersed, PLNT 1329 -> 1398.
+WATR 6312 -> 38 and BASE 1 -> 2771 is NOT a new-element bug: upstream
+BASE.cpp has `BASE + WATR -> 2xBASE` autocatalysis, so once ash/CAO
+made a little BASE in a water pool, it converted the pool. That is
+an upstream mass-non-conserving simplification, flagged here, not
+fixed in this round.
+No crash or hang in either v2 run; both reached frame 600 and the
+v1 scene reached frame 1200 within the 90 s timeout.
+
+### Still unrealistic (round 2)
+Fire produces no ASH/SOOT; rusting consumes no O2 particle (no oxygen
+field); no pH; H2+Cl2 and photosynthesis have no light check; cured
+concrete is STNE; iron melt point 1687 K vs real 1811 K; H2O2 and
+sulfur have no in-game route; BASE autocatalysis above.
+
+## Round 3 — core physics, more elements, visuals + efficiency (v0.3)
+
+Worked on overnight, no user questions. Three parallel workers with
+disjoint files (physics core, new elements, visuals/efficiency),
+integrated and built by the coordinator. See also
+`REALISM-core-v03.md`, `REALISM-elements-v03.md`,
+`REALISM-visuals-v03.md` and `EFFICIENCY-v03.md`.
+
+### Core physics (worker A) — all six deferred items addressed
+- **Explosion falloff** (`RealisticPhysics.h`, `BOMB.cpp`,
+  `BANG.cpp`): kill probability 1.0 at r<=1, then exp(-r/lambda)
+  with lambda_eff = 3 + 6*resistance (soft ~0.07 at r=8, iron ~0.33);
+  pressure 0.5*exp(-r/3) per pixel for BOMB, total impulse ~21, the
+  same as vanilla's flat 0.1 x ~201 px, concentrated near the centre.
+  BANG now spreads 0.3*exp(-r/2) over r<=4 and destroys within r<=4
+  (vanilla destroyed nothing). DMND/CLNE family still immune;
+  trigger behaviour unchanged. Basis: real 1/r^3 blast law and
+  ~21 GPa TNT detonation pressure, compressed to exp(-r/lambda)
+  because it is finite at r=0 and table-cheap.
+- **Real gas law** (`Air.cpp`/`Air.h`, `RealisticPhysics.h`):
+  `pv += 0.05*(P0*(T/295.15 - 1) - pv)` per frame, gated to cells
+  >5 K from ambient, after the final memcpy in `update_air`, skipped
+  for AIR_PRESSUREOFF/OFF and blocked cells. Hot air pressurises
+  (lava-heated air targets pv ~4.1); molar density is still assumed
+  uniform — no density field yet.
+- **Latent heat** (`RealisticThermal.h`, `Simulation.cpp` hooks):
+  apparent heat capacity in the conduction block, multiplier
+  1 + L/(cp*50 K) within +/-25 K of melt/boil (water boiling ~11.8x,
+  freezing ~2.6x, iron melting ~12x), plus an isothermal clamp
+  `AbsorbLatentHeat` after the temperature-block `part_change_type`.
+  Values: water fusion 334, vaporisation 2260 kJ/kg; iron fusion 247;
+  basalt 400 kJ/kg. No per-particle melt-progress field.
+- **Radiation** (`RealisticPhysics.h`, `Simulation.cpp` hook):
+  sigma*T^4 loss above 600 K (sigma = 5.670374419e-8, CODATA 2018),
+  T^4 from a 100 K-step table with lerp (error <4% vs pow, measured
+  3.5%), kRadGame = 1.5e-7 after integration retuning (see below);
+  neighbours gain 3% each. Early-out below 600 K.
+- **Temperature-dependent k/rho/cp** (`RealisticThermal.h`):
+  linear-in-T fits (iron cp 449 -> ~700 over 300-1000 K; air k
+  0.026 -> 0.068), 300 K buckets (12 buckets, 0-3600 K),
+  `PairTempCorrection` as a 12x12x13 quantised table lookup (no
+  sqrt/divide in the hot path). Worst error vs exact on-the-fly
+  evaluation 10.5%, same-bucket 9.2%. Corrected product capped at
+  kExchangeBase = 0.25 in `TransitionPhase`.
+- **pH** (`RealisticChemistry.h` §21, helpers only in this round):
+  pH stored in tmp2 as (pH*10+1), 0 = unset, verified free for
+  ACID/BASE; defaults ACID 1.0, BASE 13.0; `MixPH(1,13) = 7.0`;
+  neutralisation chance 1/20*(|dpH|/12) per tick. The ACID+BASE
+  call sites in ACID.cpp/BASE.cpp are documented, not yet wired —
+  see "Still unrealistic" below.
+- Standalone unit test for the physics helpers: 63/63 checks pass
+  (`/tmp/v03-test.cpp`, rerunnable per `REALISM-core-v03.md`); it
+  caught and fixed three real bugs during development (radiation
+  calibration, rho-quantisation range, w-quantisation log spacing).
+
+### New elements (8, IDs 207-214) and reactions (20)
+SULF (sulfur), HPOX (hydrogen peroxide), SODA (sodium bicarbonate),
+SO2 (sulfur dioxide gas), ZINC (zinc), ETOH (ethanol), GLYC
+(glycerol), plus GYPS (plaster of Paris, ID 214, added by the
+integrator after the workers finished — the plaster-setting
+reaction deferred in the workers' round: CaSO4.1/2H2O + 3/2 H2O ->
+CaSO4.2H2O, in game 1 GYPS + 1 WATR -> 1 STNE).
+Reactions (19, equations + sources in the element files and
+`REALISM-elements-v03.md`): S + O2 -> SO2; 2 H2O2 -> 2 H2O + O2
+catalysed by MIRON/RUST/CAO (uncatalysed 1/5000); HPOX bleaching of
+WOOD/PLNT; NaHCO3 + HCl -> NaCl + CO2 + H2O; SO2 + H2O <=> H2SO3;
+Zn + 2 HCl -> ZnCl2 + H2; galvanic protection ZINC + RUST -> ASH +
+IRON and sacrificial ZINC + BRIN; C2H5OH + 3 O2 -> 2 CO2 + 3 H2O;
+soap emulsification of OIL by ETOH + SOAP; 2 C3H8O3 + 7 O2 ->
+6 CO2 + 8 H2O; GLYC hygroscopic absorption of WTRV. Glycerol
+nitration deliberately not added.
+
+### Visuals + efficiency (worker C)
+- Lava crust darkening with age (temperature proxy, since `life`
+  is recomputed by `TransitionPhase` and `tmp` is a fuel counter);
+  fire glow flicker from a 64-entry table (880-1120 permille);
+  liquid bottom shadow (extra 10% darker, reusing the existing
+  depth scan, zero extra pmap lookups); smoke thinning with age.
+- **Heat shimmer is helper-only, not wired in**: the offset table
+  and predicate exist in `RealisticVisuals.h` (800 K threshold),
+  but the gravity distortion path cannot express heat warp and
+  only runs under DISPLAY_WARP; a real shimmer needs a resample
+  pass over a retained pre-shimmer frame, which does not exist in
+  the default view. Integration point documented in
+  `REALISM-visuals-v03.md`.
+- Efficiency wins: hot-glow `sin()` -> table lookup, micro-benchmark
+  58.78 ns -> 6.23 ns per hot particle (9.44x, /tmp/v03-bench.cpp,
+  g++ -O2, 20M iters x 3 reps), max +/-1 LSB on a tint channel;
+  zero-alpha halo skip, bit-identical (of 96 halo AddPixels per
+  glow particle, cola <= 42 skips 100%, 100-150 skips 12%).
+  No frame-time number is claimed from the worker (no build/run).
+
+### Build + test (v0.3, integrator-verified)
+- Meson setup: OK (meson 1.3.2, lua5.2; the VM had been rebuilt
+  mid-round, so apt deps were restored from the system replay before
+  the build — meson/ninja/SDL2/lua5.2/fftw3/jsoncpp all present).
+  Ninja `-j1 powder`: first full build 310/310, exit 0, binary 13 MB;
+  incremental rebuild after the radiation retune + GYPS: 265/265,
+  exit 0. (Target counts differ between the two invocations because
+  the second was an incremental re-run after a meson reconfigure;
+  both exited 0.)
+- v3 scene (`run-v3/autorun-v3.lua`, frame 600, 90 s Xvfb timeout):
+  no crash, reached frame 600. SULF 2177 -> 5 (burned to SO2),
+  HPOX 4202 -> 3654 (slow catalytic decomposition), ETOH 1837 -> 0,
+  GLYC 1332 -> 83, OIL 1332 -> 0, WOOD 1208 -> 0, FIRE 459 -> 0
+  (fuel exhausted), BOMB 29 -> 0, STNE 6847 -> 6882 (bomb wall
+  mostly survived — distance falloff, not a flat radius-8 disc),
+  SALT 10 -> 506, CO2 3 -> 484, WTRV 0 -> 677.
+- v1 scene, same scene as v0.1/v0.2 (`run-v1b`, frame 600/1200):
+  reached frame 1200 within the 90 s timeout, same as v0.2 — no
+  slower than v0.2 within measurement noise. Frame 600 total 15254
+  (v0.2: 15225, v0.1: 15166); frame 1200 total 15194.
+- Radiation retune found by this test: with the worker's first
+  kRadGame = 1.5e-6, the v1 scene's lava pool had fully solidified
+  by frame 1200 (LAVA 0, STNE 7737, vs v0.1 LAVA 3556) — a real lava
+  pool does not freeze in ~20 game-seconds. Retuned 10x to 1.5e-7;
+  re-run frame 1200: LAVA 3824, STNE 4027, WATR 4233, ICEI 106
+  (v0.1: LAVA 3556, STNE 4316, WATR 2294, ICEI 262 — water now
+  lingers longer at boiling point because of latent heat, and ice
+  melts somewhat faster by frame 1200).
+- GYPS smoke test (`run-gyps`): verified. Frame 1 GYPS 10341,
+  WATR 2313, STNE 4233 (floor); frame 600 GYPS 9363, WATR 1335,
+  STNE 5211 — exactly 978 GYPS + 978 WATR -> 978 STNE, the
+  plaster-setting reaction working 1:1 as designed.
+- Efficiency before/after on the same scene: v0.3 completes the
+  same frames in the same 90 s Xvfb timeout as v0.2, with frame-600
+  totals within 1% (15254 vs 15225). No game-level speedup is
+  claimed; the render-bound ~14 fps Xvfb figure is unchanged.
+  Worker micro-benchmarks only: hot-glow sin() -> table 58.78 ns
+  -> 6.23 ns per hot particle (9.44x, +/-1 LSB tint); cached pair
+  table from v0.2 unchanged.
+
+### Still unrealistic (round 3)
+pH call sites not wired (helpers + docs only); heat shimmer
+helper-only; no oxygen field — rusting
+and combustion still do not consume O2 particles (gas-law step
+uses temperature, not a density field); fire still produces no
+ASH/SOOT; H2+Cl2 and photosynthesis have no light check; BASE
+autocatalysis (BASE + WATR -> 2xBASE) still present upstream;
+iron melt point 1687 K vs real 1811 K; STNE 983 K vs real
+~1270-1470 K; no pV=nRT density field, no per-particle
+melt-progress field.
+
+## Round 4 — pH wired, oxygen, BASE bound, fire ash, light, phase temps, DEST, 6 new elements (v0.4)
+
+Worked on overnight, no user questions. Three parallel workers with
+disjoint files (chemistry, new elements, thermal/visuals/explosion),
+integrated and built by the coordinator. See also
+`REALISM-elements-v04.md`, and the v0.4 sections in
+`REALISM-chemistry.md`, `REALISM-heat-air.md`, `REALISM-visuals.md`.
+
+### ID correction (important)
+The v0.2/v0.3 docs are off by one: the base game has 195 entries
+(0-194, NONE..SEED), so RUST=195 (not 196), SULF=206 (not 207),
+GYPS=213 (not 214). The v0.4 elements are therefore TITN=214,
+LEAD=215, BRAS=216, MAGN=217, PHOS=218, ETHN=219. No existing ID
+moves — all new elements were appended at the end either way.
+
+### Chemistry — all five §9 items addressed
+- **pH wired in** (ACID.cpp owns it, BASE.cpp old branch removed):
+  pH in tmp2 as (pH*10+1), defaults ACID 1.0 / BASE 13.0, chance
+  max 1/20 per tick at |dpH|=12. Matched strengths (MixPH 6.5-7.5)
+  give 1 ACID + 1 BASE -> 1 SALT + 1 WATR; acid- or base-dominant
+  mixtures spend the minority to SALT and shift the survivor's pH
+  toward the mixture. Always 2 -> 2 particles. Old BASE+ACID ->
+  2xSLTW branch removed (double-counted rate, wrong products).
+- **Explicit oxygen consumption** (particle-based, not a field):
+  O2 next to FIRE is consumed (1/3 per tick -> CO2) only with a
+  flammable fuel neighbour; with no fuel O2 is only heated, and the
+  old 2/3 O2->FIRE / 1/3 O2->CO2 split is gone, so flame no longer
+  advances through pure oxygen. Rusting now requires and consumes
+  a neighbouring oxidant (O2 or WATR/DSTW via FindOxidantNeighbour):
+  1 Fe + 1 oxidant -> 2 RUST (real 4Fe+3O2+6H2O->4Fe(OH)3, 4:3
+  compressed to 1:1). Rates: IRON+BRIN 1/100, BMTL+BRIN 1/300,
+  BMTL+WATR 1/3000, MIRON+O2 1/200 above 1273 K, CHLO+IRON/METL
+  1/500 (chloride is a catalyst, not consumed).
+- **BASE autocatalysis bounded**: only concentrated BASE (life>=40)
+  dilutes into neighbouring water, and the split halves the source
+  life, so children are too dilute to dilute again. One seed
+  (life<=100) yields at most 4 BASE particles; total alkalinity
+  (sum of life) is conserved. Ash-lye and slaking still work.
+  One slow loophole is documented: boiling re-concentrates dilute
+  base (+1 life per boil tick, capped at 100) — a real cycle.
+- **Fire produces ASH/SOOT** (FIRE.cpp): the ignition branch records
+  fuel type in the new FIRE particle's ctype. On burnout (life<=1,
+  not the H2+O2->WTRV case): WOOD/PLNT -> ASH at 1/20, OIL/GUNP ->
+  SOOT at 1/30; otherwise SMKE as before. The dying FIRE particle
+  itself becomes the residue (1:1, temperature kept).
+- **Light check** (HasDaylight proxy, RealisticChemistry.h §22):
+  no light field exists in the engine, so lit = a PHOT particle
+  adjacent OR no solid particle and no wall in the 40-cell column
+  above. Applied to H2+Cl2 -> 2HCl (1/50, CHLO.cpp) and to the PLNT
+  CO2 sprout (1/20). Documented as a proxy, never as a real field.
+
+### New elements (6, IDs 214-219) and reactions (12)
+TITN (titanium, mp 1941 K), LEAD (lead, mp 600.6 K, toxic),
+BRAS (brass, mp ~1200 K), MAGN (magnesium, mp 923 K, burns white),
+PHOS (white phosphorus, auto-ignition ~307 K), ETHN (ethene gas,
+bp 169.5 K, auto-ignition ~723 K). Reactions: Ti+O2->TiO2 (>1473 K);
+Pb+2HCl->PbCl2+H2 (1/50); 2Pb+O2->2PbO (>800 K); Mg+2H2O->Mg(OH)2+H2
+(1/100 cold, 1/10 above 373 K); 2Mg+O2->2MgO (>883 K); Mg+2HCl->
+MgCl2+H2 (1/10); P4+5O2->P4O10 (>307 K, needs O2 neighbour, safe
+under water); C2H4+3O2->2CO2+2H2O (>723 K); ETHN+FIRE->SOOT;
+BRAS+ACID dezincification -> METL+SALT (1/100); BRAS+BRIN tarnish
+-> ASH (1/1000); BRAS+ZINC->2xBRAS seeded alloying (>700 K).
+Acid rates cross-check the reactivity series: MAGN 1/10 > ZINC
+1/20 (v0.3) > LEAD 1/50. TITN has no acid/brine reaction (oxide
+film). Rejected: NITR (already nitroglycerin), copper (no Cu
+element), glycerol nitration, PHOS+steam->phosphine, ETHN
+polymerisation. Full table in REALISM-elements-v04.md.
+
+### Thermal / visuals / explosion
+- **Heat shimmer: alternative, not a real resample pass.** A real
+  pass needs a retained pre-shimmer frame + Renderer.cpp/h changes
+  (outside this round's files). Instead LAVA.cpp graphics() now
+  does a heat glow wobble: temp >800 K, firea 40 breathing ±10%
+  via the shared sine table, gated by realisticVisuals &&
+  heatShimmer (previously that switch did nothing; now it controls
+  this). Documented honestly as glow wobble, not spatial shimmer.
+- **Phase temperatures**: IRON melt 1687 -> 1811 K (real 1811.15 K);
+  lava at ~1795 K no longer melts iron. MIRON solidify stays
+  1687 K (124 K hysteresis, undercooling, not oscillation).
+  WTRV condensation 371.0 -> 373.0 K (not 373.15 K: shared 373.0 K
+  boundary with WATR/DSTW boiling avoids a 0.15 K overlap band
+  that would flicker WTRV<->DSTW and pump +0.5 pressure per
+  re-boil; moving all three to 373.15 K is a later round).
+  STNE stays 983 K: its melt threshold is hard-coded in
+  Simulation.cpp:2750,2770, so raising STNE alone was deferred.
+- **Latent-heat clamp fix (v0.3 bug found in this round)**:
+  TransitionTempK used textbook values, but the clamp pinned the
+  new phase to that temperature — MIRON solidifying at ~1686 K was
+  clamped up to 1811 K, above IRON's melt point, so it melted
+  straight back to LAVA; MIRON->IRON direct solidification could
+  never hold in v0.3. Now clamped to each direction's game
+  trigger temperature (water/steam 373.0 K, IRON->MIRON 1811 K,
+  MIRON->IRON 1687 K, LAVA->STNE 973 K, STNE->LAVA 983 K). Also
+  fixed STNE/LAVA apparent-cp band centres (v0.3 bands at 1473/
+  1073 K were dead code, multiplier 1.00; now STNE@983 K 11.13x,
+  LAVA@973 K 7.67x).
+- **DEST explosion falloff**: DEST had no radial blast — it killed
+  one random neighbour in a ±2 px box at fixed 1/3 per frame and
+  pumped +80 pressure/frame into one air cell. Now kill = (1/3) x
+  BlastKillProbability(r), pressure budget distributed over the
+  3x3 air cells by exp(-d/3) weights, normalised so total impulse
+  is exactly vanilla (80/frame, centre cell 17.9-25.7, peak ~3-4x
+  lower). PLUT/DEUT and insulation reactions unchanged.
+- **Blast-resistance sign fix (integrator, v0.3 bug)**: v0.3 used
+  lambda_eff = lambda0 + 6*resistance, which made hard materials
+  MORE likely to die at distance (iron 0.76 vs soft 0.51 at r=2).
+  Now lambda_eff = lambda0*(1-0.6*resistance), clamped >=1.0 px:
+  r=2 iron 0.32 vs soft 0.51, r=8 iron 0.01 vs soft 0.07. This
+  fixes BOMB/BANG/DEST together (shared helper).
+
+### Build + test (v0.4, integrator-verified)
+- Meson setup OK (meson 1.3.2, lua5.2, deps already present).
+  Ninja -j1 powder: 452/452, exit 0, ~10 min, binary 13 MB.
+- v4 scene (run-v4/autorun.lua, frame 600/1200, 120 s Xvfb
+  timeout): no crash, reached frame 1200. Frame 1 -> 600:
+  TITN 2373->1626, LEAD 544->460, MAGN 543->276, PHOS 1357->0
+  (burned in air), ETHN 1197->1 (burned), ASH 0->17, SOOT 0->113
+  at frame 30 (then burned away, SOOT is flammable), DEST 469->192,
+  ACID 1914->2, BASE 1162->669 (bounded — did NOT explode to
+  thousands, cf. v0.2 WATR 6312->38 / BASE 1->2771), SALT 19->780,
+  WATR 1313->0 (see caveat), STNE 5662->2898, IRON 279->162,
+  CHLO 333->333 (no H2 present, no reaction expected), PLNT 257->0.
+  BRAS was never placed in the scene (0 throughout) — a scene
+  omission, not an element bug; BRAS syntax-checked and registered.
+- v1 scene, same scene as v0.1-v0.3 (run-v1b): reached frame 1200
+  within the 120 s timeout. Frame 600 total 15001 (v0.3: 15254,
+  v0.2: 15225), frame 1200 total 14704 (v0.3: 15194). See
+  EFFICIENCY.md for the honest interpretation — no slowdown is
+  claimed beyond measurement noise, and no speedup is claimed.
+- Caveats: WATR falling to 0 and STNE falling 5662->2313 in the
+  v4 scene are scene artefacts (water consumed by the large
+  ACID/BASE pools and STNE powder settling/leaking at the floor,
+  as in earlier rounds), not new-element bugs — the v1 scene's
+  WATR 4906 at frame 600 shows water survives normally. Fire
+  residue from SMKE-ember / auto-ignition paths still leaves no
+  ASH/SOOT (only the FIRE.cpp flame-ignition path records fuel).
+
+### Still unrealistic (round 4)
+Heat shimmer is glow wobble only (real resample pass needs
+Renderer.cpp/h); no continuous O2 concentration field (particle
+consumption only); STNE 983 K vs real ~1270-1473 K and MIRON
+solidify 1687 K vs 1811 K (both need Simulation.cpp + element
+files together); WATR/DSTW boiling still 373.0 K (not 373.15 K);
+no pV=nRT density field, no per-particle melt-progress field;
+no pH-driven dissolve scaling (optional in §21); fire residue
+gap for ember/auto-ignition paths; BRAS not yet exercised in a
+scene.
+
+## Round 5 — 7 new elements, 18 reactions (v0.5)
+
+Worked on as a focused new-elements task; no Renderer/Air/
+Simulation.cpp changes, no full build, no commit (coordinator
+integrates). See also `REALISM-elements-v05.md` and section 25 in
+`RealisticChemistry.h`.
+
+### New elements (7, IDs 220-226)
+COPR (copper, mp 1357.77 K, HeatConduct clamped to 255 from real
+401 — the field is unsigned char), NICK (nickel, mp 1728 K),
+CHRM (chromium, mp 2180 K, passivated like TITN), SILV (silver,
+mp 1234.93 K, HeatConduct clamped to 255 from real 429 — still
+joint-highest in the game, above IRON/GOLD at 251), CALC
+(calcite/limestone, decomposes at 1098 K instead of melting, no
+engine melt transition), ALUM (aluminium, mp 933.47 K), SODM
+(sodium, mp 370.95 K, density 0.97 — floats on water, most
+reactive metal in the game). Registration only in
+`src/simulation/elements/meson.build` (ElementNumbers.template.h
+and ElementClasses.cpp are Meson-generated from that list).
+Weight follows the fork's ~14x density rule.
+
+### Reactions (18)
+Cu + 2H2SO4 -> CuSO4 + SO2 (1/200); Cu + Cl2 -> CuCl2 (1/100);
+2Cu + O2 -> 2CuO >1200 K (1/20); Ni + 2HCl -> NiCl2 + H2 (1/50);
+2Ni + O2 -> 2NiO >1073 K (1/20); 4Cr + 3O2 -> 2Cr2O3 >1500 K
+(1/20); Cr + 2HCl -> CrCl2 + H2 (1/200, passive film); 2Ag + S ->
+Ag2S tarnish (1/200); 2Ag + 2H2SO4 -> Ag2SO4 + SO2 >373 K (1/300,
+slowest acid rate in the game); CaCO3 -> CaO + CO2 >1098 K (1/20,
+needs an empty neighbour cell for the CO2); CaCO3 + 2HCl ->
+CaCl2 + CO2 (1/20, vigorous fizz); CaCO3 + SO2 -> CaSO3 + CO2
+(1/100, flue-gas scrubbing); 2Al + 6HCl -> 2AlCl3 + 3H2 (1/20);
+thermite 2Al + Fe2O3 -> 2Fe + Al2O3 >1473 K (1/10, both left at
+2000 K); 4Al + 3O2 -> 2Al2O3 >1500 K (1/10); 2Na + 2H2O -> 2NaOH
++ H2 (1/5, both left at 1200 K); 2Na + Cl2 -> 2NaCl (1/10);
+4Na + O2 -> 2Na2O (1/50). Acid rates cross-check the reactivity
+series: MAGN 1/10 > ALUM 1/20 = ZINC 1/20 > NICK 1/50 = LEAD 1/50
+> CHRM 1/200 > COPR (no dilute-acid reaction) > SILV 1/300 hot
+conc. acid only. Proxies as before: SALT for soluble chlorides/
+sulfates, ASH for oxide powders, SOOT for black Ag2S. No loop
+risk: no v0.5 product regenerates a v0.5 reactant. Deliberate
+non-reactions: COPR in dilute acid, SILV in water/dilute acid,
+CHRM in brine, ALUM in water, NICK in brine, CALC in pure water.
+Rejected: re-adding ZINC/BRAS/GYPS/SALT/AMMO/SODA/ETHN/GLYC/
+ETOH/HPOX/SO2/CHLO/LIME/CAO/CNCR (all already exist); glycerol
+nitration (rejected in v0.4, still out); BRNZ (duplicate of BRAS).
+
+### Verification (worker-level)
+g++ -std=c++20 -fsyntax-only -Wall on all 7 new files plus
+TITN/LEAD/MAGN/ZINC: clean, no warnings. The check used a /tmp
+stub of the Meson-generated ElementNumbers.h (227 entries,
+generated from the meson.build list; scratch only, not in the
+tree). The check caught a real bug: HeatConduct overflow for
+COPR/SILV (see above), now clamped and documented. Meson list
+verified: 227 entries, all unique, new names last in order
+(IDs 220-226). Still untested: full Meson build and in-game
+scene run (coordinator).
+
+## Round 5 — integration: heat shimmer, O2 field, phase temps, pH, residue, 7 elements, SPH prototype (v0.5, integrator-verified)
+
+### Items completed in v0.5 (all eight task items)
+1. **Real heat-shimmer resample pass — DONE.** `Renderer::render_heatshimmer()` (`Renderer.cpp`, after `render_gravlensing()`, following its retained-frame pattern with `shimmerVideo`): hottest-below map (particles > 800 K + hot air `hv`), stamps heat upward 7 cells (~28 px, source cell never stamped), resamples the retained frame with a horizontal sine offset (64 px wavelength, 32 px vertical, ~1 s period, max 2 px, heat-scaled). Particle pixels are never displaced. Gated on `realisticVisuals && heatShimmer && COLOUR_DEFAULT && !DISPLAY_WARP`; `heatShimmer` stays default OFF (no GUI checkbox yet), `RendererSettings.h` comment updated from "not wired" to "wired in v0.5". Cost: one retained frame (~966 KB, once) + one full-frame copy + one pass over particles/cells/sim pixels per frame while on. Xvfb-tested with the flag forced ON for the v0.5 scene run (temporary patch, reverted before commit — shipped default is OFF).
+2. **Continuous O2 field — DONE.** `Air::o2[YCELLS][XCELLS]` (153x96, mole fraction 0..1, ambient 0.21), diffused 0.05/frame, replenished 0.0005/frame toward ambient, depleted 0.001/frame per burning FIRE particle and per O2 particle spent to CO2 (O2.cpp hook, coordinator-added), +0.002 per PLNT O2 release (PLNT.cpp hook, coordinator-added). FIRE starves (life -= 2) when no O2 particle is adjacent and the field is < 0.05. Particle O2 remains the primary reagent; the field is the background. Sealed-room test in the v0.5 scene: fire extinguished by frame 1200 while wood survived (see test below) — consistent with suffocation, though the sealed-box fire is not isolated from the tray-4 fire in the totals, so this is evidence, not a controlled proof.
+3. **Phase-temperature coordinated set — DONE.** STNE melt 983 K -> 1273 K (STNE.cpp + RealisticThermal.h latent-heat/clamp targets); MIRON solidify 1687 K -> 1811 K (MIRON.cpp + RealisticThermal.h TransitionTempK, coordinator-added — the 124 K undercooling hysteresis is gone, both sides now pin at the shared 1811 K boundary, melt >= 1811 K / solidify < 1811 K); WATR/DSTW boiling 373.0 K -> 373.15 K and WTRV condense 373.0 K -> 373.15 K (all three + clamp target moved together, coordinator-added — no overlap band, no WTRV<->DSTW flicker). LAVA solidify stays 973 K, so the 300 K LAVA/STNE hysteresis gap is preserved and no oscillation is possible.
+4. **pH-driven dissolve scaling — DONE.** ACID.cpp: dissolve chance = Hardness/1000 x 10^(1-pH), cost = 2 + int(pH-1) clamped 2..10 life. pH 1: full rate, cost 2 (max 13 targets, unchanged); pH 3: cost 4 and ~1/100 chance; near-neutral acid barely dissolves.
+5. **Fire-residue gap — DONE.** Third residue roll in FIRE.cpp: dying FIRE with ctype 0 and temp >= 625 K leaves ASH or SOOT with chance 1/40 (1/80 each), covering SMKE-ember and auto-ignition flames. Cold ctype-0 flames still leave none. THRM self-ignition deliberately excluded (it makes LAVA(THRM) -> BMTL; molten iron is its residue).
+6. **BRAS exercised — DONE.** The v0.5 scene (`run-v5/autorun.lua`, `run/autorun-v05.lua`) places a BRAS bar with hot ZINC + FIRE on it: BRAS 321 -> 317 at frame 600 (stable; tiny loss, consistent with slow dezincification/tarnish, not a bug).
+7. **New elements + reactions — DONE.** 7 elements (IDs 220-226: COPR, NICK, CHRM, SILV, CALC, ALUM, SODM) and 18 reactions, see the Round 5 section above. In the v0.5 scene all seven were present at frame 1 and behaved as designed by frame 600: COPR 321 -> 185 (acid dissolution, SALT 165), SODM 122 -> 0 (reacted with water, BASE 73), CALC 341 -> 208 (acid + heat), ALUM 275 (stable), NICK/CHRM/SILV 153 unchanged (no acid contact in their spots — correct, they are passive there), ASH 47 (fire residue working).
+8. **SPH prototype — DONE as a documented experiment, NOT integrated.** `src/simulation/RealisticSPH.h` (687 lines, header-only WCSPH, Müller et al. 2003 kernels, Tait EOS gamma=7, Monaghan artificial viscosity, uniform-grid neighbour search, two-pass force/integration fix for a real energy-injection bug found during testing). Standalone test (`/tmp/sph_test.cpp`, not in repo): 1200 particles (1000 water + 200 oil), 100 frames, mean 18.7 ms/frame, 14 adaptive substeps/frame, 15.6 us/particle/frame; buoyancy verified (oil on top, mean y 73.2 vs water 76.5); particle count conserved exactly. Extrapolated: ~8000 liquid particles ~= 125 ms/frame, ~7.5x a 60 fps budget — SPH is NOT shippable as a replacement for the cellular model at this scale. No coupling to the cellular grid, elements, heat, or air exists yet. See EFFICIENCY.md for the full comparison and the shippable paths (softer EOS, GPU, or SPH only for splash droplets).
+
+### Build + test (v0.5, integrator-verified)
+- Meson setup OK (meson 1.3.2, lua5.2, deps present). Ninja -j1 powder: **459/459, exit 0**, ~10 min for the clean build + ~6.6 min incremental rebuild for the shimmer-ON test build. Binary 13 MB. Target count rose 452 -> 459 (+7 new elements).
+- v1 scene (`run-v5-v1`, shimmer OFF, 120 s Xvfb timeout): no crash, reached frame 1200. Frame 600 total **15023** (v0.4: 15001, v0.3: 15254); frame 1200 total **14693** (v0.4: 14704). Per-type frame 600: WATR 4879, LAVA 2218, STNE 5607, FIRE 14, WOOD 234, ICEI 310, WTRV 795, SMKE 278, CO2 0, O2 29. The STNE/LAVA shift vs v0.1 (STNE 4156, LAVA 3722) follows from the raised STNE melt point: stone, once formed, no longer remelts at 983 K, so it accumulates and lava depletes — expected, not a bug.
+- v0.5 scene (`run-v5`, shimmer forced ON, 120 s Xvfb timeout): no crash, reached frame 1200. Frame 1 total 25724, frame 600 total 18584, frame 1200 total 18110. See § above for new-element counts. Screenshots: `screenshot-v5-600.png`, `screenshot-v5-1200.png`, `screenshot-v5-scene-600.png`, `screenshot-v5-scene-1200.png`.
+- Observed, flagged for follow-up (not claimed as bugs): in the v1 scene CO2 = 0 and O2 = 29 at frame 600, while v0.1 had CO2 445 — the O2 pocket's oxygen vanished without a matching CO2 count (in the v0.5 scene CO2 = 61, from CALC/COPR acid reactions, so the CO2 path itself works). SMKE = 278 at frame 600 in v1 (vs 7 in v0.1) — smoke lingers longer; ICEI = 0 at frame 600 in the v0.5 scene (vs 310 in v1), plausibly melted by the nearby ALUM+RUST thermite at 2000 K, but not isolated. These need a controlled follow-up scene, not a guess.
+- Efficiency: v0.5 is no slower than v0.4 within measurement noise on the only check available (same frames in the same 120 s Xvfb timeout; frame totals within 0.2% at frame 600 and 0.1% at frame 1200). No frame-time speedup/slowdown is claimed — Xvfb is render-bound (~14 fps), and no isolated sim-only benchmark exists yet. The shimmer pass adds one full-frame copy + one pixel pass per frame while ON; it was OFF for the v1 efficiency run and ON for the v0.5 scene run, so the v0.5 scene's frame-1200 completion is the only shimmer-cost evidence (it completed in the same timeout).
+
+### Still unrealistic (round 5)
+Heat-shimmer default OFF with no GUI checkbox (needs RenderView); O2 field is a mole-fraction proxy with no pressure/density coupling and no mole counts; SPH not integrated and too slow at full scale (see above); explosion falloff still flat (BOMB/BANG untouched); no real gas law for gas particles; no radiation beyond the v0.3 approximation; k/rho/cp still temperature-independent; the CO2=0 / O2-depletion observation in the v1 scene is unexplained; ICEI loss in the v0.5 scene is not isolated.
+
+## Round 6 — 9 new elements, 22 reactions (v0.6)
+
+Worked on as a focused new-elements task; no Renderer/Air/
+Simulation.cpp changes, no commit (coordinator integrates).
+Registration only in `src/simulation/elements/meson.build`
+(ElementNumbers.template.h and ElementClasses.cpp are
+Meson-generated from that list). Weight follows the fork's
+~14x density rule (Weight ~= density / 0.0714, as for ZINC
+7.14 -> 100, COPR 8.96 -> 125, LEAD 11.34 -> 160).
+
+### New elements (9, IDs 228-236)
+- TIN (228, tin, Sn): density 7.31 g/cm3, mp 505.08 K, bp
+  2875 K, cp 0.227 J/g/K, k 67 W/m/K (CRC Handbook). Weight
+  102, HeatConduct 67. Pale silvery-blue solid.
+- POTA (229, potash, K2CO3): density 2.43 g/cm3, mp 1164 K,
+  cp ~0.82 J/g/K (CRC Handbook; NIST Chemistry WebBook).
+  Weight 34. White powder; the concentrated form of the ash
+  leachate that already makes BASE from ASH.
+- BORX (230, borax, Na2B4O7·10H2O): density 1.73 g/cm3,
+  dehydrates from ~348 K, anhydrous mp 1016 K (CRC Handbook;
+  NIST). Weight 24. White powder, flame retardant.
+- CH4 (231, methane): density 0.00055 g/cm3 at STP (lighter
+  than air), bp 111.7 K, cp ~2.25 J/g/K, k 0.034 W/m/K,
+  auto-ignition 810 K, flammable 5-15 % in air (CRC Handbook;
+  NIST). Weight 1, Flammable 100. Pale blue gas.
+- ACET (232, acetone, C3H6O): density 0.784 g/cm3, mp
+  178.5 K, bp 329.2 K, cp ~2.15 J/g/K, k 0.16 W/m/K,
+  auto-ignition 738 K, flash point -20 C (CRC Handbook; NIST).
+  Weight 11, Flammable 100. Liquid; boils to PT_GAS vapour
+  at 329.2 K, as for ETOH.
+- CACL (233, calcium chloride, CaCl2): density 2.15 g/cm3,
+  mp 1045 K, bp 2208 K, cp ~0.68 J/g/K (CRC Handbook; NIST).
+  Weight 30. White powder, hygroscopic/deliquescent.
+- MGOX (234, magnesium oxide, MgO): density 3.58 g/cm3, mp
+  3125 K, bp 3873 K, cp ~0.92 J/g/K, k ~45 W/m/K (CRC
+  Handbook; NIST). Weight 50. Refractory white solid.
+- CUSO (235, copper(II) sulfate, CuSO4): density 3.60 g/cm3,
+  decomposes ~923 K (no melt), cp ~0.64 J/g/K (CRC Handbook;
+  NIST). Weight 50. Blue crystals (pentahydrate colour).
+  No engine melt transition, as for CALC.
+- KNO3 (236, potassium nitrate, saltpetre): density 2.11
+  g/cm3, mp 607 K, decomposes >673 K, cp ~0.95 J/g/K, k
+  ~0.5 W/m/K (CRC Handbook; NIST). Weight 29. White solid,
+  oxidiser. Kept deliberately as a salt with decomposition
+  behaviour only: no fuel-mixing or explosive-recipe steps
+  are implemented.
+
+### Reactions (21 new, + 3 dead-gate fixes)
+LEAD + LAVA(TIN) -> TIN (solder alloy, LEAD >500 K, 1/30 —
+the real 63/37 Sn-Pb eutectic melts at 456 K, not tracked
+per particle; the step lives in LEAD.cpp — see the dead-gate
+note below); Sn + 2HCl -> SnCl2 + H2 (1/20); Sn + O2 ->
+SnO2 >480 K (1/50, ASH proxy). K2CO3 + 2HCl -> 2KCl + CO2
+(1/20); POTA + WATR -> BASE lye (1/100, water is the
+solvent, as in the ASH leach). BORX + FIRE -> ASH + SMKE
+(flame retardant, fire quenched 1/5, borax spent 1/25);
+BORX -> GLAS >950 K (1/200, borate-glass vitrification).
+CH4 + 2O2 -> CO2 + 2H2O >810 K (1/20); coal pyrolysis
+COAL -> SOOT + CH4 >800 K (1/200, needs an empty neighbour
+cell for the CH4, as in the CALC calcination — the in-game
+source of CH4). ACET + WATR -> 2xWATR (dilution, 1/200, as
+for ETOH); ACET burns through the generic Flammable path
+only — there is deliberately no auto-ignition branch, because
+ACET boils at 329.2 K and its 738 K auto-ignition point is
+unreachable for the liquid (same trap as the solder gate).
+CACL + WTRV -> 2xSLTW (deliquescence, 1/10); CACL + WATR ->
+2xSLTW (brine, 1/10). MGOX + H2O -> Mg(OH)2 (1/100, BASE
+proxy, water is the solvent). Fe + CuSO4 -> FeSO4 + Cu
+(1/20, displacement, reactivity series Fe > Cu); CUSO +
+WATR -> 2xSLTW (blue solution, 1/50). 2KNO3 -> 2KNO2 + O2
+>600 K (1/200, KNO2 not tracked); KNO3 + WATR -> 2xSLTW
+(1/50). 2Zn + O2 -> 2ZnO >650 K (1/20, ASH proxy — the
+zinc burn ZINC.cpp v0.3 left out as needing FIRE.cpp
+handling is now modelled the same way as the other metal
+oxidations). All equations are compressed 1:1 per particle
+where the real stoichiometry is many:1, as in earlier
+rounds. No loop risk: no v0.6 product regenerates a v0.6
+reactant (checked per reaction in the element files).
+
+### Dead-gate fixes (found by the v6b/v6c headless tests)
+A temperature gate above an element's own melting (or
+boiling) point can never fire for that phase: the particle
+changes phase first. The v0.6 solder gate was the first
+example — solid TIN above 600.6 K, when TIN melts at
+505.08 K; the v6b scene caught it (LEAD 265 -> 7, TIN
+567 -> 139, no solder, both metals just melting into LAVA).
+Auditing every gate in the fork against each element's
+HighTemperature found the same trap in five more places,
+all fixed in v0.6 by compressing the gate to just below the
+phase-change temperature (documented in each file — the real
+ignition/decomposition temperature is higher, in the melt or
+vapour, which the game does not model per-particle):
+- Solder: TIN.cpp branch removed; LEAD.cpp now alloys when
+  molten tin (LAVA with ctype TIN) wets hot solid LEAD
+  (>500 K, 1/30). Verified in v6g (LEAD 457 -> 0 under tin
+  lava vs 457 -> 437 under generic lava, same temperatures,
+  no O2) and v6c (TIN net +82 by frame 600 while LEAD fell
+  704 -> 265).
+- TIN + O2: 800 K -> 480 K (melt 505 K).
+- ZINC + O2: 1173 K -> 650 K (melt 692.7 K).
+- BORX -> GLAS: 1016 K -> 950 K (melt 1016 K).
+- KNO3 -> O2: 673 K -> 600 K (melt 607 K).
+- LEAD + O2 (v0.4): 800 K -> 550 K (melt 600.6 K).
+- ALUM thermite (v0.5): 1473 K -> 900 K, and ALUM + O2
+  (v0.5): 1500 K -> 900 K (melt 933.47 K). The v0.5 thermite
+  never fired at all — v0.5 scene: ALUM sat next to RUST
+  unchanged at frame 600 — and the v0.5 report's "ICEI
+  melted by thermite" explanation for the v0.5 scene is
+  therefore wrong; something else melted that ice. Thermite
+  now fires (v6c: RUST 256 -> 238, ALUM 792 -> 726 by frame
+  30, ASH +20).
+- ACET + O2 (v0.6 as first written): 738 K branch removed
+  outright — ACET boils at 329.2 K, so no liquid-phase gate
+  can reach it; burning is via the Flammable path, as for
+  ETOH. (ETOH's own >636 K combustion branch, v0.3, has the
+  same defect — ETOH boils at 351.5 K — but it was left
+  untouched as out of scope; ETOH still burns via Flammable.)
+- Gates that were checked and are genuinely reachable:
+  MAGN + O2 883 K (melt 923 K), COPR + O2 1200 K (melt
+  1357 K), NICK + O2 1073 K (melt 1728 K), CHRM + O2 1500 K
+  (melt 2180 K), TITN 1473 K (melt 1941 K), CH4 + O2 810 K
+  (gas, no melt), COAL pyrolysis 800 K (COAL does not melt).
+  Residual caveat: the compressed gates sit only 25-50 K
+  below the melt, and high-k metals (MAGN k=156, ZINC k=120)
+  shed heat fast, so in the v6c scene — where the test piles
+  were held at gate+30 K for only 30 frames with no adjacent
+  heat source — MAGN converted only 11 particles in 600
+  frames and ZINC none at all; the v6d scene (held every
+  frame at ~3 K below the melt, O2 overlapping) is the
+  decisive check for those two. See the test sections below.
+
+### Upgrades to earlier proxy reactions (v0.6)
+Three v0.5 reactions that used a proxy now produce the real
+element: MAGN + O2 -> 2xMGOX (was 2xASH); CALC + ACID ->
+CACL + CO2 (was SALT + CO2); COPR + ACID -> CUSO + SO2
+(was SALT + SO2). The v0.5 scene expectations change
+accordingly: COPR acid dissolution now makes CUSO, not
+SALT; CALC fizz now makes CACL, not SALT.
+
+### Rejected
+SOAP (already exists), H2O2 (needs a catalyst family, as
+before), glycerol nitration (explosives synthesis, out of
+scope, as before), FORMALDEHYDE as a synthesis target (kept
+out — toxic-synthesis detail is out of scope; no formaldehyde
+element was added), STARCH/CELLULOSE as new elements (no
+distinct behaviour vs PLNT/SAWD justified the slot), KNO3
+fuel-mixing steps (oxidiser behaviour only, see above),
+ANTIMONY/BISMUTH (no reaction distinct from TIN/LEAD
+justified the slots this round; TIN covers the low-melting
+solder metal), SODIUM SULFATE (no reaction distinct from
+SALT/CACL justified the slot).
+
+### Verification (worker-level)
+g++ -std=c++20 -fsyntax-only on all 9 new files plus
+MAGN/CALC/COPR/ZINC/COAL/TIN/LEAD/ALUM: clean, no warnings
+(the check caught a real bug: removing the TIN solder branch
+left an `else if` without its `if`). The check used a /tmp
+stub of the Meson-generated ElementNumbers.h (236 entries,
+generated from the meson.build list; scratch only, not in
+the tree). Meson list verified: 236 entries, all unique,
+new names last in order (IDs 228-236).
+- Full build: Meson setup OK (meson 1.12.1 + ninja 1.13.2,
+  installed via pip after a VM restart wiped the old
+  /usr/bin copies; the system os-intent replay then restored
+  the -dev libraries). Ninja -j2 powder: **468/468, exit 0**
+  (v0.5: 459, +9 new elements), ~32 min for the clean build
+  after the meson-1.12 reconfigure restarted it from scratch;
+  the incremental rebuild for the gate fixes was 9/9 in ~30 s.
+  No errors, no warnings. Binary 13 MB.
+- Note: the first build attempt (meson 1.3.2, -j2) was killed
+  at ~18 min by a runtime restart; the restart also wiped
+  /tmp, so the ElementNumbers.h stub and the build log were
+  regenerated. Nothing from that attempt was reused blindly:
+  the resumed build was a clean re-run.
+
+### Headless test 1 (run-v6/autorun.lua, frames 1/30/600)
+No crash; reached frame 600 in the 150 s Xvfb timeout
+(frame 1200 not reached — Xvfb is render-bound at ~14 fps,
+so 1200 frames need ~260 s). All 9 new elements present at
+frame 1 (TIN 506, POTA 483, BORX 388, CH4 738, ACET 781,
+CACL 192, MGOX 126, KNO3 239; CUSO 0 — it only forms from
+COPR + ACID). By frame 600: POTA 483 -> 0, CACL 192 -> 0,
+MGOX 126 -> 15, ACET 781 -> 1, CH4 738 -> 40, ACID 3007 -> 0,
+BASE 1 -> 347, SLTW 18 -> 964, CO2 7 -> 179, SALT 6 -> 58,
+CUSO 0 -> 1, ASH 0 -> 70, SMKE 158 at frame 30 (BORX
+quenching + wood fire). Cold reactions all verified:
+dissolution (POTA/CACL/KNO3 -> BASE/SLTW), acid
+(TIN/POTA/CALC/COPR), CH4/ACET combustion, BORX quenching,
+MGOX hydration. COPR + ACID made only 1 CUSO in 600 frames
+(1/200 rate, small contact area) — slow but working.
+Hot reactions NOT verified by this scene: the lava-heated
+targets sat 24-44 px from the lava and never got hot
+(LEAD/MAGN/ZINC/COAL unchanged at frame 600; KNO3 -10;
+BORX -90 with GLAS 0 — it melted to LAVA(BORX) instead of
+vitrifying). That is a scene-design failure, not a code
+result — hence test 2.
+
+### Headless test 2 (run-v6b/autorun.lua, frames 1/600/1200)
+Hot targets placed next to lava; reached frame 1200, no
+crash. Frame 600: LEAD 265 -> 7, TIN 567 -> 139 (both
+melted into LAVA, LAVA 4696 -> 4877) with NO solder formed
+— this caught the unreachable solder gate (see the
+dead-gate section). MAGN 651, ZINC 417, COAL 296 exactly
+unchanged at frames 600 AND 1200: still too far from the
+lava (12 px of air) to heat. BORX 586 -> 33 at frame 600
+then back to 249 at frame 1200 (melted to LAVA(BORX) and
+cooled back — never vitrified, gate unreachable). KNO3
+586 -> 582 (never hot enough). ACID 3129 -> 0, WATR -> 0.
+Caveat: this scene had 33276 particles but the snapshot
+loop capped at 30000 slots, so the counts are truncated
+(CH4/CUSO/CACL/IRON read 0 at frame 1 because those
+particles sit above slot 30000) — relative trends within a
+type are still usable, absolutes are not. Fixed in test 3
+(scan to 100000, totals kept under 30000).
+
+### Headless test 3 (run-v6c/autorun.lua, frames 1/30/600)
+Controlled scene: test temperatures set directly and held
+for the first 30 frames; reached frame 600, no crash.
+Frame 600: LEAD 704 -> 265, TIN 247 -> 329 (net TIN gain —
+solder conversions exceed TIN oxidation/melting losses, so
+the LEAD.cpp molten-tin solder path works); COAL 545 -> 500
+with SOOT 0 -> 23 (pyrolysis works); BORX 539 -> 419 with
+GLAS 1 -> 95 (vitrification works); KNO3 539 -> 504
+(decomposition works); CACL 437 -> 0 with SLTW 4 -> 847
+(deliquescence works); CUSO 441 -> 389 with COPR 0 -> 15,
+SALT 1 -> 34, IRON 33 -> 7 (displacement works); CH4
+961 -> 908 with CO2 0 -> 72 (combustion works); ALUM
+792 -> 726 by frame 30 with RUST 256 -> 238, ASH +20
+(thermite works after the gate fix); MAGN 545 -> 534 with
+MGOX 0 -> 12 (burn works, slowly); ACET 657 -> 52 with
+FIRE 188 (flammability works — it caught fire from a
+neighbouring flame between frames 30 and 600). ZINC
+317 -> 317 exactly at frames 30 and 600: NO zinc burn at
+all. MAGN's slowness and ZINC's flatline share one cause:
+the piles were held at gate+30 K for only 30 frames with
+no adjacent heat source, and high-k metals (MAGN k=156,
+ZINC k=120) conduct that heat away before update() runs,
+dropping below their gates (the low-k gates — BORX k=1,
+KNO3 k=1, COAL — hold their temperature and fired fine).
+Decisive check is test 4.
+
+### Headless test 4 (run-v6d/autorun.lua, frames 1/30/300/600)
+Decisive hot-gate test: each metal held EVERY frame at ~3 K
+below its melt, O2 overlapping its top row. Reached frame
+600, no crash. Frame 600: ZINC 387 -> 102 (zinc burn works
+with a proper heat margin — the v6c flatline was the thin
+margin, not the code); MAGN 387 -> 169 with MGOX 0 -> 368
+(magnesium burn works); TIN 387 -> 167, LEAD 728 -> 72,
+ALUM 929 -> 509 with ASH 15 -> 2012 (all oxidations fire);
+RUST 255 -> 200 with IRON 1 -> 48 (thermite fires). Two
+artefacts to understand, not bugs in the reactions: (1) bars
+held within 3 K of their melt cycled melt/resolidify all
+run (LAVA 1003 -> 1756 -> 872, MAGN 40 -> 64 -> 169 and
+ALUM 468 -> 394 -> 509 rising again as lava cooled back),
+so per-type counts wobble; (2) STNE grew 4228 -> 4948, all
+from lava cooling with ctype unset — the v6e round-trip
+below shows Lua ctype-setting DOES work, so the STNE here
+is lava the engine itself made from metal held a hair under
+its melt (conduction spikes push a few particles over, and
+the resolidified metal's ctype handling on the way back down
+is the engine's, not the reactions'). Solder itself was NOT
+isolated by this scene (both LEAD bars also oxidised), hence
+test 6.
+
+### Headless test 5 (run-v6e/autorun.lua, frames 1/30/300/600)
+End-to-end solder attempt with a natural lava pool (no Lua
+tricks for the reaction): TIN bar + LEAD bar half-submerged
+in lava. Reached frame 600, no crash. TIN 364 -> 158 and
+LEAD 627 -> 207 by frame 300, then flat — both bars
+partially melted into the pool (the bars sat 10 px above
+the lava surface; the molten tin drained into the pool
+instead of sitting on the lead), so no solder contact ever
+happened and TIN never rose again. Inconclusive for solder
+(scene geometry, not code). But it proved the Lua tooling:
+ctype round-trip works (set TIN = 228, read back 228), and
+it exposed the ID error — see below.
+
+### ID correction (disabler slot)
+The v0.6 elements are IDs **228-236**, not 227-235 as first
+written: the meson list contains a `disabler()` entry above
+EMBR that occupies ID 146 (the removed WIND slot — see
+`OLD_PT_WIND = 147` in ElementDefs.h), so every element
+after it has ID = list index + 1. The generated
+`build/src/ElementNumbers.h` is authoritative (SODM 227,
+TIN 228, KNO3 236; 236 entries, ID 146 skipped). The same
++1 applies to the earlier rounds' claimed IDs: v0.4's
+"TITN..ETHN, IDs 214-219" are truly 215-220 and v0.5's
+"COPR..SODM, IDs 220-226" are truly 221-227 (list indices,
+not IDs). The v0.4/v0.5 history sections above were left
+as written; only the v0.6 numbers are corrected here, and
+the meson.build comment now states the rule. All Lua test
+scenes used `elements.DEFAULT_PT_*` (runtime IDs), so no
+test result is affected — only the documented numbers.
+
+### Headless test 6 (run-v6f/autorun.lua, frames 1/30/300/600)
+Decisive solder test with a control: two identical LEAD bars
+held at 598 K, one under molten-tin lava (ctype TIN), one
+under generic lava, no O2 anywhere. Reached frame 600, no
+crash — but INCONCLUSIVE: BOTH bars vanished by frame 30
+(LEAD 457 -> 0 in both zones). The 700 K lava melted the
+bars outright (LEAD melts at 600.6 K), so the solder window
+— solid LEAD above 500 K next to molten tin — lasted only
+a few frames. The only hint of solder is TIN 2 vs 0 at
+frame 30 (zone A vs control). Lesson: real soldering uses
+solder just above ITS melt (~510-550 K for tin), not 700 K
+lava — hence test 7.
+
+### Headless test 7 (run-v6g/autorun.lua, frames 1/30/300/600)
+Same design, correct temperatures: tin lava held at 520 K
+(just above TIN's 505 K melt), LEAD held at 550 K (solid,
+above the 500 K solder gate, below its 600.6 K melt).
+Reached frame 600, no crash. Frame 600: zone A (solder)
+LEAD 457 -> 0; zone B (control, generic lava) LEAD
+457 -> 437 — essentially unchanged. The ONLY difference
+between the zones is the lava's ctype, and there is no O2
+and nothing hot enough to melt LEAD, so zone A's bar was
+consumed purely by the LEAD.cpp solder branch. SOLDER
+VERIFIED. TIN reads 0 at frame 600 in both zones, which is
+expected, not a failure: the solder product is born at
+550 K, above TIN's 505 K melt, so it stays molten
+(LAVA(TIN)) while the bar is held hot; it can only
+solidify to TIN after the heat is removed. The v6c net TIN
+gain (247 -> 329) is the same reaction seen from the other
+side.
+
+### Headless test 8 (run-v6h/autorun.lua, frames 1/30/120)
+Minimal engine check: LAVA with ctype TIN set via Lua,
+cooled to 400 K, becomes TIN (293 set -> 292 TIN at frame
+1); generic lava at 400 K becomes STNE. The fork's ctype
+solidification path works — so the STNE growth seen in
+v6d/v6g is the EXTRA lava `sim.createParts` creates
+outside the requested rectangle (counts run ~2-3x the
+requested w*h in every scene, including v5's), which never
+got a ctype set and cools generic. That inflation is a
+harness quirk (all scenes, all rounds), not a reaction
+bug: relative trends within a type are what the tests
+above rely on, and the v6g control design is immune to it.
+
+## Round 6 — integrator merge: O2/plasma bug fix, 9 elements, physics, GUI/SPH (v0.6)
+
+Four parallel workers each worked in a separate copy of v0.5 and
+returned diffs; the coordinator merged them into the main fork.
+Merge order: O2 investigation, new elements, deferred physics,
+GUI/SPH. All four diffs applied cleanly against pristine v0.5
+individually; on sequential application only REALISM.md conflicted
+(all three workers appended a Round 6 section at the same place),
+so the physics and GUI/SPH diffs were applied with docs excluded
+and this consolidated section written by the integrator instead.
+One real code conflict needed a hand merge: the physics worker's
+gas law (particle-count density factor) and the GUI/SPH worker's
+gas law (O2 mole factor) both rewrote `GasLawTargetPv` /
+`GasLawDeltaPv` in `RealisticPhysics.h` and the call in
+`Air::update_air`. The merged form multiplies the two factors:
+`p_target = P0 * (densityFactor * moleFactor * T/T_ref - 1)`,
+clamped to [-1, +100], with a gate that opens on temperature, on
+gas-particle count, or on O2 mole factor. Both workers' controlled
+results therefore still hold in the merged code only in the sense
+that each factor was verified separately; the combined target was
+verified by the merged build + v1/v0.5 regression runs below, not
+by re-running the two workers' pocket scenes. The GUI worker's
+`Air::O2Moles` / `TotalMolesFactor` and direction-B pressure
+dilution in `update_o2` were merged as written.
+
+### 6.1 CO2/O2 investigation — BUG, found and fixed
+
+The v1 scene's CO2=0 / O2=29 at frame 600 (v0.1: CO2 445, O2 63)
+is a real bug, not expected behaviour. The v0.4 fuel gate ("O2 is
+only consumed when actually oxidising fuel") was applied to
+`O2 + FIRE -> CO2` but NOT to `O2 + PLSM -> FIRE`, and the plasma
+branch re-opens exactly the hole the gate was meant to close:
+O2 heats adjacent FIRE by up to 99 K/tick (`O2.cpp`), FIRE
+exceeds 2773 K and becomes PLSM, and PLSM converts every O2 it
+touches to FIRE (`O2.cpp:116-121`), which then dies — total
+particle count collapses because PLSM is killed at life 0 with
+no SMKE conversion. Controlled scene (225-particle spark in
+1544 O2): O2 1544 -> 305 by frame 300, CO2 = 0 throughout.
+A second finding is a scene artefact, not an engine bug: the
+v1 scene's "8x8 FIRE spark" in the O2 pocket never existed —
+`sim.createParts` with interface traits takes the brush path,
+and brush creation cannot replace an existing particle, so the
+spark painted over the O2 pocket created zero FIRE particles;
+the pocket is ignited later by fire rising ~200 px from the
+tray-4 wood fire. O2 alone is exactly stable (1769 for 600
+frames): no diffusion loss, no edge kill, no spontaneous
+conversion. Fix (only `O2.cpp`, 51+/22-): gate
+`O2 + PLSM -> FIRE` on the same fuel/hydrogen context the FIRE
+branch already computes (hoisted so both share it); plasma turns
+O2 into flame only with flammable fuel or H2 nearby. After the
+fix: pure-O2 spark scene O2 1544 -> 1544 at frame 300 (spark
+still becomes PLSM, converts nothing, dies); O2+FIRE+WOOD
+O2 1237 -> 1152, CO2 53, WOOD 978 -> 4; H2+O2 regression
+H2 813 -> 3, WTRV 177, O2 untouched at 813; full v1 scene
+O2 1759, CO2 7, SMKE 15, ICEI 266 at frame 600 (before: O2 29,
+CO2 0, SMKE 278, ICEI 310). SMKE=278 in v1 is expected, not a
+bug: fresh smoke from late burning, ember smoke dies on its
+~250-frame life, cold smoke dies faster (user-created SMKE has
+life = 0, which the engine never decrements — a harness trap,
+not a bug). ICEI=0 in the v0.5 scene is mostly explained: dense
+rerun shows ICEI melting in a sharp window, frames ~300-450,
+after slow conductive warming driven by the prolonged hot bath
+once the pocket ignites plus the tray-4 fire; thermite is NOT
+the main cause (ALUM stays 276 -> 271, RUST ~185 — the pile
+barely reacts; isolated tray-4 replica melts only 57 vs 11
+ICEI with/without ALUM+RUST). The v0.5 report's "ICEI melted
+by thermite" explanation is therefore wrong; the exact
+v1-vs-v0.5 split (310 vs 0 survivors) tracks fire size/timing
+but was not isolated to a single variable.
+
+### 6.2 New elements and reactions — 9 elements, 21 reactions
+
+IDs are **228-236** (TIN, POTA, BORX, CH4, ACET, CACL, MGOX,
+CUSO, KNO3), not 227-235: the meson list contains a
+`disabler()` entry occupying ID 146 (removed WIND slot), so
+every element after it has ID = list index + 1. The same +1
+applies to earlier rounds' claims: v0.4 "214-219" is truly
+215-220, v0.5 "220-226" is truly 221-227; the v0.4/v0.5
+history sections above were left as written, only the v0.6
+numbers are corrected. Properties are real values (CRC
+Handbook / NIST) in the file comments. Reactions (21) include
+tin oxidation and molten-tin soldering (LEAD + LAVA(TIN),
+verified with a control: LEAD 457 -> 0 under tin lava vs
+457 -> 437 under generic lava), potash + acid -> SALT + CO2,
+borax vitrification to GLAS, methane combustion, coal
+pyrolysis to SOOT + CH4, CaCl2 deliquescence to SLTW, MgO
+hydration, CuSO4 displacement (COPR + acid -> CUSO + SO2,
+CALC + acid -> CACL + CO2), KNO3 decomposition to O2, and
+MAGN + O2 -> MGOX (replacing the ASH proxy). Dead-gate audit:
+a temperature gate above an element's own melt/boil point can
+never fire; fixed in this round for TIN+O2, ZINC+O2, BORX->GLAS,
+KNO3->O2, and the solder path, and flagged as pre-existing for
+ALUM thermite (1473 K) and ALUM+O2 (1500 K) — dead since v0.5
+because ALUM melts at 933 K — and LEAD+O2 (800 K, dead since
+v0.4); all three are now gated at 900 K / 550 K and verified
+firing. ETOH's >636 K combustion branch (v0.3) has the same
+defect (ETOH boils at 351.5 K) and is flagged, not fixed.
+Full element/reaction tables and the eight headless test scenes
+(v6-v6h) are in the "Round 6 — 9 new elements, 22 reactions
+(v0.6)" section above (the elements worker's section, merged
+verbatim); the "22" count there includes the solder path.
+
+### 6.3 Deferred physics — explosion velocity, gas density, temperature-dependent properties
+
+The v0.5 handoff's "still deferred" list was partly stale:
+explosion pressure/destruction falloff, the ideal-gas pressure
+relaxation, and temperature-dependent cp/k were already done
+in v0.3; the v0.5 "Still unrealistic" line saying so was a
+wrong record, corrected here. What v0.6 actually added:
+(1) Blast velocity: survivors of BOMB/BANG get a radial kick
+`V(r) = V0 * exp(-r/lambda)` (BOMB V0 = 20, BANG V0 = 12 px/frame,
+hard cap 30), using the same exponential as the pressure, plus
+a clamp on every pressure write to [MIN_PRESSURE, MAX_PRESSURE];
+controlled scene: dense SAND disc, r<=8 ring -37% by frame 5,
+r9-16 -10%, r17-28 -4%; sparse grains displaced 1.8-2.0 px at
+|dx|=6, 1.0 px at 8, 0 at >=15, all outward. (2) Gas law with
+a density field: `gasCount[153][96]` counted per frame (one
+pass over live particles, no allocation), target
+`P0 * ((1 + count/8) * T/T_ref - 1)`, capped at factor 4;
+`HotAir` for non-gas elements now scales with
+`clamp(T/295.15, 0, 2)` instead of a fixed value. Controlled
+scene (three CHLO pockets, aheat on): hot pocket pv = 5.57,
+ambient 0.79, cold 0.00 at frame 10. (3) Temperature-dependent
+k/rho/cp: `TempCoeffs` gained `betaVolPerK` and `isGas`;
+`RhoAtTemp` (gas rho ~ 300/T, condensed rho ~ 1/(1+beta*dT),
+clamped); dual-anchor linear interpolation for water, steam,
+iron, stone, glass, copper, silver, aluminium, nickel,
+titanium, lead; `PropsForType` gained 41 entries covering all
+32 v0.2-v0.5 elements plus O2, H2, CO2, NBLE, GAS (previously
+all fell into the iron fallback — silver/copper conducted
+like iron, CO2's k was ~28 vs the real 0.017). Diffusivity
+ordering verified: Ag 1.65e-4 > Cu 1.10e-4 > Fe 1.9e-5 >
+stone 1.03e-6 m^2/s. Independent unit tests: 253/253 passed.
+Limits: gas law does not weight molar mass by species
+(H2 counts as CO2); FIRE/PLSM/SMOKE/EXOT deliberately left
+on the iron fallback; `PairTempCorrection` saturates at 2.5x
+for very hot gas; blast impulse has no line-of-sight/wall
+check.
+
+### 6.4 Shimmer GUI, O2 pressure/density coupling, bounded SPH
+
+(1) Shimmer checkbox: a real `ui::Checkbox` in
+`RenderView.cpp` at (269, YRES+22), below DISPLAY_PERS,
+icon + tooltip (the 40 px render strip has no room for a
+text label, like all 20+ other checkboxes in the panel);
+wired RenderView -> RenderController::SetHeatShimmer ->
+RenderModel::SetHeatShimmer -> RendererSettings::heatShimmer,
+with NotifyHeatShimmerChanged syncing back; `ApplySettings`
+copies the whole struct every frame, so it takes effect at
+runtime. Also exposed as `ren.heatShimmer([bool])` in Lua
+(plus `ren.realisticVisuals`); the Xvfb run set it true at
+frame 30 and false at frame 60 with no crash — the widget
+itself cannot be clicked headlessly, so it is verified by
+code inspection + syntax check only. (2) O2 coupling, both
+directions, under the fixed-N2 assumption (background N2+Ar
+moles stay at 0.79*n0): `n/n0 = 0.79/(1-x)`, `n_O2/n0 =
+x*0.79/(1-x)`; direction A merged into the gas-law target
+above (see the merge note at the top of this section); direction
+B relaxes the field toward ambient at 0.02/frame per unit of
+positive gauge pressure (capped at pv = 4). Mole bookkeeping
+is the proxy `Air::O2Moles` / `TotalMolesFactor` (ambient
+0.21 / 1.0) plus a new Lua accessor `sim.oxygen(x, y)`.
+Controlled test: O2-rich pocket (x = 0.5) centre pv = +0.356
+at frame 30 vs ambient 0.000, predicted +0.35 from the
+measured x = 0.454; a pv = +3 impulse diluted the pocket to
+0.321 vs 0.454 control; a directly depleted room reached
+pv = -0.282 at frame 30 (predicted -0.203; overshoot is
+explicit-solver ringing). Caveat: air pressure waves are
+±0.2-0.4 over 30-300 frames, so the room comparison is
+noisy — the pocket match is the clean quantitative proof.
+(3) Bounded SPH: new `RealisticSPHIntegration.h`, hooked into
+`Simulation::AfterSim`, guard `kSphMaxParticles = 1000`
+(liquids WATR+DSTW+SLTW+OIL from `elementCount`; above it the
+step returns at once and the cellular update is the whole
+physics). Soft EOS: Tait gamma = 1 (linear) instead of 7,
+sound speed 120 px/s instead of 250, maxSubsteps 8, cohesion
+10, gravity 0 (the cellular update already applied gravity).
+Write-back is pmap-safe via `Simulation::do_move`.
+Standalone bench (median of 3x60 frames): soft EOS 300
+particles 0.7 ms/frame, 1200 particles 3.0 ms/frame, 2000
+particles 4.8 ms/frame; prototype EOS 1200 particles
+6.0 ms/frame — soft EOS ~2x faster. In-game (349 droplets):
+stepMs 2.4-2.6 ms/frame typical, one 12.1 ms spike at frame
+300; WATR exactly conserved (349 at frames 1/60/120/300/600/
+1200), identical to the SPH-off control. Above the guard the
+v1 (~7,000 liquids) and v0.5 scenes run with SPH inactive
+throughout. No speedup is claimed that was not measured.
+
+### 6.5 Integrator verification (merged fork, this round)
+
+- Meson setup OK (meson 1.3.2, ninja 1.11.1, system SDL2/lua5.2
+  present this round — no VM rebuild mid-task).
+- Build: `ninja -C build -j1 powder` — **468/468, exit 0, 10m24s**,
+  binary 13 MB. Target count 459 -> 468: +9 new elements.
+  Meson setup OK with system meson 1.3.2 / ninja 1.11.1.
+- Xvfb regression, merged binary, v1 scene (`run-v6`, shimmer
+  OFF, reached frame 1200, "done"): frame 600 total **16490**
+  (v0.5: 15023; v0.4: 15001) and frame 1200 total **16454**
+  (v0.5: 14693; v0.4: 14704). The higher total is the O2 fix
+  working as intended: O2 = **1769 at frames 600 and 1200**
+  (v0.5: 29), CO2 = 0 (v0.5: 0; investigator's fixed run gave
+  CO2 7, O2 1759 — same picture, RNG-level difference).
+  Other frame-600 counts: WATR 5050, LAVA 2325, STNE 5518,
+  FIRE 2, WOOD 223, ICEI 365, WTRV 579, SMKE 10 (v0.5: WATR
+  4879, LAVA 2218, STNE 5607, FIRE 14, WOOD 234, ICEI 310,
+  WTRV 795, SMKE 278). SMKE 10 vs 278 is the other half of
+  the same fix: no plasma chain, so no late smoke cloud.
+  Frame 1200: WATR 4773, LAVA 1830, STNE 5988, ICEI 257,
+  WTRV 945, SMKE 2, O2 1769, CO2 0. Screenshots:
+  `run-v6/screenshot 2026-12-11 00.49.45.png` (frame 600),
+  `run-v6/screenshot 2026-12-11 00.50.36.png` (frame 1200).
+- Xvfb regression, v0.5 scene (`run-v6-v05`, reached frame 1200,
+  "done"): frame 600 total **20134** (v0.5: 18584) and frame
+  1200 total **19897** (v0.5: 18110) — again higher only because
+  O2 survives (1769 / 1766). Frame 600: WATR 4661, LAVA 2201,
+  STNE 6702, FIRE 11, WOOD 554, ICEI **220** (v0.5: 0), WTRV 947,
+  SMKE 36, CO2 **188** (v0.5: 61), O2 1769, BRAS 318, COPR 181,
+  SODM 0, CALC 108, ALUM 276, RUST 181, SALT 41, BASE 56,
+  SOOT 2, ASH 15. Frame 1200: WATR 4174, LAVA 1682, STNE 7134,
+  ICEI 21, WTRV 1564, SMKE 6, CO2 175, O2 1766. So the O2 fix
+  also changes the v0.5 scene: more CO2 (oxygen is now
+  available to burn fuel instead of vanishing into plasma)
+  and ICEI survives longer (220 at frame 600, still melting
+  to 21 by frame 1200). No crash in either scene.
+- New-elements smoke test (`run-v6-new`, merged binary):
+  all 9 new elements register and persist — frame 1:
+  TIN/POTA/BORX/CH4/ACET/CACL/MGOX/CUSO/KNO3 = 861 each
+  (createParts inflates ~2-3x as in every scene); frame 30:
+  all still present, CH4 795 and BORX 855 (small losses,
+  consistent with CH4 gas behaviour, not a registration
+  failure).
+- Git: local commit v0.6 on top of c540407 (v0.5); `git status`
+  clean after the commit; `build/` deleted after testing.
+  No GitHub repo was created and nothing was pushed in this
+  round (the main agent already tried `create_repository`
+  twice and got 403 "Resource not accessible by integration").
+
+### Still unrealistic (round 6)
+
+Heat-shimmer checkbox is icon+tooltip, not text-labelled;
+the O2 model saturates above x ~= 0.74 and cannot represent
+pure O2 at 1 atm, and it has no per-species particle counts;
+SPH has no temperature / evaporation / chemistry, no wall
+pressure beyond `do_move` blocking, re-initialises velocity
+from the game every frame, and only covers WATR/DSTW/SLTW/OIL;
+explosion impulse has no line-of-sight/wall check; gas law
+does not weight molar mass by species; FIRE/PLSM/SMOKE/EXOT
+still use the iron thermal fallback; `PairTempCorrection`
+saturates at 2.5x for very hot gas; ETOH's dead >636 K
+combustion branch is still unfixed; no radiation beyond the
+v0.3 approximation; k/rho/cp anchors are dual-point linear
+interpolations, not full temperature curves; the exact
+v1-vs-v0.5 ICEI split (310 vs 0 survivors) is not isolated to
+a single variable.
+
+## Round 7 — final round: dead-gate audit, ETOV, 6 new elements, surface-only radiation (v0.7)
+
+This was the final overnight round, deliberately small: fix the
+dead temperature gates found in earlier rounds, add a last set of
+elements, make one safe radiation refinement, and stop. No new
+large system was started. Work by three parallel workers,
+integrated, built and headless-tested by the coordinator; no
+GitHub repository was created and nothing was pushed (see §1).
+
+### 7.1 Dead-temperature-gate audit — 2 dead gates, both fixed
+
+Root cause, confirmed in `Simulation.cpp`: `TransitionPhase()`
+runs before the element's `Update()` each tick, so a liquid
+particle above its own boil/melt point is converted before
+`update()` ever sees it. Any `update()` branch gated above the
+element's own transition temperature is provably dead.
+
+- **ETOH (fixed):** the pre-v0.7 auto-ignition branch at
+  `temp > 636.15 K` could never fire — ETOH boils at 351.5 K.
+  Fixed properly, in the vapour phase: new element **ETOV**
+  (ethanol vapour, ID 237), ETOH now boils to ETOV instead of
+  generic PT_GAS, and ETOV auto-ignites above 636 K with O2
+  (`ETOV + O2 -> CO2 + WTRV`, 1/20, same 1:1 compression as
+  the old branch). ETOV has no high-temperature engine
+  transition (`HighTemperature = ITH`, like CH4/ETHN), so
+  `update()` can actually see a particle above 636 K, and it
+  condenses back to ETOH below 351.5 K — a closed phase pair
+  with a 0 K gap at the shared boundary, like WATR/WTRV at
+  373.15 K. Below 636 K the generic FIRE.cpp Flammable path
+  still ignites it from an adjacent flame.
+- **GLYC (fixed by removal):** the pre-v0.7 auto-ignition
+  branch at `temp > 643.15 K` (1/200) could never fire — GLYC
+  boils at 563 K. Branch deleted and documented; no dedicated
+  vapour element, following the ACET.cpp precedent (identical
+  decision for its 738 K auto-ignition vs 329.2 K boil).
+  Glycerol decomposes on boiling, so the generic GAS model is
+  the proportionate one: hot glycerol vapour boils to GAS,
+  which has Flammable 600 and a 573 K engine transition to
+  FIRE. Verified in the smoke test (§7.4): GLYC 1743 -> 93,
+  GAS 551, FIRE 806 at frame 150.
+- **Audit of all other v0.2–v0.6 elements:** every new
+  element's code was read; all other temperature gates are
+  reachable (gate below the element's own melt/boil
+  transition, with a reachable neighbour). v0.6's gate fixes
+  were verified present in the code (ALUM thermite and O2
+  gates both 900.15 K, LEAD+O2 550.15 K, ZINC+O2 650.15 K,
+  TIN+O2 480.15 K, BORX->GLAS 950.15 K, KNO3->O2 600.15 K).
+  **Report correction:** the v0.6 report claimed ALUM+O2 was
+  fixed to 550 K; the code has 900.15 K for both ALUM gates.
+  Both are reachable (melt 933.47 K), so no code change was
+  needed, but the report was wrong.
+
+### 7.2 New elements (6, IDs 238–243) and reactions (21)
+
+Full table, equations, sources and proxies in
+[REALISM-elements-v07.md](sandbox://workspace/tpt-realistic/REALISM-elements-v07.md).
+
+| ID | Element | Type | Key real properties |
+|---|---|---|---|
+| 238 | GALL — gallium | solid metal | mp 302.91 K (melts in the hand), bp 2477 K |
+| 239 | BROM — bromine | liquid | only liquid halogen, bp 332.0 K |
+| 240 | UREA — urea | powder | fertiliser, decomposes ~406 K |
+| 241 | STRN — strontium | solid metal | mp 1050 K, crimson flame (not modellable) |
+| 242 | BISM — bismuth | solid metal | mp 544.59 K, expands on freezing (not modellable) |
+| 243 | KOH — potassium hydroxide | powder | deliquescent strong base, mp 633.15 K |
+
+21 reactions, all with balanced equations + sources:
+gallium + acid / O2, liquid-metal embrittlement of aluminium
+(ALUM + LAVA(GALL) -> DUST, gallium unconsumed — lives in
+ALUM.cpp, following the LEAD solder pattern); bromine + H2 ->
+2 HBr, + SODM -> NaBr, + IRON -> FeBr3, flame quenching;
+urea hydrolysis to AMMO + CO2 and thermal decomposition;
+strontium + water / acid / O2 / Cl2; bismuth + Cl2 / S / O2;
+KOH dissolving to BASE, neutralisation, carbonation and SO2
+scrubbing. Proxies documented honestly in every header: SALT
+for soluble chlorides/carbonate/sulfite, ASH for metal oxides,
+SOOT for Bi2S3, ACID for HBr, BASE for aqueous hydroxides,
+WATR for dissolved urea, DUST for embrittled aluminium.
+Substitutions: MERC and LITH already exist upstream; SILI is
+upstream SLCN; KCL was replaced by KOH (KCL would only
+dissolve and melt — a KNO3/SALT repeat). Glycerol nitration
+rejected again.
+
+### 7.3 Radiation — surface-only loss (v0.7)
+
+The per-material emissivity table suggested for this round was
+already implemented (`EmissivityFor`: diamond 0.15,
+iron/metals 0.30, titanium/tungsten 0.40, default 0.85), so
+the remaining safe improvement was surface-only loss, in one
+condition in `Simulation.cpp` (`TransitionPhase`, radiation
+block): a particle radiates to the environment only if it has
+at least one empty neighbour (`neighbourhood.surround_space >
+0`, already counted by `GetNeighbourhood` — no new lookup).
+A fully enclosed particle exchanges radiation with neighbours
+at nearly the same temperature, so its net radiative flux is
+~0 by detailed balance; conduction already handles that
+exchange, and an enclosure reabsorbs what is radiated into
+it. `kRadGame` (1.5e-7), the emissivity table, the 600 K
+early-out, the 50 K/frame clamp and the 3%-per-neighbour
+share are all unchanged. The change strictly *reduces* total
+radiative cooling, so it cannot reintroduce the v0.3 lava-pool
+freeze. One documented caveat: a hot particle fully enclosed
+in cold material now cools by conduction only — the correct
+enclosure limit.
+
+### 7.4 Build + headless tests (v0.7, integrator-verified)
+
+- **Build:** Meson 1.12.1 (via `~/.local/bin`, `PYTHONPATH`
+  to the user site-packages), `meson setup build
+  --buildtype=plain -Dcan_install=no -Dlua=lua5.2`,
+  `ninja -C build -j1 powder`: **475/475, exit 0, ~10.6
+  min**, binary 13 MB. Runtime IDs verified from
+  `build/src/ElementNumbers.h`: ETOV 237, GALL 238, BROM 239,
+  UREA 240, STRN 241, BISM 242, KOH 243. The VM had been
+  rebuilt since v0.6 and the apt lists were empty; the system
+  os-intent replay was mid-run (a stuck `apt-get update` was
+  killed, the replay's own install was left alone), then
+  `liblua5.2-dev libsdl2-dev libfftw3-dev
+  libcurl4-openssl-dev libjsoncpp-dev` were installed and the
+  build proceeded.
+- **v1 scene** (`run-v7-v1/`, copy of the v0.6 scene):
+  reached frame 1200, no crash. Frame 600 total **16442**
+  (v0.6: 16490), frame 1200 total **16379** (v0.6: 16454).
+  Frame 600: WATR 4902, LAVA 2231 (v0.6: 2325), STNE 5556
+  (v0.6: 5518), O2 1730 (v0.6: 1769), CO2 5, SMKE 14, ICEI
+  318. LAVA is marginally lower than v0.6 at both frames,
+  against the simple expectation that surface-only radiation
+  cools the pool more slowly — the difference (~4%) is within
+  run-to-run variation (v0.6's own worker runs differed by
+  similar amounts), and the pool did not freeze; no stronger
+  claim is made. Screenshot: `screenshot-v7-600.png`.
+- **ETOH/ETOV scene** (`run-v7-etoh/`, frames 1/300/600):
+  no crash, reached frame 600. ETOV is registered and present
+  in large numbers; total CO2 rose 8 -> 481 (frame 300) ->
+  446 (frame 600) and WTRV rose with it — the auto-ignition
+  works. Column A (ETOV 700 K + O2): CO2 8 -> 357 at frame
+  300. Column C (ETOH 700 K + O2): ETOH 1210 -> 168 -> 31,
+  WTRV 0 -> 88 -> 281 — the full boil -> ignite chain works.
+  Column B (ETOH 500 K): ETOH vaporises to ETOV as expected;
+  the CO2 counted in B (96/159) is gas crossover over the top
+  of the dividers (the scene notes warn of this), not B-local
+  combustion — there is no flame source in B. **Scene
+  caveat:** the scene's snapshot loop caps at slot 30000
+  while the scene has 41535 particles, so the last-created
+  columns (C/D regression piles) are under-counted or
+  invisible in the per-zone numbers — the aggregate totals
+  are the reliable check, not the per-zone numbers. The
+  regression piles were therefore re-verified in a dedicated
+  smoke scene (below), not trusted from this scene.
+- **New-elements scene** (`run-v7-new/`, frames 1/300/600):
+  no crash, reached frame 600. All six new elements present
+  at frame 1 (GALL 661, BROM 852, UREA 614, STRN 853, BISM
+  613, KOH 857). By frame 300: ASH 8 -> 302 (oxidation
+  firing), DUST 9 (gallium embrittlement fired), KOH 857 -> 0
+  (dissolved/reacted), BROM 852 -> 12 (reacted with H2/metals
+  and vaporised), UREA 614 -> 368, STRN 853 -> 604, BISM 613
+  -> 596. Total fell 9857 -> 3223, mostly unwatched gases
+  (CO2, H2) escaping through the scene's open top — a scene
+  artefact, not an engine bug.
+- **Smoke scene** (`run-v7-smoke/`, small scene, <10000
+  parts, so the snapshot cap cannot bite): BORX 980 K ->
+  GLAS 1 -> 37 (vitrification fires); KNO3 605 K -> O2 rose
+  1602 -> 1721 while KNO3 fell (decomposition fires);
+  GLYC 700 K -> GAS 551, FIRE 806 at frame 150 (generic burn
+  path fires); **TIN + O2 -> ASH verified 1:1** — after four
+  failed scene attempts (a 10 px O2/TIN gap, O2 stamped into
+  occupied cells, `sim.partID` returning nil not -1 for empty
+  cells, and a thermostat that maintained but never set the
+  temperature), the corrected scene (overlapping TIN/O2
+  ellipses, TIN set to 495 K at load and thermostatted at
+  495 K) gave TIN 1073 -> 1028 -> 1006, O2 1073 -> 1028 ->
+  1006, ASH 0 -> 90 -> 134. The gate (480.15 K, 1/50) works;
+  the earlier zeros were scene bugs, documented here so the
+  next person does not re-litigate them. `createParts(x, y,
+  rx, ry, type)` draws an ellipse of radii rx/ry, not a
+  width/height rectangle.
+
+### 7.5 Still unrealistic (round 7 — final)
+
+Heat-shimmer checkbox is icon+tooltip, not text-labelled;
+the O2 model saturates above x ~= 0.74 and cannot represent
+pure O2 at 1 atm, and it has no per-species particle counts;
+SPH has no temperature / evaporation / chemistry, no wall
+pressure beyond `do_move` blocking, re-initialises velocity
+from the game every frame, and only covers WATR/DSTW/SLTW/OIL;
+explosion impulse has no line-of-sight/wall check; gas law
+does not weight molar mass by species; FIRE/PLSM/SMOKE/EXOT
+still use the iron thermal fallback; `PairTempCorrection`
+saturates at 2.5x for very hot gas; k/rho/cp anchors are
+dual-point linear interpolations, not full temperature curves;
+no radiation beyond the v0.3 approximation as refined in v0.7
+(surface-only); no single source of truth for material data
+(liquid densities still duplicated between
+`RealisticLiquids.h` and `RealisticThermal.h`); the exact
+v1-vs-v0.5 ICEI split was largely explained by the v0.6 O2
+fix (v0.6 v0.5-scene ICEI 220 at frame 600 vs 0 in v0.5) but
+was never isolated to a single variable.
+
+## Final summary — the whole fork, v0.1–v0.7
+
+The Powder Toy v100.1 with real material data and real physics
+laws where the engine allows it, and documented game-scale
+approximations where it does not. GPL-3.0 unchanged. All work
+is local; no GitHub repository was created and nothing was
+pushed in any round (the GitHub App could not create a
+repository — 403 `Resource not accessible by integration` —
+so pushing awaits the user creating an empty private
+repository and granting access).
+
+### New elements and reactions, v0.2–v0.7
+
+| Round | New elements | New reactions |
+|---|---|---|
+| v0.2 | 11 (RUST, BRIN, MGLS, MIRON, ASH, SOOT, CHLO, AMMO, LIME, CAO, CNCR) | 21 |
+| v0.3 | 8 (SULF, HPOX, SODA, SO2, ZINC, ETOH, GLYC, GYPS) | 20 |
+| v0.4 | 6 (TITN, LEAD, BRAS, MAGN, PHOS, ETHN) | 12 |
+| v0.5 | 7 (COPR, NICK, CHRM, SILV, CALC, ALUM, SODM) | 18 |
+| v0.6 | 9 (TIN, POTA, BORX, CH4, ACET, CACL, MGOX, CUSO, KNO3) | 21 |
+| v0.7 | 7 (ETOV, GALL, BROM, UREA, STRN, BISM, KOH) | 22 |
+| **Total v0.2–v0.7** | **48** | **114** |
+
+v0.1 added no new elements: it was the core fork (liquids,
+heat, visuals, chemistry hooks). The 11 elements listed under
+§4 are the same ones counted under v0.2 above, counted once.
+Reaction counts follow the integrator-verified section in each
+round where the worker's header and the integrator's count
+differ (v0.6: worker header says 22, §6.2 says 21; v0.3:
+header says 20, the reactions paragraph lists 19 before the
+integrator-added GYPS reaction). v0.7 counts 22 reactions:
+21 from worker B plus the ETOV auto-ignition; the GLYC branch
+removal is a fix, not a reaction.
+
+### Realism systems added
+
+- **Liquids & fire (v0.1):** real densities, viscosities,
+  surface tension and boiling points; lava cooling to stone;
+  fire with ash/soot residue (v0.4).
+- **Heat & air (v0.1–v0.3):** gradual pairwise conduction
+  weighted by volumetric heat capacity (replacing the instant
+  equilibrium), temperature-dependent k/rho/cp (v0.3, 300 K
+  buckets, quantised `PairTempCorrection`), latent-heat
+  multipliers at phase change.
+- **Gas law (v0.3):** pV = nRT relaxation on the air grid
+  with a density factor from the local gas-particle count.
+- **Radiation (v0.3, refined v0.7):** Stefan–Boltzmann loss
+  above 600 K, sigma = 5.670374419e-8 (CODATA 2018), T^4 from
+  a 100 K table with lerp, per-material emissivity (metals
+  0.3, oxidised metal 0.8, non-metals 0.85), game-scale factor
+  kRadGame = 1.5e-7 after the v0.3 retune (the first 1.5e-6
+  froze a lava pool in ~20 game-seconds). v0.7: surface-only
+  loss — only particles with an empty neighbour radiate, since
+  interior particles exchange radiation with neighbours at
+  similar temperature (net ~0); this strictly reduces cooling
+  and cannot reintroduce the v0.3 freeze.
+- **pH (v0.3 helpers, v0.4 wired):** pH in tmp2, acid/base
+  neutralisation and pH-scaled dissolving.
+- **Oxygen field (v0.4–v0.6):** combustion consumes O2; v0.6
+  fixed the O2→PLSM→FIRE chain that was silently deleting
+  oxygen (v0.6 v1 scene: O2 1769 at frames 600 and 1200, vs
+  29 in v0.5), and coupled the O2 field to air pressure and
+  density.
+- **Explosion falloff (v0.3–v0.4):** distance-based pressure
+  decay and DEST blast decay (BOMB/BANG themselves untouched).
+- **Heat shimmer (v0.5, GUI checkbox v0.6):** true resampling
+  shimmer, default OFF.
+- **SPH (v0.5 prototype, v0.6 bounded integration):** particle
+  liquid solver capped at 1,000 particles, WATR/DSTW/SLTW/OIL
+  only (~18.7 ms/frame at 1,200 particles unintegrated).
+- **Temperature-dependent properties (v0.3, extended v0.6):**
+  k/rho/cp vary with temperature; phase-transition temperatures
+  aligned to real values where the engine allows (STNE 1273 K,
+  MIRON 1811 K, water 373.15 K).
+- **Dead-gate audit (v0.7):** the engine converts a particle
+  past its transition temperature before `update()` runs, so
+  any reaction gated above it is dead code; ETOH's and GLYC's
+  dead auto-ignition branches were found and fixed/removed,
+  and every other v0.2–v0.6 gate was verified reachable.
+
+### Efficiency — honest status
+
+Micro-optimisations only, all measured in isolation: cached
+pair tables replace per-pair linear searches, sqrt and divides
+in heat conduction (bit-identical for all 262,144 type pairs);
+hot-glow `sin()` replaced by a table lookup (58.78 ns ->
+6.23 ns per hot particle). **No game-level speedup is claimed
+and none was measured.** Every headless run under Xvfb is
+render-bound (~14 fps, software rendering, 1.5 shared CPUs);
+the fork is no slower than v0.1 within measurement noise on
+the same scenes (v0.7: 475/475 targets, ~10.6 min build; v1
+scene reaches frame 1200). See EFFICIENCY.md for the measured
+numbers and the estimates that are explicitly not measured.
+
+### Known limits (from §9, as they stand after v0.7)
+
+- No full SPH / Navier–Stokes liquid or air solver; SPH has
+  no temperature, evaporation or chemistry, covers four
+  liquids only, and re-initialises velocity from the game
+  every frame.
+- O2 model saturates above a mole fraction of ~0.74, cannot
+  represent pure O2 at 1 atm, and has no per-species particle
+  counts.
+- Explosion impulse has no line-of-sight / wall check; gas law
+  does not weight molar mass by species.
+- FIRE/PLSM/SMOKE/EXOT still use the iron thermal fallback;
+  `PairTempCorrection` saturates at 2.5x for very hot gas;
+  k/rho/cp anchors are dual-point linear interpolations, not
+  full temperature curves.
+- Heat-shimmer checkbox is icon + tooltip, not text-labelled.
+- No single source of truth for material data: liquid
+  densities are still duplicated between
+  `RealisticLiquids.h` and `RealisticThermal.h` (§5).
+
+Completed §9 items, for the record: radiation and latent heat
+(approximations, see above), temperature-dependent properties,
+explicit oxygen field, heat shimmer and its GUI toggle,
+transition-temperature alignment, and the dead-gate audit
+(ETOH fixed via ETOV, GLYC branch removed).
