@@ -1,0 +1,107 @@
+#include "simulation/ElementCommon.h"
+#include "simulation/RealisticChemistry.h"
+
+// SULF — sulfur powder (S).
+//
+// Real properties: sulfur density ~2.07 g/cm3, melting point
+// 115.2 C (388 K), boiling point 444.6 C (718 K), specific heat
+// ~0.71 J/g/K, thermal conductivity ~0.27 W/m/K (CRC Handbook).
+// It burns in air with a blue flame (auto-ignition ~232 C /
+// 505 K) to sulfur dioxide:
+//     S + O2 -> SO2
+// (the choking gas that makes burning sulfur smell; SO2 is a new
+// v0.3 element). Sulfur also reacts directly with hot iron:
+//     Fe + S -> FeS   (iron(II) sulfide; ignites ~150-200 C in
+//     finely divided mixtures)
+// In game the FeS product has no element of its own, so the iron
+// particle becomes BMTL (brittle, breakable metal) as a proxy for
+// the brittle sulfide crust, and the sulfur particle is consumed.
+// Sulfur is also the classic gunpowder ingredient (KNO3 + S + C),
+// but GUNP already models black powder and is left unchanged.
+
+static int update(UPDATE_FUNC_ARGS);
+
+void Element::Element_SULF()
+{
+	Identifier = "DEFAULT_PT_SULF";
+	Name = "SULF";
+	Colour = 0xE5D020_rgb;
+	MenuVisible = 1;
+	MenuSection = SC_POWDERS;
+	Enabled = 1;
+
+	Advection = 0.4f;
+	AirDrag = 0.04f * CFDS;
+	AirLoss = 0.94f;
+	Loss = 0.95f;
+	Collision = -0.1f;
+	Gravity = 0.3f;
+	Diffusion = 0.00f;
+	HotAir = 0.000f	* CFDS;
+	Falldown = 1;
+
+	Flammable = 60;
+	Explosive = 0;
+	Meltable = 0;
+	Hardness = 1;
+
+	// Sulfur ~2070 kg/m3.
+	Weight = 55;
+
+	HeatConduct = 5;
+	Description = "Sulfur powder. Burns in air to sulfur dioxide; reacts with hot iron to iron sulfide.";
+
+	Properties = TYPE_PART;
+
+	LowPressure = IPL;
+	LowPressureTransition = NT;
+	HighPressure = IPH;
+	HighPressureTransition = NT;
+	LowTemperature = ITL;
+	LowTemperatureTransition = NT;
+	HighTemperature = ITH;
+	HighTemperatureTransition = NT;
+
+	Update = &update;
+}
+
+static int update(UPDATE_FUNC_ARGS)
+{
+	// Sulfur combustion needs heat (auto-ignition ~505 K) and an
+	// oxygen neighbour: S + O2 -> SO2, 1:1 per particle, both
+	// particles become SO2 (particle-conserving).
+	if (parts[i].temp > 505.15f)
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		{
+			for (auto ry = -1; ry <= 1; ry++)
+			{
+				if (rx || ry)
+				{
+					auto r = pmap[y+ry][x+rx];
+					if (!r)
+						continue;
+					if (TYP(r)==PT_O2 && sim->rng.chance(1, 10))
+					{
+						//@ SULF + O2 -> 2xSO2
+						sim->part_change_type(i,x,y,PT_SO2);
+						sim->part_change_type(ID(r),x+rx,y+ry,PT_SO2);
+						return 0;
+					}
+					// Fe + S -> FeS (hot iron only, > ~500 K).
+					// The iron becomes BMTL as a proxy for the
+					// brittle iron-sulfide crust; the sulfur is
+					// consumed. 2 particles -> 1 (documented).
+					else if (TYP(r)==PT_IRON && sim->rng.chance(1, 50))
+					{
+						//@ SULF + IRON -> FeS (as BMTL)
+						sim->part_change_type(ID(r),x+rx,y+ry,PT_BMTL);
+						sim->kill_part(i);
+						return 1;
+					}
+				}
+			}
+		}
+	}
+	return 0;
+}

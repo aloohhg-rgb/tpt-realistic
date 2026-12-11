@@ -1,0 +1,141 @@
+#include "simulation/ElementCommon.h"
+#include "simulation/RealisticChemistry.h"
+
+// ETOH — ethanol liquid (C2H5OH).
+//
+// Real properties: ethanol density ~0.789 g/cm3, melting point
+// -114.1 C (159 K), boiling point 78.4 C (351.5 K), specific
+// heat ~2.44 J/g/K, thermal conductivity ~0.17 W/m/K, flash
+// point 13 C, auto-ignition 363 C (636 K) (CRC Handbook / NIST).
+// It burns cleanly:
+//     C2H5OH + 3 O2 -> 2 CO2 + 3 H2O
+// (the real 1:3 stoichiometry is compressed to 1:1 per particle:
+// the ETOH particle becomes CO2 and the O2 particle becomes
+// WTRV). The auto-ignition itself does NOT live here: the
+// auto-ignition temperature (636 K) is far above the boiling
+// point (351.5 K), and the engine converts a liquid ETOH
+// particle to vapour (TransitionPhase runs before update())
+// before it can ever reach 636 K, so an ignition branch in
+// this file could never fire — the pre-v0.7 branch was dead
+// code and was removed. Auto-ignition is modelled in the
+// vapour phase, in ETOV.cpp, where the particle can actually
+// be above 636 K; below that the generic Flammable path in
+// FIRE.cpp still ignites ETOH from an adjacent flame.
+// Ethanol is fully miscible with water, so a concentrated
+// ethanol parcel mixed into water is modelled as diluting away
+// to WATR (no ethanol/water mixture element exists). Ethanol is
+// also a co-solvent: with SOAP it helps disperse OIL — soap
+// emulsifies oil (upstream SOAP.cpp already equalises SOAP/OIL
+// velocities) and ethanol carries the dispersed droplets along,
+// which is modelled here by giving a neighbouring OIL particle
+// the ethanol's velocity when SOAP is also adjacent.
+
+static int update(UPDATE_FUNC_ARGS);
+
+void Element::Element_ETOH()
+{
+	Identifier = "DEFAULT_PT_ETOH";
+	Name = "ETOH";
+	Colour = 0xE8F0F5_rgb;
+	MenuVisible = 1;
+	MenuSection = SC_LIQUID;
+	Enabled = 1;
+
+	Advection = 0.6f;
+	AirDrag = 0.01f * CFDS;
+	AirLoss = 0.98f;
+	Loss = 0.95f;
+	Collision = 0.0f;
+	Gravity = 0.1f;
+	Diffusion = 0.00f;
+	HotAir = 0.000f	* CFDS;
+	Falldown = 2;
+
+	Flammable = 60;
+	Explosive = 0;
+	Meltable = 0;
+	Hardness = 20;
+
+	// Ethanol ~789 kg/m3, lighter than water.
+	Weight = 25;
+
+	HeatConduct = 10;
+	Description = "Ethanol. Flammable; burns to CO2 and water, mixes with water, helps soap disperse oil.";
+
+	Properties = TYPE_LIQUID | PROP_NEUTPASS;
+
+	LowPressure = IPL;
+	LowPressureTransition = NT;
+	HighPressure = IPH;
+	HighPressureTransition = NT;
+	LowTemperature = ITL;
+	LowTemperatureTransition = NT;
+	// Boiling point 78.4 C (351.5 K); vapour is PT_ETOV, the
+	// dedicated ethanol-vapour element (added v0.7 — the
+	// pre-v0.7 generic PT_GAS target lost the vapour's identity
+	// and with it any vapour-phase auto-ignition).
+	HighTemperature = 351.5f;
+	HighTemperatureTransition = PT_ETOV; //@ ETOH -> ETOV
+
+	Update = &update;
+}
+
+static int update(UPDATE_FUNC_ARGS)
+{
+	// No combustion branch here: the pre-v0.7 auto-ignition
+	// branch above 636 K was dead code — a liquid ETOH particle
+	// boils at 351.5 K (TransitionPhase converts it to ETOV
+	// before update() runs), so it can never be at 636 K as a
+	// liquid. Auto-ignition now lives in the vapour phase, in
+	// ETOV.cpp; below 636 K the generic Flammable path in
+	// FIRE.cpp still ignites ETOH from an adjacent flame.
+	for (auto rx = -1; rx <= 1; rx++)
+	{
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (rx || ry)
+			{
+				auto r = pmap[y+ry][x+rx];
+				if (!r)
+					continue;
+				// Miscible with water: a concentrated ethanol
+				// parcel dilutes away into the surrounding water.
+				// 1:1 per particle; the mixture itself is not
+				// modelled (no ethanol/water element exists).
+				if (TYP(r)==PT_WATR && sim->rng.chance(1, 200))
+				{
+					//@ ETOH + WATR -> 2xWATR (dilution)
+					sim->part_change_type(i,x,y,PT_WATR);
+					return 0;
+				}
+				// Soap emulsification, co-solvent role: when
+				// SOAP is adjacent, a neighbouring OIL droplet
+				// is dispersed and carried along with the
+				// ethanol's velocity (no particle changes type;
+				// this is a physical dispersion, not a chemical
+				// reaction — the oil is not destroyed).
+				else if (TYP(r)==PT_OIL && sim->rng.chance(1, 10))
+				{
+					for (auto sx = -1; sx <= 1; sx++)
+					{
+						for (auto sy = -1; sy <= 1; sy++)
+						{
+							if (sx || sy)
+							{
+								auto s = pmap[y+sy][x+sx];
+								if (s && TYP(s)==PT_SOAP)
+								{
+									//@ ETOH + SOAP + OIL -> dispersed OIL (carried)
+									parts[ID(r)].vx = parts[i].vx;
+									parts[ID(r)].vy = parts[i].vy;
+									return 0;
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+	return 0;
+}
