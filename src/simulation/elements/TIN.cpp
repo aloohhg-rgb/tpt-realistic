@@ -92,7 +92,18 @@ static int update(UPDATE_FUNC_ARGS)
 				// becomes H2 and the ACID particle becomes SALT
 				// (SnCl2 proxy); 1:1 per particle, the real 1:2
 				// stoichiometry is compressed.
-				if (rt==PT_ACID && sim->rng.chance(1, 20))
+				// Alloying (v0.16): tin + lead -> solder.
+				// Gate 450 K below TIN melt 505.08 K; LEAD
+				// solid or molten accepted. Product SOLD
+				// melts at 456 K and flows as LAVA(SOLD).
+				if ((rt==PT_LEAD || (rt==PT_LAVA && parts[ID(r)].ctype==PT_LEAD)) && parts[i].temp > 450.15f && sim->rng.chance(1, 20))
+				{
+					//@ TIN + LEAD -> 2xSOLD (solder alloying)
+					sim->part_change_type(i,x,y,PT_SOLD);
+					sim->part_change_type(ID(r),x+rx,y+ry,PT_SOLD);
+					return 0;
+				}
+				else if (rt==PT_ACID && sim->rng.chance(1, 20))
 				{
 					//@ TIN + ACID -> H2 + SALT (SnCl2)
 					sim->part_change_type(i,x,y,PT_H2);

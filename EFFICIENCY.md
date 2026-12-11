@@ -665,3 +665,240 @@ any push, because the syntax check stubs jsoncpp.
   crash. Render-bound as always; particle totals are
   not frame times. **No speedup or slowdown is
   measured or claimed** for v0.11.
+
+## v0.12 — pH arithmetic at reaction sites only; no measurement claimed
+
+- Build: 515/515 targets, exit 0, 11m39s, binary 14 MB
+  (Meson 1.3.2, ninja -j1). Target count 507 -> 515:
+  +8 new elements.
+- New per-frame costs: the 8 new elements' updates are
+  per-particle neighbour scans with `rng.chance` gates,
+  same shape as v0.2–v0.11 (MNDX catalysis and CACA/
+  PENT exotherm caps are reaction-site arithmetic);
+  the pH extension (`DefaultPH(HFAC/BORC)`, MixPH
+  neutralisation, BORC pH 5.1 stamp) runs only at
+  reaction sites, not per frame; 8 new `PropsForType`
+  rows are read once when the pair cache is built.
+  No new O(n^2) scan or allocation.
+- Xvfb new-elements scene reached frame 1200 (totals
+  22805 → 14024) and the micro scenes frame 300, no
+  crash. Render-bound as always; particle totals are
+  not frame times. **No speedup or slowdown is
+  measured or claimed** for v0.12.
+
+## v0.13 — pH arithmetic at reaction sites only; no measurement claimed
+
+- Build: 523/523 targets, exit 0, 11m39s, binary 15 MB
+  (Meson, ninja -j1). Target count 515 -> 523:
+  +8 new elements.
+- New per-frame costs: the 8 new elements' updates are
+  per-particle neighbour scans with `rng.chance` gates,
+  same shape as v0.2–v0.12 (KCLO decomposition spawn
+  tries at most 4 neighbour cells, only on a
+  decomposition event; catalyst/exotherm arithmetic is
+  reaction-site only); the pH extension
+  (`DefaultPH(SODC/BLEA/FORA)`, SODC pH 11.6 stamp,
+  FORA MixPH neutralisation) runs only at reaction
+  sites, not per frame; 8 new `PropsForType` rows are
+  read once when the pair cache is built. The SODA.cpp
+  product change (SALT -> SODC) is one type constant.
+  No new O(n^2) scan or allocation.
+- Xvfb new-elements scene reached frame 1200 (totals
+  23350 -> 17791) and the micro scene frame 300, no
+  crash. Render-bound as always; particle totals are
+  not frame times. **No speedup or slowdown is
+  measured or claimed** for v0.13.
+
+## v0.14 — precipitation/sulfur arithmetic at reaction sites only; no measurement claimed
+
+- Build: exit 0, binary 15 MB (Meson, ninja -j1;
+  resumed build 165/165 remaining steps in 4m39s
+  after a comment-format fix in the new files).
+  Target count 523 -> 531: +8 new elements.
+- New per-frame costs: the 8 new elements' updates are
+  per-particle neighbour scans with `rng.chance` gates,
+  same shape as v0.2–v0.13 (SO3 decomposition spawn
+  tries at most 4 neighbour cells, only on a
+  decomposition event; SO2 Contact-process branch is
+  one extra neighbour comparison in SO2's existing
+  scan); 8 new `PropsForType` rows are read once when
+  the pair cache is built. No new O(n^2) scan or
+  allocation.
+- Xvfb new-elements scene reached frame 1200 (totals
+  24121 -> 18741) and the micro scenes frame 300, no
+  crash. Render-bound as always; particle totals are
+  not frame times. **No speedup or slowdown is
+  measured or claimed** for v0.14.
+
+## v0.15 — ore neighbour scans only; no measurement claimed
+
+- Build: 539/539 targets, exit 0, 11m55s, binary
+  15 MB (Meson, ninja -j1). Target count 531 -> 539:
+  +8 new elements.
+- New per-frame costs: the 8 new ore elements'
+  updates are per-particle neighbour scans with
+  `rng.chance` gates, same shape as v0.2–v0.14
+  (BAUX/MALA calcination spawn tries at most 4
+  neighbour cells, only on a decomposition event);
+  SAND gains a neighbour-scan update of the same
+  shape (it previously had none — sand-heavy scenes
+  now pay one 8-neighbour scan per SAND particle,
+  the same cost class as every other fork powder);
+  8 new `PropsForType` rows are read once when the
+  pair cache is built. No new O(n^2) scan or
+  allocation.
+- Xvfb new-elements scene reached frame 1200
+  (totals 23619 -> 20352) and the micro scenes frame
+  300, no crash. Render-bound as always; particle
+  totals are not frame times. **No speedup or
+  slowdown is measured or claimed** for v0.15.
+
+## v0.16 — alloy neighbour scans only; no measurement claimed
+
+- Build: 547/547 targets, exit 0, 12m20s, binary
+  15 MB (Meson, ninja -j1). Target count 539 -> 547:
+  +8 new elements.
+- New per-frame costs: the 8 new alloy elements'
+  updates are per-particle neighbour scans with
+  `rng.chance` gates, same shape as v0.2–v0.15;
+  alloying adds branches inside the existing
+  COPR/TIN/NICK/ALUM/ANTM scans and one extra
+  neighbour-scan loop in IRON (after its brine loop,
+  so rust/break behaviour is untouched — iron-heavy
+  scenes pay one more 8-neighbour scan per IRON
+  particle, the same cost class as every other fork
+  solid); 8 new `PropsForType` rows are read once
+  when the pair cache is built. No new O(n^2) scan
+  or allocation.
+- Xvfb new-elements scene reached frame 1200
+  (totals 28502 -> 26221) and the micro scenes
+  frames 200–400, no crash. Render-bound as always;
+  particle totals are not frame times. **No speedup
+  or slowdown is measured or claimed** for v0.16.
+
+## v0.17 — ceramic neighbour scans only; no measurement claimed
+
+- Build: 556/556 targets, exit 0, 12m25s, binary
+  54 MB (Meson, ninja -j1, `-Dstatic=prebuilt`
+  because the VM lacked system lua5.2/libcurl dev
+  packages — static bundle explains binary size, not
+  code growth). Target count 547 -> 556: +8 new
+  elements, +1 prebuilt-bundle target.
+- New per-frame costs: the 8 new elements' updates are
+  per-particle neighbour scans with `rng.chance`
+  gates, same shape as v0.2–v0.16 (KAOL/ZEOL spawn
+  tries at most 4 neighbour cells, only on a
+  firing/collapse event); SAND and BORX gain one
+  branch each inside their existing scans, COAL gains
+  one temperature comparison before its pyrolysis
+  check, ZIRC's branches only change product type;
+  8 new `PropsForType` rows are read once when the
+  pair cache is built. No new O(n^2) scan or
+  allocation.
+- Xvfb new-elements scene reached frame 1200
+  (totals 28496 -> 21927) and the micro scene frame
+  300, no crash. Render-bound as always; particle
+  totals are not frame times. **No speedup or
+  slowdown is measured or claimed** for v0.17.
+
+## v0.18 — polymer neighbour scans only; no measurement claimed
+
+- Build: 564/564 targets, exit 0, 12m55s, binary
+  54 MB (Meson, ninja -j1, `-Dstatic=prebuilt`
+  reusing the v0.17 workaround for the missing
+  system lua5.2/libcurl dev packages). Target count
+  556 -> 564: +8 new elements.
+- New per-frame costs: the 8 new polymer elements'
+  updates are per-particle neighbour scans with
+  `rng.chance` gates, same shape as v0.2–v0.17
+  (PVCL/NYLN/TEFL/PETE spawn tries at most 4
+  neighbour cells, only on a decomposition event);
+  formation adds branches inside the existing
+  ETHN/PRPE/BENZ/AMMO/TOLU scans; 8 new
+  `PropsForType` rows are read once when the pair
+  cache is built. No new O(n^2) scan or allocation.
+- Xvfb new-elements scene reached frame 1200
+  (totals 28500 -> 6999, mostly generic-Flammable
+  burn-out) and the micro scene frame 300, no
+  crash. Render-bound as always; particle totals
+  are not frame times. **No speedup or slowdown is
+  measured or claimed** for v0.18.
+
+## v0.19 — natural-material neighbour scans only; no measurement claimed
+
+- Build: 572/572 targets, exit 0, 13m41s, binary
+  54 MB (Meson, ninja -j1, `-Dstatic=prebuilt`
+  reusing the v0.17 workaround for the missing
+  system lua5.2/libcurl dev packages; /tmp/luapc
+  recreated). Target count 564 -> 572: +8 new
+  elements.
+- New per-frame costs: the 8 new elements' updates
+  are per-particle neighbour scans with
+  `rng.chance` gates, same shape as v0.2–v0.18
+  (self-pyrolysis spawn tries at most 4 neighbour
+  cells, only on a decomposition event); OIL gains
+  one neighbour-scan loop (esterification check —
+  oil-heavy scenes pay one more 8-neighbour scan
+  per OIL particle, same cost class as every other
+  fork liquid), SAWD gains a neighbour-scan update
+  where it previously had none (sawdust-heavy
+  scenes pay that scan), GLUC gains one branch
+  inside its existing scan; 8 new `PropsForType`
+  rows are read once when the pair cache is built.
+  No new O(n^2) scan or allocation.
+- Xvfb new-elements scene reached frame 1200
+  (totals 28489 -> 12650, mostly fire spread and
+  soaking/hydrolysis) and the micro scene frame
+  300, no crash. Render-bound as always; particle
+  totals are not frame times. **No speedup or
+  slowdown is measured or claimed** for v0.19.
+
+## v0.20 — pigment/dye neighbour scans only; no measurement claimed
+
+- Build: 580/580 targets, exit 0, 13m09s, binary
+  54 MB (Meson, ninja -j1, `-Dstatic=prebuilt`
+  reusing the v0.17 workaround for the missing
+  system lua5.2/libcurl dev packages). Target count
+  572 -> 580: +8 new elements.
+- New per-frame costs: the 8 new elements' updates
+  are per-particle neighbour scans with
+  `rng.chance` gates, same shape as v0.2–v0.19
+  (self-decomposition spawn tries at most 4
+  neighbour cells, only on a decomposition event);
+  formation adds one branch each inside the
+  existing HEMA/KAOL/COPR/SULF/ETOH/SODC scans and
+  changes only the product type in TITN; 8 new
+  `PropsForType` rows are read once when the pair
+  cache is built. No new O(n^2) scan or allocation.
+- Xvfb new-elements scene reached frame 1200
+  (totals 28489 -> 22668) and the micro scene frame
+  300, no crash. Render-bound as always; particle
+  totals are not frame times. **No speedup or
+  slowdown is measured or claimed** for v0.20.
+
+## v0.21 — photographic neighbour scans + bounded daylight checks; no measurement claimed
+
+- Build: 588/588 targets, exit 0, 13m27s, binary
+  55 MB (Meson, ninja -j1, `-Dstatic=prebuilt`
+  reusing the v0.17 workaround; /tmp/luapc
+  recreated). Target count 580 -> 588: +8 elements.
+  Two incremental rebuilds (photolysis-spawn removal,
+  formation-gate lowering) also exit 0.
+- New per-frame costs: the 8 new elements' updates
+  are per-particle neighbour scans with
+  `rng.chance` gates, same shape as v0.2–v0.20;
+  AGCL/AGBR/AGIO/FILM additionally roll a daylight
+  chance per frame and only on success run the
+  bounded HasDaylight column scan (<=40 cells,
+  CHLO/PLNT pattern) — at 1/100–1/500 per frame
+  that is at most ~1% of those particles scanning
+  per frame. Formation adds one branch each inside
+  the SILV/BROM/IODN/CHRM/BENZ scans, two in LETH,
+  and changes only product types in AGNO; 8 new
+  `PropsForType` rows are read once when the pair
+  cache is built. No new O(n^2) scan or allocation.
+- Xvfb new-elements scene reached frame 1200
+  (totals 28497 -> 20453) and both micro scenes
+  frame 300, no crash. Render-bound as always;
+  particle totals are not frame times. **No speedup
+  or slowdown is measured or claimed** for v0.21.

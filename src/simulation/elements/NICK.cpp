@@ -85,7 +85,27 @@ static int update(UPDATE_FUNC_ARGS)
 				// The NICK particle becomes H2 and the ACID
 				// particle becomes SALT (NiCl2 proxy); the real
 				// 1:2 stoichiometry is compressed to 1:1.
-				if (TYP(r)==PT_ACID && sim->rng.chance(1, 50))
+				// Alloying (v0.16): nickel + chromium ->
+				// nichrome above 1400 K (both solid: NICK
+				// melts 1728 K, CHRM far higher); nickel +
+				// copper/molten copper -> monel above
+				// 1300 K (COPR melts 1357.77 K, so molten
+				// LAVA(COPR) accepted).
+				if (TYP(r)==PT_CHRM && parts[i].temp > 1400.15f && sim->rng.chance(1, 50))
+				{
+					//@ NICK + CHRM -> 2xNICH (nichrome alloying)
+					sim->part_change_type(i,x,y,PT_NICH);
+					sim->part_change_type(ID(r),x+rx,y+ry,PT_NICH);
+					return 0;
+				}
+				else if ((TYP(r)==PT_COPR || (TYP(r)==PT_LAVA && parts[ID(r)].ctype==PT_COPR)) && parts[i].temp > 1300.15f && sim->rng.chance(1, 50))
+				{
+					//@ NICK + COPR -> 2xMONL (monel alloying)
+					sim->part_change_type(i,x,y,PT_MONL);
+					sim->part_change_type(ID(r),x+rx,y+ry,PT_MONL);
+					return 0;
+				}
+				else if (TYP(r)==PT_ACID && sim->rng.chance(1, 50))
 				{
 					//@ NICK + ACID -> H2 + SALT
 					sim->part_change_type(i,x,y,PT_H2);

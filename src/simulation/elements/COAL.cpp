@@ -80,6 +80,18 @@ int Element_COAL_update(UPDATE_FUNC_ARGS)
 	// is full the particle waits instead of losing the gas —
 	// no mass is created or lost. This is the in-game source
 	// of CH4 (with no other CH4 source, there is no loop).
+	// Realistic fork v0.17 — graphitisation: coal heated
+	// far beyond pyrolysis temperatures orders into
+	// graphite (metamorphic / Acheson graphitisation,
+	// compressed to >1600 K at 1/100; checked before
+	// pyrolysis so the hotter fate wins):
+	//     coal -> GRPH (volatiles compressed out)
+	if (parts[i].type == PT_COAL && parts[i].temp > 1600.15f && sim->rng.chance(1, 100))
+	{
+		//@ COAL -> GRPH (graphitisation)
+		sim->part_change_type(i, x, y, PT_GRPH);
+		return 0;
+	}
 	if (parts[i].type == PT_COAL && parts[i].temp > 800.15f && sim->rng.chance(1, 200))
 	{
 		for (auto rx = -1; rx <= 1; rx++)

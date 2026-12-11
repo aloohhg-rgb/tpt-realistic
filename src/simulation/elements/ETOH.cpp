@@ -108,7 +108,16 @@ static int update(UPDATE_FUNC_ARGS)
 					sim->part_change_type(i,x,y,PT_WATR);
 					return 0;
 				}
-				// Soap emulsification, co-solvent role: when
+				// Dye extraction: ethanol draws madder dye out
+			// of plant material (root proxy); the plant is
+			// kept, the ethanol parcel becomes the dye.
+			else if (TYP(r)==PT_PLNT && sim->rng.chance(1, 200))
+			{
+				//@ ETOH + PLNT -> MADR + PLNT (madder extraction)
+				sim->part_change_type(i,x,y,PT_MADR);
+				return 0;
+			}
+			// Soap emulsification, co-solvent role: when
 				// SOAP is adjacent, a neighbouring OIL droplet
 				// is dispersed and carried along with the
 				// ethanol's velocity (no particle changes type;

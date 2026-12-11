@@ -99,6 +99,16 @@ static int update(UPDATE_FUNC_ARGS)
 						sim->kill_part(i);
 						return 1;
 					}
+					// Hg + S -> HgS (vermilion dry process:
+					// mercury and sulfur heated together; the
+					// >505 K gate of this scan is the furnace).
+					else if (TYP(r)==PT_MERC && sim->rng.chance(1, 50))
+					{
+						//@ SULF + MERC -> 2xVERM (vermilion dry process)
+						sim->part_change_type(i,x,y,PT_VERM);
+						sim->part_change_type(ID(r),x+rx,y+ry,PT_VERM);
+						return 0;
+					}
 				}
 			}
 		}

@@ -130,6 +130,15 @@ static int update(UPDATE_FUNC_ARGS)
 					sim->part_change_type(ID(r),x+rx,y+ry,PT_SALT);
 					return 0;
 				}
+				// v0.21: 2 Ag + I2 -> 2 AgI (iodine tarnish to
+				// AGIO; 1/200, weakest halogen, slowest).
+				else if ((rt==PT_SILV || (rt==PT_LAVA && parts[ID(r)].ctype==PT_SILV)) && sim->rng.chance(1, 200))
+				{
+					//@ IODN + SILV -> AGIO + AGIO (silver iodide)
+					sim->part_change_type(i,x,y,PT_AGIO);
+					sim->part_change_type(ID(r),x+rx,y+ry,PT_AGIO);
+					return 0;
+				}
 			}
 		}
 	}

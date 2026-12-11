@@ -267,6 +267,106 @@ inline const ThermalProps *PropsForType(int type)
 		{ PT_PHAC, { 1685.0f, 2100.0f, 0.4f, kNoTransitionC,  158.0f } }, // phosphoric acid 85% (approx.)
 		{ PT_PERM, { 2700.0f,  740.0f, 0.5f, kNoTransitionC, kNoTransitionC } }, // potassium permanganate (decomposes)
 		{ PT_SELN, { 4810.0f,  321.0f, 0.52f,  221.0f, kNoTransitionC } }, // selenium (grey)
+		// v0.12 elements (same value class: CRC Handbook /
+		// NIST, 2-3 s.f.; gases at ~300 K, 1 atm).
+		{ PT_BORC, { 1440.0f, 1350.0f, 0.3f, kNoTransitionC, kNoTransitionC } }, // boric acid (decomposes)
+		{ PT_HFAC, { 1150.0f, 3000.0f, 0.4f, kNoTransitionC,  112.0f } }, // hydrofluoric acid 48% (approx.)
+		{ PT_THIO, { 1670.0f, 1000.0f, 0.4f, kNoTransitionC, kNoTransitionC } }, // sodium thiosulfate (decomposes)
+		{ PT_MNDX, { 5030.0f,  660.0f, 1.0f, kNoTransitionC, kNoTransitionC } }, // manganese dioxide (decomposes)
+		{ PT_CACA, { 2220.0f,  900.0f, 0.5f, kNoTransitionC, kNoTransitionC } }, // calcium carbide (approx.)
+		{ PT_N2OX, {    1.83f,  880.0f, 0.017f, kNoTransitionC, kNoTransitionC } }, // nitrous oxide gas
+		{ PT_INDI, { 7310.0f,  233.0f, 82.0f,  157.0f, kNoTransitionC } }, // indium
+		{ PT_PENT, {  626.0f, 2320.0f, 0.11f, kNoTransitionC,   36.0f } }, // n-pentane
+		// v0.13 elements (same value class: CRC Handbook /
+		// NIST, 2-3 s.f.; gases at ~300 K, 1 atm).
+		{ PT_SODC, { 2540.0f, 1040.0f, 0.5f, kNoTransitionC, kNoTransitionC } }, // sodium carbonate (mp 851 C, ITH)
+		{ PT_BLEA, { 1080.0f, 3900.0f, 0.6f, kNoTransitionC,  100.0f } }, // bleach ~5% NaOCl (approx.)
+		{ PT_FORA, { 1220.0f, 2150.0f, 0.2f, kNoTransitionC,  101.0f } }, // formic acid
+		{ PT_KCLO, { 2320.0f,  800.0f, 0.5f, kNoTransitionC, kNoTransitionC } }, // potassium chlorate (decomposes)
+		{ PT_PALL, {12020.0f,  244.0f, 72.0f, 1555.0f, kNoTransitionC } }, // palladium
+		{ PT_BENZ, {  877.0f, 1740.0f, 0.14f, kNoTransitionC,   80.0f } }, // benzene
+		{ PT_ZIRC, { 6520.0f,  278.0f, 23.0f, 1855.0f, kNoTransitionC } }, // zirconium
+		{ PT_PRPE, {    1.74f, 1520.0f, 0.018f, kNoTransitionC, kNoTransitionC } }, // propene gas
+		{ PT_SO3,  {    3.60f,  500.0f, 0.010f, kNoTransitionC, kNoTransitionC } }, // sulfur trioxide gas (approx.)
+		{ PT_PYRT, { 5010.0f,  520.0f, 10.0f, kNoTransitionC, kNoTransitionC } }, // pyrite FeS2 (approx. k)
+		{ PT_GALN, { 7600.0f,  200.0f,  2.5f, kNoTransitionC, kNoTransitionC } }, // galena PbS (approx. k)
+		{ PT_FESU, { 4840.0f,  570.0f,  5.0f, kNoTransitionC, kNoTransitionC } }, // iron(II) sulfide (approx. k)
+		{ PT_AGNO, { 4350.0f,  550.0f,  0.5f, kNoTransitionC, kNoTransitionC } }, // silver nitrate (approx. k)
+		{ PT_BACL, { 3860.0f,  360.0f,  0.5f, kNoTransitionC, kNoTransitionC } }, // barium chloride (approx. k)
+		{ PT_TOLU, {  867.0f, 1700.0f, 0.13f, kNoTransitionC,  111.0f } }, // toluene
+		{ PT_CERI, { 6770.0f,  192.0f, 11.0f,  798.0f, kNoTransitionC } }, // cerium
+		// v0.15 ore elements (same value class: CRC Handbook /
+		// NIST, 2-3 s.f.; ITH powders, no transition recorded).
+		{ PT_BAUX, { 2500.0f, 1000.0f, 0.5f, kNoTransitionC, kNoTransitionC } }, // bauxite (approx.)
+		{ PT_HEMA, { 5260.0f,  650.0f, 12.0f, kNoTransitionC, kNoTransitionC } }, // hematite Fe2O3 (approx. k)
+		{ PT_MAGT, { 5170.0f,  670.0f,  5.0f, kNoTransitionC, kNoTransitionC } }, // magnetite Fe3O4 (approx. k)
+		{ PT_SPHA, { 4090.0f,  470.0f,  2.0f, kNoTransitionC, kNoTransitionC } }, // sphalerite ZnS (approx.)
+		{ PT_CASS, { 6950.0f,  350.0f,  2.0f, kNoTransitionC, kNoTransitionC } }, // cassiterite SnO2 (approx.)
+		{ PT_MALA, { 4000.0f,  800.0f,  1.0f, kNoTransitionC, kNoTransitionC } }, // malachite (approx.)
+		{ PT_CHAL, { 4190.0f,  530.0f,  3.0f, kNoTransitionC, kNoTransitionC } }, // chalcopyrite CuFeS2 (approx.)
+		{ PT_RUTI, { 4230.0f,  690.0f,  8.0f, kNoTransitionC, kNoTransitionC } }, // rutile TiO2 (approx. k)
+		// v0.16 alloy elements (same value class: CRC Handbook /
+		// MatWeb, 2-3 s.f.; meltC = liquidus approx.).
+		{ PT_BRON, { 8800.0f,  380.0f, 60.0f,  950.0f, kNoTransitionC } }, // bronze Cu-Sn
+		{ PT_SOLD, { 8500.0f,  180.0f, 50.0f,  183.0f, kNoTransitionC } }, // solder Sn-Pb eutectic
+		{ PT_STEL, { 7850.0f,  490.0f, 50.0f, 1500.0f, kNoTransitionC } }, // steel Fe-C
+		{ PT_NICH, { 8400.0f,  450.0f, 15.0f, 1400.0f, kNoTransitionC } }, // nichrome Ni-Cr
+		{ PT_INVR, { 8100.0f,  500.0f, 13.0f, 1430.0f, kNoTransitionC } }, // invar Fe-Ni
+		{ PT_DURL, { 2780.0f,  880.0f,130.0f,  640.0f, kNoTransitionC } }, // duralumin Al-Cu
+		{ PT_MONL, { 8800.0f,  427.0f, 22.0f, 1350.0f, kNoTransitionC } }, // monel Ni-Cu
+		{ PT_PEWT, { 7300.0f,  210.0f, 60.0f,  230.0f, kNoTransitionC } }, // pewter Sn-Sb
+		// v0.17 ceramic/refractory elements (same value class:
+		// CRC Handbook / ceramic references, 2-3 s.f.).
+		{ PT_KAOL, { 2600.0f, 1000.0f,  0.3f, kNoTransitionC, kNoTransitionC } }, // kaolin clay (dry, approx. k)
+		{ PT_FELS, { 2560.0f,  800.0f,  2.0f, 1150.0f, kNoTransitionC } }, // feldspar
+		{ PT_PORC, { 2400.0f,  800.0f,  1.5f, 1600.0f, kNoTransitionC } }, // porcelain
+		{ PT_ZROC, { 5680.0f,  460.0f,  2.0f, 2715.0f, kNoTransitionC } }, // zirconia
+		{ PT_SICB, { 3210.0f,  690.0f,120.0f, kNoTransitionC, kNoTransitionC } }, // silicon carbide (decomposes)
+		{ PT_BNIT, { 2100.0f,  800.0f, 30.0f, kNoTransitionC, kNoTransitionC } }, // boron nitride (anisotropic, approx.)
+		{ PT_GRPH, { 2260.0f,  710.0f,100.0f, kNoTransitionC, kNoTransitionC } }, // graphite (in-plane approx.)
+		{ PT_ZEOL, { 2000.0f,  900.0f,  0.3f, kNoTransitionC, kNoTransitionC } }, // zeolite (approx.)
+		// v0.18 polymer/elastomer elements (same value class:
+		// polymer references / CRC Handbook, 2-3 s.f.; softening
+		// not modelled, decomposition gates instead).
+		{ PT_POLY, {  940.0f, 2300.0f,  0.4f, kNoTransitionC, kNoTransitionC } }, // polyethylene
+		{ PT_PPRO, {  900.0f, 1900.0f,  0.22f, kNoTransitionC, kNoTransitionC } }, // polypropylene
+		{ PT_PVCL, { 1380.0f,  900.0f,  0.19f, kNoTransitionC, kNoTransitionC } }, // PVC
+		{ PT_PLST, { 1050.0f, 1300.0f,  0.13f, kNoTransitionC, kNoTransitionC } }, // polystyrene
+		{ PT_NYLN, { 1140.0f, 1700.0f,  0.25f, kNoTransitionC, kNoTransitionC } }, // nylon
+		{ PT_RUBR, {  920.0f, 1900.0f,  0.15f, kNoTransitionC, kNoTransitionC } }, // natural rubber
+		{ PT_TEFL, { 2200.0f, 1000.0f,  0.25f, kNoTransitionC, kNoTransitionC } }, // PTFE
+		{ PT_PETE, { 1380.0f, 1200.0f,  0.24f, kNoTransitionC, kNoTransitionC } }, // PET polyester
+		// v0.19 natural-material elements (same value class:
+		// textile/food-science references, 2-3 s.f.; bulk
+		// assembly densities where the material is a fibre mat).
+		{ PT_CELL, { 1500.0f, 1300.0f,  0.10f, kNoTransitionC, kNoTransitionC } }, // cellulose pulp
+		{ PT_PAPR, {  800.0f, 1400.0f,  0.05f, kNoTransitionC, kNoTransitionC } }, // paper
+		{ PT_COTT, {  600.0f, 1300.0f,  0.04f, kNoTransitionC, kNoTransitionC } }, // cotton (bulk assembly)
+		{ PT_WOOL, { 1300.0f, 1360.0f,  0.04f, kNoTransitionC, kNoTransitionC } }, // wool fibre
+		{ PT_SILK, { 1340.0f, 1380.0f,  0.05f, kNoTransitionC, kNoTransitionC } }, // silk fibre
+		{ PT_LETH, {  900.0f, 1500.0f,  0.15f, kNoTransitionC, kNoTransitionC } }, // leather
+		{ PT_STAR, { 1500.0f, 1200.0f,  0.10f, kNoTransitionC, kNoTransitionC } }, // starch
+		{ PT_FATT, {  910.0f, 2000.0f,  0.17f, kNoTransitionC, kNoTransitionC } }, // fat/oil
+		// v0.20 pigment/dye elements (mineral/pigment/dye
+		// references, 2-3 s.f.; powder-effective k).
+		{ PT_OCHR, { 3000.0f,  650.0f,  1.0f,  kNoTransitionC, kNoTransitionC } }, // yellow ochre earth
+		{ PT_ULTR, { 2350.0f,  900.0f,  0.5f,  kNoTransitionC, kNoTransitionC } }, // ultramarine
+		{ PT_AZUR, { 3770.0f,  800.0f,  0.8f,  kNoTransitionC, kNoTransitionC } }, // azurite
+		{ PT_VERM, { 8100.0f,  210.0f,  0.5f,  kNoTransitionC, kNoTransitionC } }, // vermilion HgS
+		{ PT_TIOX, { 4000.0f,  690.0f,  3.0f,  kNoTransitionC, kNoTransitionC } }, // titanium white
+		{ PT_MADR, { 1500.0f, 1200.0f,  0.15f, kNoTransitionC, kNoTransitionC } }, // madder dye
+		{ PT_LITM, { 1300.0f, 1300.0f,  0.15f, kNoTransitionC, kNoTransitionC } }, // blue litmus
+		{ PT_LITR, { 1300.0f, 1300.0f,  0.15f, kNoTransitionC, kNoTransitionC } }, // red litmus
+		// v0.21 photographic elements (CRC/pigment/materials
+		// references, 2-3 s.f.; powder-effective k).
+		{ PT_AGCL, { 5560.0f,  350.0f,  0.5f,  kNoTransitionC, kNoTransitionC } }, // silver chloride
+		{ PT_AGBR, { 6470.0f,  270.0f,  0.5f,  kNoTransitionC, kNoTransitionC } }, // silver bromide
+		{ PT_AGIO, { 5680.0f,  240.0f,  0.5f,  kNoTransitionC, kNoTransitionC } }, // silver iodide
+		{ PT_PRUS, { 1800.0f,  900.0f,  0.3f,  kNoTransitionC, kNoTransitionC } }, // Prussian blue
+		{ PT_PDIC, { 2680.0f,  770.0f,  0.5f,  kNoTransitionC, kNoTransitionC } }, // potassium dichromate
+		{ PT_HQON, { 1330.0f, 1200.0f,  0.15f, kNoTransitionC, kNoTransitionC } }, // hydroquinone
+		{ PT_GELT, { 1300.0f, 1500.0f,  0.15f, kNoTransitionC, kNoTransitionC } }, // gelatin
+		{ PT_FILM, { 1350.0f, 1300.0f,  0.15f, kNoTransitionC, kNoTransitionC } }, // photographic film
 		// NOT in the table (deliberate): FIRE / PLSM / SMKE / EXOT.
 		// Their vanilla HeatConduct (88 / 5 / 88 / 250) makes the
 		// fallback give them metal-like k, which is wrong for a gas

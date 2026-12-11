@@ -15,9 +15,8 @@
 //     Ti + O2 -> TiO2
 // (titanium fires burn above ~1200 C / 1473 K and are notoriously
 // hard to extinguish; water makes them worse, but that feedback
-// is not modelled). The TiO2 product has no element of its own,
-// so the particles become ASH as a proxy for the white titanium
-// dioxide powder. Titanium is also much lighter than steel at
+// is not modelled). The TiO2 product is TIOX (titanium white,
+// v0.20; ASH proxy before that). Titanium is also much lighter than steel at
 // similar strength, which is why Weight here (63) is well below
 // IRON's — the game has no strength model, so that is only
 // reflected in the density.
@@ -72,7 +71,8 @@ static int update(UPDATE_FUNC_ARGS)
 {
 	// Titanium burns in air only when very hot (above ~1473 K):
 	// Ti + O2 -> TiO2, 1:1 per particle, both particles become
-	// ASH as a proxy for the white TiO2 powder. Below that
+	// TIOX (titanium white, v0.20; was ASH proxy before).
+	// Below that
 	// temperature the protective oxide film holds and nothing
 	// happens — including in ACID and BRIN, which is the point
 	// of this element.
@@ -89,9 +89,9 @@ static int update(UPDATE_FUNC_ARGS)
 						continue;
 					if (TYP(r)==PT_O2 && sim->rng.chance(1, 10))
 					{
-						//@ TITN + O2 -> 2xASH (TiO2)
-						sim->part_change_type(i,x,y,PT_ASH);
-						sim->part_change_type(ID(r),x+rx,y+ry,PT_ASH);
+						//@ TITN + O2 -> 2xTIOX (TiO2)
+						sim->part_change_type(i,x,y,PT_TIOX);
+						sim->part_change_type(ID(r),x+rx,y+ry,PT_TIOX);
 						return 0;
 					}
 				}

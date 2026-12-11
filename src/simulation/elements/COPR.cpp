@@ -98,7 +98,18 @@ static int update(UPDATE_FUNC_ARGS)
 				// particle becomes SO2; the real 1:2
 				// stoichiometry is compressed to 1:1 per
 				// particle and the water is not tracked.
-				if (TYP(r)==PT_ACID && sim->rng.chance(1, 200))
+				// Alloying (v0.16): molten tin dissolves into
+				// hot solid copper -> bronze. Gate 1100 K is
+				// below COPR melt 1357.77 K (reachable); TIN
+				// neighbour is molten LAVA(TIN) at this heat.
+				if (TYP(r)==PT_LAVA && parts[ID(r)].ctype==PT_TIN && parts[i].temp > 1100.15f && sim->rng.chance(1, 20))
+				{
+					//@ COPR + LAVA(TIN) -> 2xBRON (bronze alloying)
+					sim->part_change_type(i,x,y,PT_BRON);
+					sim->part_change_type(ID(r),x+rx,y+ry,PT_BRON);
+					return 0;
+				}
+				else if (TYP(r)==PT_ACID && sim->rng.chance(1, 200))
 				{
 					//@ COPR + ACID -> CUSO + SO2 (CuSO4)
 					sim->part_change_type(i,x,y,PT_CUSO);
@@ -114,7 +125,18 @@ static int update(UPDATE_FUNC_ARGS)
 					sim->part_change_type(ID(r),x+rx,y+ry,PT_SALT);
 					return 0;
 				}
-				// High-temperature oxidation in air:
+				// Patina: copper in moist CO2 air grows basic
+			// copper carbonate (azurite/malachite crust);
+			// oxygen and moisture compressed into the CO2
+			// parcel, which becomes WATR. Very slow.
+			else if (TYP(r)==PT_CO2 && sim->rng.chance(1, 500))
+			{
+				//@ COPR + CO2 -> AZUR + WATR (patina growth)
+				sim->part_change_type(i,x,y,PT_AZUR);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_WATR);
+				return 0;
+			}
+			// High-temperature oxidation in air:
 				// 2 Cu + O2 -> 2 CuO. Both particles become
 				// ASH as a powder proxy for the oxide.
 				else if (TYP(r)==PT_O2 && parts[i].temp > 1200.15f && sim->rng.chance(1, 20))

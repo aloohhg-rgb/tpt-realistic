@@ -16,9 +16,22 @@
 // hydrolysis). Dissolved SO2 / sulfurous acid damages plant
 // leaves (acid-gas injury), and like CO2 the gas is heavier than
 // air, pools in low spots, and smothers flames. SO2 is the
-// product of sulfur combustion (SULF.cpp) and of burning
-// sulfur-bearing fuels; oxidising it further to SO3 needs a
-// catalyst (the industrial Contact process) and is not modelled.
+// product of sulfur combustion (SULF.cpp), of roasting
+// sulfide ores (PYRT/GALN/FESU, v0.14) and of burning
+// sulfur-bearing fuels. v0.14 closes the sulfur cycle:
+// oxidising SO2 further to SO3 (the industrial Contact
+// process) is now modelled two ways —
+//     2 SO2 + O2 --Pt, ~450 C--> 2 SO3
+// (SO2 becomes SO3 next to a PTNM neighbour when
+// either is above 723 K — the catalyst bed is the hot
+// part in the real process, and a cold PTNM block
+// quenches adjacent gas below the gate — PTNM
+// unconsumed, the oxygen compressed out of
+// ambient air as in PALL + CMON; 1/50 — slow, the
+// equilibrium/exotherm balance of the real process),
+// and ozone oxidises it directly (SO2 becomes SO3,
+// OZON becomes O2; 1/50). SO3 then hydrates to HSO4
+// (SO3.cpp).
 
 static int update(UPDATE_FUNC_ARGS);
 
@@ -81,7 +94,23 @@ static int update(UPDATE_FUNC_ARGS)
 				// SO2 + H2O <=> H2SO3. The water is the solvent
 				// and is unchanged; the SO2 particle becomes
 				// ACID (same convention as CHLO hydrolysis).
-				if ((TYP(r)==PT_WATR || TYP(r)==PT_DSTW) && sim->rng.chance(1, 100))
+				// Contact process: 2 SO2 + O2 --Pt--> 2 SO3,
+				// gate ~450 C, PTNM catalyst kept.
+				if (TYP(r)==PT_PTNM && (parts[i].temp > 723.15f || parts[ID(r)].temp > 723.15f) && sim->rng.chance(1, 50))
+				{
+					//@ SO2 + PTNM -> SO3 + PTNM (Contact process catalyst)
+					sim->part_change_type(i,x,y,PT_SO3);
+					return 0;
+				}
+				// Ozone oxidises SO2 directly to SO3.
+				else if (TYP(r)==PT_OZON && sim->rng.chance(1, 50))
+				{
+					//@ SO2 + OZON -> SO3 + O2
+					sim->part_change_type(i,x,y,PT_SO3);
+					sim->part_change_type(ID(r),x+rx,y+ry,PT_O2);
+					return 0;
+				}
+				else if ((TYP(r)==PT_WATR || TYP(r)==PT_DSTW) && sim->rng.chance(1, 100))
 				{
 					//@ SO2 + WATR -> ACID + WATR
 					sim->part_change_type(i,x,y,PT_ACID);

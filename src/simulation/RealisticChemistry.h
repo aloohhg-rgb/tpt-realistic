@@ -528,6 +528,46 @@ inline float DefaultPH(int type)
 	// DefaultPH(CALH) records the same value here.
 	if (type == PT_CALH)
 		return 12.4f;
+	// v0.12: hydrofluoric acid parcel (pKa 3.17) — weak
+	// by pH yet etches glass; between ACOH (2.4) and
+	// boric acid. MixPH against BASE is asymmetric.
+	if (type == PT_HFAC)
+		return 3.2f;
+	// v0.12: boric acid (pKa 9.24) is the weakest acid
+	// parcel in the model: a saturated solution has
+	// pH ~5.1. BORC dissolving stamps this into the ACID
+	// parcel it becomes (BORC.cpp), so pH-scaled
+	// dissolving runs at ~1e-4 of strong-acid rate.
+	if (type == PT_BORC)
+		return 5.1f;
+	// v0.13: formic acid parcel (pKa 3.75, concentrated
+	// parcel pH ~2.2) sits between PHAC (1.5) and vinegar
+	// ACOH (2.4); it is also a reducing agent (FORA.cpp).
+	if (type == PT_FORA)
+		return 2.2f;
+	// v0.13: sodium carbonate is the weakest base parcel
+	// in the model: a 1% washing-soda solution has
+	// pH ~11.6, below CALH limewater (12.4) and BASE
+	// (13.0). SODC dissolving stamps this into the BASE
+	// parcel it becomes (SODC.cpp), so MixPH
+	// neutralisation against a strong acid is asymmetric
+	// in the base's disfavour, mirroring BORC (v0.12).
+	if (type == PT_SODC)
+		return 11.6f;
+	// v0.13: household bleach parcel pH ~12.0 (3-8%
+	// NaOCl, pH 11-13), between SODC (11.6) and CALH
+	// (12.4). Recorded here; BLEA + ACID releases Cl2
+	// rather than neutralising (BLEA.cpp), so no MixPH
+	// call site uses it yet.
+	if (type == PT_BLEA)
+		return 12.0f;
+	// v0.14: sulfur trioxide is the anhydride of
+	// sulfuric acid; recorded at the strong-acid clamp.
+	// No MixPH call site: SO3 hydrates to HSO4 first
+	// (SO3.cpp), and the precipitation reagents AGNO /
+	// BACL are neutral salts (pH 7.0 default).
+	if (type == PT_SO3)
+		return 0.0f;
 	if (type == PT_BASE)
 		return 13.0f;
 	return 7.0f;

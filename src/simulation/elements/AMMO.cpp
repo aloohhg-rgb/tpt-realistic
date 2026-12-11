@@ -104,6 +104,14 @@ static int update(UPDATE_FUNC_ARGS)
 						}
 					}
 				}
+				// AMMO + ACOH -> NYLN + WATR (amide condensation, compressed)
+				else if (TYP(r)==PT_ACOH && sim->rng.chance(1, 100))
+				{
+					//@ AMMO + ACOH -> NYLN + WATR (amide condensation, compressed)
+					sim->part_change_type(i,x,y,PT_NYLN);
+					sim->part_change_type(ID(r),x+rx,y+ry,PT_WATR);
+					return 0;
+				}
 			}
 		}
 	}

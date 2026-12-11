@@ -12,8 +12,9 @@
 // chemistry). Heated above ~80 C (353 K) it decomposes:
 //     2 NaHCO3 -> Na2CO3 + CO2 + H2O
 // (sodium carbonate, washing soda). In game the NaCl / Na2CO3
-// products have no element of their own, so SALT is used as the
-// proxy solid salt in both cases (documented simplification);
+// NaCl product has no element of its own, so SALT is the
+// proxy there; since v0.13 the Na2CO3 product is real SODC
+// (the carbonate cycle closes: SODC + CO2 -> SODA).
 // the water product is not modelled. SODA is also dissolved by
 // ACID through the generic acid-dissolution path (Hardness 3),
 // but the SODA special case below runs first and gives CO2.
@@ -70,12 +71,12 @@ static int update(UPDATE_FUNC_ARGS)
 {
 	// Thermal decomposition above ~80 C (353 K):
 	// 2 NaHCO3 -> Na2CO3 + CO2 + H2O. The SODA particle becomes
-	// SALT (proxy for sodium carbonate); the CO2 is spawned into
+	// SODC (sodium carbonate, real since v0.13); the CO2 spawns into
 	// a neighbouring empty cell when one is free, else lost.
 	if (parts[i].temp > 353.15f && sim->rng.chance(1, 200))
 	{
-		//@ SODA -> SALT + CO2 (heated)
-		sim->part_change_type(i,x,y,PT_SALT);
+		//@ SODA -> SODC + CO2 (heated)
+		sim->part_change_type(i,x,y,PT_SODC);
 		for (auto tries = 0; tries < 4; tries++)
 		{
 			auto rx = sim->rng.between(-1, 1);

@@ -102,6 +102,29 @@ static int update(UPDATE_FUNC_ARGS)
 					sim->part_change_type(i,x,y,PT_SOOT);
 					return 0;
 				}
+				// ETHN + TITN -> POLY + TITN (Ziegler-Natta polymerisation, catalyst kept)
+				else if (TYP(r)==PT_TITN && sim->rng.chance(1, 100))
+				{
+					//@ ETHN + TITN -> POLY + TITN (Ziegler-Natta polymerisation, catalyst kept)
+					sim->part_change_type(i,x,y,PT_POLY);
+					return 0;
+				}
+				// ETHN + CHLO -> PVCL + ACID (EDC/VCM/PVC chain, compressed)
+				else if (TYP(r)==PT_CHLO && sim->rng.chance(1, 100))
+				{
+					//@ ETHN + CHLO -> PVCL + ACID (EDC/VCM/PVC chain, compressed)
+					sim->part_change_type(i,x,y,PT_PVCL);
+					sim->part_change_type(ID(r),x+rx,y+ry,PT_ACID);
+					return 0;
+				}
+				// ETHN + FLUO -> TEFL + ACID (fluorination/polymerisation, compressed)
+				else if (TYP(r)==PT_FLUO && sim->rng.chance(1, 50))
+				{
+					//@ ETHN + FLUO -> TEFL + ACID (fluorination/polymerisation, compressed)
+					sim->part_change_type(i,x,y,PT_TEFL);
+					sim->part_change_type(ID(r),x+rx,y+ry,PT_ACID);
+					return 0;
+				}
 			}
 		}
 	}

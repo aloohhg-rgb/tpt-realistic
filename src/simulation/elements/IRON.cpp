@@ -144,5 +144,39 @@ static int update(UPDATE_FUNC_ARGS)
 			}
 		}
 	}
+	// Alloying (v0.16): carburising IRON + CMON ->
+	// STEL + CO2 above 900 K (Boudouard 2CO -> C + CO2,
+	// carbon dissolves in hot iron; COAL pack
+	// carburising accepted too, residue ASH; IRON solid to
+	// 1811 K), and IRON + NICK -> 2xINVR above 1400 K
+	// (both solid). Separate scan after the brine loop
+	// so existing rust/break behaviour is untouched.
+	for (auto rx = -1; rx <= 1; rx++)
+	{
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (rx || ry)
+			{
+				auto r = pmap[y+ry][x+rx];
+				if (!r)
+					continue;
+				if ((TYP(r)==PT_CMON || TYP(r)==PT_COAL) && parts[i].temp > 900.15f && sim->rng.chance(1, 20))
+				{
+					//@ IRON + CMON/COAL -> STEL + CO2/ASH (carburising)
+					auto byproduct = (TYP(r)==PT_CMON) ? PT_CO2 : PT_ASH;
+					sim->part_change_type(i,x,y,PT_STEL);
+					sim->part_change_type(ID(r),x+rx,y+ry,byproduct);
+					return 0;
+				}
+				else if (TYP(r)==PT_NICK && parts[i].temp > 1400.15f && sim->rng.chance(1, 50))
+				{
+					//@ IRON + NICK -> 2xINVR (invar alloying)
+					sim->part_change_type(i,x,y,PT_INVR);
+					sim->part_change_type(ID(r),x+rx,y+ry,PT_INVR);
+					return 0;
+				}
+			}
+		}
+	}
 	return 0;
 }

@@ -2723,3 +2723,867 @@ was modified.
 80 new elements (72 through v0.10 + 8) and 280 new
 reactions (230 + 50). Known limits from §7.5 otherwise
 stand.
+
+## Round 12 — 8 new elements, 53 reactions, pH weak-acid end (v0.12)
+
+Full table, equations, sources, proxies, dead-gate
+check and test numbers in
+[REALISM-elements-v12.md](sandbox://workspace/tpt-realistic/REALISM-elements-v12.md).
+
+### 12.1 New elements (8, IDs 276–283) and reactions (53)
+
+| ID | Element | Type | Key real properties |
+|----|---------|------|---------------------|
+| 276 | BORC — boric acid | powder | pKa 9.24, saturated pH 5.1, decomposes 444 K |
+| 277 | HFAC — hydrofluoric acid | liquid | pKa 3.17, etches glass/sand, azeotrope bp 385 K |
+| 278 | THIO — sodium thiosulfate | powder | fixer/dechlorinator, iodine titration, decomposes 573 K |
+| 279 | MNDX — manganese dioxide | powder | peroxide catalyst (unconsumed), Cl2 prep, thermite to MANG |
+| 280 | CACA — calcium carbide | powder | water -> acetylene GAS + CALH, exothermic |
+| 281 | N2OX — nitrous oxide | gas | inert cold, decomposes >873 K to O2, burns Mg/fuels hot |
+| 282 | INDI — indium | solid metal | mp 430 K, gates below melt, ITO metal |
+| 283 | PENT — pentane | liquid | bp 309 K, flammable solvent, dissolves wax |
+
+53 reactions, each element with 6–7 interactions, all
+temperature gates verified reachable (v0.7 dead-gate
+rule; INDI's 350–380 K gates sit under its low 430 K
+melt; PENT has no auto-ignition branch — it boils at
+309 K first, ACET precedent; MNDX thermite gate on
+the ITH side accepting solid or molten LAVA(ALUM)).
+Deliberate non-reactions: BORC + SODA (boric acid is
+weaker than carbonic acid), cold N2OX with anything
+(kinetically inert), PENT + WATR (immiscible).
+
+### 12.2 pH model: weak-acid end (system deepened)
+
+`DefaultPH(HFAC) = 3.2` and `DefaultPH(BORC) = 5.1`
+extend the acid side past vinegar ACOH (2.4); BORC
+dissolving becomes an ACID parcel with stored pH 5.1,
+so pH-scaled dissolving runs at ~1e-4 of strong-acid
+rate, while HFAC's etching ignores its weak pH —
+both real lessons. Thermal table gained the 8 v0.12
+rows. Reaction-site arithmetic only, no per-frame cost.
+
+### 12.3 Build + headless tests (v0.12)
+
+- **Build:** Meson 1.3.2, `meson setup build
+  --buildtype=plain -Dcan_install=no -Dlua=lua5.2`,
+  `ninja -C build -j1 powder`: **515/515, exit 0,
+  11m39s, binary 14 MB**. Runtime IDs from
+  `build/src/ElementNumbers.h`: BORC 276 … PENT 283.
+- **New-elements scene** (`run-v12-new/`, Xvfb): frame
+  1200, "done", no crash; totals 22805 → 14271 (600)
+  → 14024 (1200); all 8 present at frame 1; by 1200
+  SALT 2210, ASH 1250, CO2 412, CALH 185, GYPS 175.
+  Screenshot `screenshot-v12-600.png`. Caveats: PENT
+  0 by frame 300 (boiled/reacted), MANG 0 at every
+  snapshot (thermite aluminium melts and flows away).
+- **Micro scene** (`run-v12-micro/`): MNDX catalyst
+  constant at 597 while HPOX 351→24, O2 3→239;
+  CACA hydrolysis CALH 5→212 by frame 60; THIO+IODN
+  SALT 8→126; HFAC+GLAS both fell (etching); BORC
+  dissolved with only transient ACID. N2OX at a 900 K
+  thermostat barely decomposed (gas cools below the
+  873 K gate between callback and update); at 2000 K
+  (`run-v12-micro2/`) N2OX 597→1, O2 4→806.
+- **Efficiency:** 8 neighbour-scan updates, pH
+  arithmetic only at reaction sites, thermal rows read
+  once at cache build. No frame-time measurement
+  (Xvfb render-bound); no speedup or slowdown claimed.
+  See EFFICIENCY.md.
+
+### 12.4 Totals after v0.12
+
+88 new elements (80 through v0.11 + 8) and 333 new
+reactions (280 + 53). Known limits from §7.5 otherwise
+stand.
+
+## Round 13 — 8 new elements, 57 reactions, carbonate cycle + pH weak-base end (v0.13)
+
+Full table, equations, sources, proxies, dead-gate
+check and test numbers in
+[REALISM-elements-v13.md](sandbox://workspace/tpt-realistic/REALISM-elements-v13.md).
+
+### 13.1 New elements (8, IDs 284–291) and reactions (57)
+
+| ID | Element | Type | Key real properties |
+|----|---------|------|---------------------|
+| 284 | SODC — sodium carbonate | powder | washing soda, 1% solution pH 11.6, causticising |
+| 285 | BLEA — bleach | liquid | NaOCl, Cl2 with acid, chloramine with ammonia |
+| 286 | FORA — formic acid | liquid | pKa 3.75, reducing acid, H2SO4 dehydrates to CO |
+| 287 | KCLO — potassium chlorate | powder | decomposes 629 K to O2, MnO2 catalysis at 500 K |
+| 288 | PALL — palladium | solid metal | catalyst (HPOX, CMON), dissolves in HNO3, S-poisoned |
+| 289 | BENZ — benzene | liquid | bp 353 K, nitration/bromination, resists PERM |
+| 290 | ZIRC — zirconium | solid metal | cladding, HF exception, steam -> H2 hot |
+| 291 | PRPE — propene | gas | alkene, decolourises bromine, auto-ignition 728 K |
+
+57 reactions, each element with 7–8 interactions, all
+temperature gates verified reachable (v0.7 dead-gate
+rule; BENZ sulfonation gate 330 K under its 353 K
+boil, no auto-ignition branch — ACET/PENT precedent;
+KCLO flash-powder gate 700 K on the ITH side
+accepting solid or molten LAVA(ALUM)). Deliberate
+non-reactions: BLEA + BASE (alkali stabilises
+bleach), BENZ + PERM (classic distinguishing test),
+PALL/ZIRC in dilute acid (noble / protective film).
+
+### 13.2 Carbonate cycle + pH weak-base end (system deepened)
+
+`DefaultPH(SODC) = 11.6` is the weakest base parcel
+in the model (below CALH 12.4 and BASE 13.0),
+mirroring BORC (5.1) at the weak-acid end in v0.12;
+SODC dissolving stamps pH 11.6 into the BASE parcel
+it becomes. `DefaultPH(BLEA) = 12.0` and
+`DefaultPH(FORA) = 2.2` recorded alongside. The
+carbonate cycle closes: SODA heated now decomposes
+to real SODC + CO2 (SODA.cpp, was a SALT proxy),
+SODC + CO2 carbonates back to 2 SODA (1/200), and
+SODC + CALH causticises to CALC + BASE pH 13.0,
+linking to the lime cycle. The cycle is not free:
+heat one way, CO2 the other. Thermal table gained
+the 8 v0.13 rows. Reaction-site arithmetic only, no
+per-frame cost.
+
+### 13.3 Build + headless tests (v0.13)
+
+- **Build:** Meson, `meson setup build
+  --buildtype=plain -Dcan_install=no -Dlua=lua5.2`,
+  `ninja -C build -j1 powder`: **523/523, exit 0,
+  11m39s, binary 15 MB**. Runtime IDs from
+  `build/src/ElementNumbers.h`: SODC 284 … PRPE 291.
+- **New-elements scene** (`run-v13-new/`, Xvfb):
+  frame 1200, "done", no crash; totals 23350 →
+  18203 (600) → 17791 (1200); all 8 present at
+  frame 1; by 1200 SALT 3642, CO2 2465, BASE 443,
+  SODA 233, GAS 785. Screenshot
+  `screenshot-v13-600.png`. Caveats: FORA 0 by
+  frame 600 (reacted/boiled), OIL only 9 (BENZ
+  substitution loses to boiling/mixing here; PRPE +
+  BROM → OIL verified in micro), PALL nearly
+  unchanged (catalyst + slow branches), CMON patch
+  lost contact.
+- **Micro scene** (`run-v13-micro/`): SODA 597 → 142
+  heated, SODC in SODA region 132 → 400; BASE
+  0 → 660 (pH 11.6 stamp); BLEA + ACID CHLO 2 → 244;
+  KCLO 597 → 146 at 550 K, MNDX constant 354,
+  O2 0 → 152; PALL constant 597, HPOX 354 → 244;
+  FORA + HSO4 CMON 1 → 352; PRPE + BROM OIL
+  transient 110 at frame 60. Frame 300, "done".
+- **Efficiency:** 8 neighbour-scan updates, pH
+  arithmetic only at reaction sites, thermal rows
+  read once at cache build. No frame-time
+  measurement (Xvfb render-bound); no speedup or
+  slowdown claimed. See EFFICIENCY.md.
+
+### 13.4 Totals after v0.13
+
+96 new elements (88 through v0.12 + 8) and 390 new
+reactions (333 + 57). Known limits from §7.5
+otherwise stand.
+
+## Round 14 — 8 new elements, 58 reactions, precipitation tests + sulfur cycle closes (v0.14)
+
+Full table, equations, sources, proxies, dead-gate
+check and test numbers in
+[REALISM-elements-v14.md](sandbox://workspace/tpt-realistic/REALISM-elements-v14.md).
+
+### 14.1 New elements (8, IDs 292–299) and reactions (58)
+
+| ID | Element | Type | Key real properties |
+|----|---------|------|---------------------|
+| 292 | SO3 — sulfur trioxide | gas | Contact-process intermediate, hydrates violently to HSO4, decomposes >1100 K |
+| 293 | PYRT — pyrite | powder | FeS2 fool's gold, roasts to FERO + SO2, acid mine drainage |
+| 294 | GALN — galena | powder | PbS lead ore, roasts to PBOX, iron precipitates LEAD hot |
+| 295 | FESU — iron(II) sulfide | powder | FeS, laboratory H2S preparation with dilute acid |
+| 296 | AGNO — silver nitrate | powder | chloride test precipitate, displacement, Tollens' mirror |
+| 297 | BACL — barium chloride | powder | sulfate test precipitate, strips sulfate from gypsum |
+| 298 | TOLU — toluene | liquid | bp 384 K, PERM oxidises side chain (unlike BENZ) |
+| 299 | CERI — cerium | solid metal | mp 1068 K, pyrophoric flint metal, H2 from water/acid |
+
+58 reactions (56 in the new elements, 7 each, + 2
+SO2 integration), all temperature gates verified
+reachable (v0.7 dead-gate rule; TOLU gates 330/340 K
+under its 384 K boil, no auto-ignition branch;
+CERI gates 400–600 K under its 1068 K melt; GALN +
+IRON and AGNO displacement accept molten LAVA forms).
+Deliberate non-reactions: PYRT in cold dilute acid
+(unlike FESU), BACL + CALC, TOLU + WATR.
+
+### 14.2 Precipitation tests + sulfur cycle (system deepened)
+
+Insoluble products become ASH (precipitate proxy)
+while soluble salts stay SALT: AGNO + chloride and
+BACL + sulfate are the classic qualitative-analysis
+tests, and BACL strips sulfate even from sparingly
+soluble GYPS (Ksp ordering). The sulfur cycle
+closes: sulfide ores roast to SO2, SO2 oxidises to
+SO3 over PTNM above 723 K on either side (Contact
+process, catalyst unconsumed) or with OZON, SO3 hydrates to HSO4, and
+SO3 decomposes back above 1100 K — the equilibrium
+that sets the real process temperature.
+`DefaultPH(SO3) = 0.0` recorded; AGNO/BACL are
+neutral salts. Thermal table gained the 8 v0.14
+rows. Reaction-site arithmetic only, no per-frame
+cost.
+
+### 14.3 Build + headless tests (v0.14)
+
+- **Build:** Meson, `meson setup build
+  --buildtype=plain -Dcan_install=no -Dlua=lua5.2`,
+  `ninja -C build -j1 powder`: **exit 0, binary
+  15 MB** (first attempt stopped on a comment-format
+  error in the new files; after the fix the resumed
+  build completed 165/165 remaining steps in 4m39s).
+  Runtime IDs from `build/src/ElementNumbers.h`:
+  SO3 292 … CERI 299.
+- **New-elements scene** (`run-v14-new/`, Xvfb):
+  frame 1200, "done", no crash; totals 24121 →
+  19080 (600) → 18741 (1200); all 8 present at
+  frame 1; by 1200 SALT 3511, ASH 1622, SO2 891,
+  FERO 669, H2S 311. Screenshot
+  `screenshot-v14-600.png`. Caveats: AGNO nearly
+  exhausted (2430 → 12, precipitation/displacement
+  consume it), OIL 89 at frame 300 but 0 by 1200.
+- **Micro scene** (`run-v14-micro/`): ASH 5 → 571
+  (precipitation), FESU + ACID H2S 2 → 110, PYRT
+  roast FERO 0 → 69, PTNM exactly constant at 354,
+  GALN + IRON BMTL 0 → 16 (LEAD product is molten
+  LAVA(LEAD) at 1000 K, not counted), SO3 hydration
+  HSO4 already 357 at frame 1. Frame 300, "done".
+  Micro2: SO3 decomposition at 1300 K
+  SO3 597 → 31, O2 0 → 490; enclosed Contact-process
+  scene (`run-v14-micro3/`) SO3 0 → 219 by frame 300,
+  PTNM unconsumed (gate reads either side above
+  723 K — a cold catalyst block quenches adjacent
+  gas below the gate).
+- **Efficiency:** 8 neighbour-scan updates, spawn
+  tries at most 4 cells on SO3 decomposition events,
+  thermal rows read once at cache build. No
+  frame-time measurement (Xvfb render-bound); no
+  speedup or slowdown claimed. See EFFICIENCY.md.
+
+### 14.4 Totals after v0.14
+
+104 new elements (96 through v0.13 + 8) and 448 new
+reactions (390 + 58). Known limits from §7.5
+otherwise stand.
+
+## Round 15 — 8 new elements, 58 reactions, extractive metallurgy (v0.15)
+
+Full table, equations, sources, proxies, dead-gate
+check and test numbers in
+[REALISM-elements-v15.md](sandbox://workspace/tpt-realistic/REALISM-elements-v15.md).
+
+### 15.1 New elements (8, IDs 300–307) and reactions (58)
+
+| ID | Element | Type | Key real properties |
+|----|---------|------|---------------------|
+| 300 | BAUX — bauxite | powder | aluminium ore, Bayer alkali refining to ALOX, calcines >800 K |
+| 301 | HEMA — hematite | powder | Fe2O3 iron ore, blast furnace / thermite / H2 reduction |
+| 302 | MAGT — magnetite | powder | Fe3O4, oxidises to HEMA hot, same reductions |
+| 303 | SPHA — sphalerite | powder | ZnS zinc ore, roasts to ZNOX + SO2, slow in acid |
+| 304 | CASS — cassiterite | powder | SnO2 tin ore, smelts to TIN, resists cold acid |
+| 305 | MALA — malachite | powder | green copper carbonate, effervesces in acid, calcines 523 K |
+| 306 | CHAL — chalcopyrite | powder | CuFeS2 main copper ore, oxidative leaching only |
+| 307 | RUTI — rutile | powder | TiO2 titanium ore, inert except Mg/Al/C/HF hot |
+
+58 reactions (56 in the new elements, 7 each, + 2
+SAND integration), all temperature gates verified
+reachable (v0.7 dead-gate rule; all 8 ores are ITH
+powders, ALUM/MAGN neighbours accepted solid or
+molten LAVA(ctype) at 900–1000 K gates, SAND
+carbothermal gate 1700 K below its 1973 K glass
+melt). Deliberate non-reactions: BAUX + COAL
+(refine first), SPHA + IRON (reactivity series),
+CASS/RUTI + cold acid, CHAL + cold dilute acid.
+
+### 15.2 Extractive metallurgy (system deepened)
+
+The ore front-end now feeds the oxide -> metal
+chains of earlier rounds, with a reactivity ladder
+across ore classes: carbonate MALA reacts cold,
+sulfides SPHA/CHAL need roasting or oxidative
+leaching (roast SO2 feeds the v0.14 Contact
+process), oxide ores HEMA/MAGT/CASS reduce
+directly (CMON blast furnace, H2 green-steel
+reduction, ALUM thermite), BAUX must be
+alkali-refined to ALOX first, and RUTI is the inert
+end member. MAGT oxidises to HEMA above 800 K
+(one-way inter-ore step). SAND joins as the silicon
+ore: carbothermal above 1700 K and magnesiothermic
+above 900 K, both to SLCN. Ores are neutral, so no
+pH change; thermal table gained the 8 v0.15 rows.
+Reaction-site arithmetic only, no per-frame cost
+beyond neighbour scans.
+
+### 15.3 Build + headless tests (v0.15)
+
+- **Build:** Meson, `meson setup build
+  --buildtype=plain -Dcan_install=no -Dlua=lua5.2`,
+  `ninja -C build -j1 powder`: **539/539, exit 0,
+  11m55s, binary 15 MB**. Runtime IDs from
+  `build/src/ElementNumbers.h`: BAUX 300 … RUTI 307.
+- **New-elements scene** (`run-v15-new/`, Xvfb):
+  frame 1200, "done", no crash; totals 23619 →
+  20488 (600) → 20352 (1200); all 8 present at
+  frame 1; by 1200 ALOX 859, CUOX 1108, SALT 1155,
+  SO2 638, ZNOX 446. Screenshot
+  `screenshot-v15-600.png`. Caveats: MIRON 0
+  (freezes to IRON below 1811 K, verified in
+  micro2), ASH/CNCR 0 here (contact/calcination
+  competition, verified in micro/micro2).
+- **Micro scenes** (`run-v15-micro/`,
+  `run-v15-micro2/`): thermite ASH 0 → 18; MAGT
+  oxidation HEMA net 379 → 456; SPHA roast
+  ZNOX 0 → 107; MALA + HSO4 CUSO 2 → 31; CASS
+  smelting LAVA(molten TIN) 0 → 15; RUTI + MAGN
+  TITN 0 → 17; BAUX + BASE 543 → 79; SAND → SLCN
+  0 → 20; BAUX + CAO CNCR 0 → 10; HEMA + CMON
+  IRON 0 → 38; CHAL roast CUOX 0 → 787; MALA
+  calcination 683 → 4. Frame 300, "done".
+- **Efficiency:** 8 neighbour-scan updates plus one
+  in SAND, calcination spawn tries at most 4 cells
+  on an event, thermal rows read once at cache
+  build. No frame-time measurement (Xvfb
+  render-bound); no speedup or slowdown claimed.
+  See EFFICIENCY.md.
+
+### 15.4 Totals after v0.15
+
+112 new elements (104 through v0.14 + 8) and 506 new
+reactions (448 + 58). Known limits from §7.5
+otherwise stand.
+
+## Round 16 — 8 new elements, 64 reactions, alloying + selective corrosion (v0.16)
+
+Full table, equations, sources, proxies, dead-gate
+check and test numbers in
+[REALISM-elements-v16.md](sandbox://workspace/tpt-realistic/REALISM-elements-v16.md).
+
+### 16.1 New elements (8, IDs 308–315) and reactions (64)
+
+| ID | Element | Type | Key real properties |
+|----|---------|------|---------------------|
+| 308 | BRON — bronze | solid alloy | Cu-Sn, melts ~950 °C, green MALA patina in brine |
+| 309 | SOLD — solder | solid alloy | Sn-Pb eutectic, melts 183 °C, oxide dross |
+| 310 | STEL — steel | solid alloy | Fe-C, carburised from IRON, decarburises in hot CO2 |
+| 311 | NICH — nichrome | solid alloy | Ni-Cr heating alloy, passivated, sulfur weakness |
+| 312 | INVR — invar | solid alloy | Fe-Ni low expansion, rusts 5x slower than STEL |
+| 313 | DURL — duralumin | solid alloy | Al-Cu aircraft alloy, pits in brine |
+| 314 | MONL — monel | solid alloy | Ni-Cu seawater alloy, ignores brine |
+| 315 | PEWT — pewter | solid alloy | Sn-Sb, melts ~230 °C, Sb suppresses tin pest |
+
+64 reactions (56 in the new elements, 7 each, + 8
+alloying branches in COPR/TIN/IRON/NICK/ALUM/ANTM),
+all temperature gates verified reachable (v0.7
+dead-gate rule; alloy hot gates below each melt,
+formation gates below the scanning parent's melt,
+molten partners accepted as LAVA(ctype)).
+Deliberate non-reactions: BRON in dilute acid,
+STEL/DURL in concentrated HNO3 (passivation), NICH
+in HNO3/BRIN/hot air below 1200 K, MONL in brine.
+
+### 16.2 Alloying + selective corrosion (system deepened)
+
+The chain now runs ore -> oxide -> metal -> alloy:
+each alloy forms only where its parent metals meet
+hot (steel by carburising, IRON + CMON/COAL, and it
+can decarburise back in hot CO2). Alloy identity
+then shows in one shared environment: in BRIN, STEL
+rusts at 1/100, INVR at 1/500, DURL pits at 1/100,
+PEWT crusts at 1/500, BRON grows MALA patina at
+1/500 (closing a downhill bronze -> malachite ->
+copper loop), and MONL does nothing. Passivation
+and sulfidation separate the nickel alloys. Alloys
+are neutral, so no pH change; thermal table gained
+the 8 v0.16 rows. Reaction-site arithmetic only, no
+per-frame cost beyond neighbour scans.
+
+### 16.3 Build + headless tests (v0.16)
+
+- **Build:** Meson, `meson setup build
+  --buildtype=plain -Dcan_install=no -Dlua=lua5.2`,
+  `ninja -C build -j1 powder`: **547/547, exit 0,
+  12m20s, binary 15 MB**. Runtime IDs from
+  `build/src/ElementNumbers.h`: BRON 308 … PEWT 315.
+- **New-elements scene** (`run-v16-new/`, Xvfb):
+  frame 1200, "done", no crash; totals 28502 →
+  26423 (600) → 26221 (1200); all 8 present at
+  frame 1; by 1200 SALT 927, ASH 307, CUOX 86,
+  FERO 79, PBOX 57, MALA 2. Screenshot
+  `screenshot-v16-600.png`. Caveats: RUST only 1
+  (contact-limited here; BRIN contrast in micro2),
+  CUSO 0 (no HSO4 partner in scene).
+- **Micro scenes** (`run-v16-micro/` … `micro3/`):
+  formation BRON net +37, NICH 0 → 50, INVR 0 → 58,
+  MONL net +50, SOLD 0 → 40 solid at 453 K, PEWT
+  0 → 60 after quench, STEL carburising net +6 with
+  decarburisation CMON 0 → 23; BRIN contrast DURL
+  846 → 793 pitting vs MONL exactly 847 unchanged,
+  BRON patina MALA 0 → 1. "done", no crash.
+- **Efficiency:** 8 neighbour-scan updates plus
+  alloying branches in 6 existing scans (IRON gains
+  one extra scan loop), thermal rows read once at
+  cache build. No frame-time measurement (Xvfb
+  render-bound); no speedup or slowdown claimed.
+  See EFFICIENCY.md.
+
+### 16.4 Totals after v0.16
+
+120 new elements (112 through v0.15 + 8) and 570 new
+reactions (506 + 64). Known limits from §7.5
+otherwise stand.
+
+## Round 17 — 8 new elements, 59 reactions, ceramics + refractories (v0.17)
+
+Full table, equations, sources, proxies, dead-gate
+check and test numbers in
+[REALISM-elements-v17.md](sandbox://workspace/tpt-realistic/REALISM-elements-v17.md).
+
+### 17.1 New elements (8, IDs 316–323) and reactions (59)
+
+| ID | Element | Type | Key real properties |
+|----|---------|------|---------------------|
+| 316 | KAOL — kaolin clay | powder | porcelain clay, fires >1400 K, fluxed 1200 K |
+| 317 | FELS — feldspar | powder | ceramic flux, melts ~1150 °C, weathers to KAOL |
+| 318 | PORC — porcelain | solid ceramic | inert to acid/brine, thermal-shock cracks |
+| 319 | ZROC — zirconia | solid refractory | melts 2715 °C, k ~2 thermal barrier |
+| 320 | SICB — silicon carbide | solid refractory | k ~120, oxidises to SAND scale, Acheson-made |
+| 321 | BNIT — boron nitride | solid ceramic | white graphite, steam-hydrolyses to BORC+AMMO |
+| 322 | GRPH — graphite | solid conductor | electrode/reductant, burns hot, inert cold |
+| 323 | ZEOL — zeolite | powder | molecular sieve, softens brine, strips AMMO/H2S |
+
+59 reactions (56 in the new elements, 7 each, + 3
+integration in SAND/BORX/COAL; ZIRC oxidation product
+upgraded ASH -> ZROC, not counted), all temperature
+gates verified reachable (v0.7 dead-gate rule; ITH
+powders/refractories, PORC/ZROC gates below their
+melts, molten ALUM accepted as LAVA(ctype), BORX
+formation gate below its melt and vitrification
+check). Deliberate non-reactions: ceramics in cold
+ACID/BRIN, ZEOL in BASE/WATR, GRPH in cold acid/alkali.
+
+### 17.2 Ceramics, refractories, weathering (system deepened)
+
+The chain now runs ore -> oxide -> metal -> alloy ->
+ceramic/refractory. FELS flux drops KAOL firing from
+1400 K to 1200 K and fluxes glass batches; FELS
+weathers back to KAOL at 1/500 (where clay comes
+from); KAOL/FELS + BASE becomes ZEOL, whose ion
+exchange softens BRIN to WATR and strips AMMO/H2S as
+a consumable. Refractories separate by specific
+attackers only (HF, steam hydrolysis, oxidation
+scale, hot alkali/slag), PORC adds thermal-shock
+failure, and GRPH is the conducting exception.
+Ceramics are neutral, so no pH change; thermal table
+gained the 8 v0.17 rows. Reaction-site arithmetic
+only, no per-frame cost beyond neighbour scans.
+
+### 17.3 Build + headless tests (v0.17)
+
+- **Build:** Meson, `meson setup build
+  --buildtype=plain -Dcan_install=no -Dlua=lua5.2
+  -Dstatic=prebuilt`, `ninja -C build -j1 powder`:
+  **556/556, exit 0, 12m25s, binary 54 MB** (static
+  prebuilt bundle because the VM lacked system
+  lua5.2/libcurl dev packages; see
+  REALISM-elements-v17.md). Runtime IDs from
+  `build/src/ElementNumbers.h`: KAOL 316 … ZEOL 323.
+- **New-elements scene** (`run-v17-new/`, Xvfb):
+  frame 1200, "done", no crash; totals 28496 ->
+  22097 (600) -> 21927 (1200); all 8 present at
+  frame 1; by 1200 SALT 1280, BGLA 201, PORC net
+  2722 -> 2923, ZEOL 2726 -> 833. Screenshot
+  `screenshot-v17-600.png`. Caveats: BORC 0
+  (hydrolysis product reacts onward), MGLS 1,
+  CNCR 8 (contact-limited here).
+- **Micro scene** (`run-v17-micro/`): PORC
+  683 -> 1199 (firing), ZROC 0 -> 24, BNIT 0 -> 30,
+  GRPH 208 -> 544, BGLA 0 -> 49, ZEOL 1366 -> 489
+  with SALT 0 -> 156, CMON 0 -> 22. Frame 300,
+  "done", no crash.
+- **Efficiency:** 8 neighbour-scan updates plus
+  branches in SAND/BORX scans and one temperature
+  check in COAL, thermal rows read once at cache
+  build. No frame-time measurement (Xvfb
+  render-bound); no speedup or slowdown claimed.
+  See EFFICIENCY.md.
+
+### 17.4 Totals after v0.17
+
+128 new elements (120 through v0.16 + 8) and 629 new
+reactions (570 + 59). Known limits from §7.5
+otherwise stand.
+
+## Round 18 — 8 new elements, 63 reactions, polymers + elastomers (v0.18)
+
+Full table, equations, sources, proxies, dead-gate
+check and test numbers in
+[REALISM-elements-v18.md](sandbox://workspace/tpt-realistic/REALISM-elements-v18.md).
+
+### 18.1 New elements (8, IDs 324–331) and reactions (63)
+
+| ID | Element | Type | Key real properties |
+|----|---------|------|---------------------|
+| 324 | POLY — polyethylene | solid polymer | inert to acid/alkali, pyrolyses >650 K, ozone 1/500 |
+| 325 | PPRO — polypropylene | solid polymer | tertiary C-H: ozone 1/200, hot-solvent soluble |
+| 326 | PVCL — PVC | solid polymer | dehydrochlorinates >500 K venting ACID, self-extinguishing |
+| 327 | PLST — polystyrene | solid polymer | acetone collapses it 1/20, depolymerises >650 K |
+| 328 | NYLN — nylon | solid polyamide | amide hydrolysis acid-fast, alkali-slow |
+| 329 | RUBR — natural rubber | solid elastomer | vulcanises with hot SULF, ozonolysis 1/20 |
+| 330 | TEFL — PTFE | solid fluoropolymer | inert except alkali metals / molten alkali / >800 K |
+| 331 | PETE — PET polyester | solid polyester | ester hydrolysis alkali-fast, methanolysis recycling |
+
+63 reactions (56 in the new elements, 7 each, + 7
+integration in ETHN/PRPE/BENZ/AMMO/TOLU), all
+temperature gates verified reachable (v0.7 dead-gate
+rule; all 8 are ITH solids with softening not
+modelled, steam hydrolysis uses WTRV, PETE+MTOH
+ungated because MTOH boils at 338 K, molten ALUM
+accepted as LAVA(ctype)). PLST not PSTE (original
+paste). Deliberate non-reactions: polyolefins in
+cold acid/alkali, TEFL in almost everything.
+
+### 18.2 Polymers, ageing ladder, hydrolysis (system deepened)
+
+Ozone ageing is a structural rate ladder: RUBR 1/20,
+PPRO 1/200, POLY 1/500, TEFL never. Condensation
+polymers hydrolyse with opposite pH preference
+(NYLN acid-fast, PETE alkali-fast) while polyolefins
+ignore acid/alkali; PETE returns GLYC and
+methanolyses (recycling). Fire identity: PVCL vents
+ACID and is CAO-scrubbed, PLST/RUBR sooty, NYLN
+vents NO2, TEFL does not burn. Formation from
+earlier monomers: ETHN/PRPE over TITN catalyst
+(Ziegler–Natta, unconsumed), RUBR vulcanisation.
+Neutral parcels, no pH change; thermal table gained
+the 8 v0.18 rows. Reaction-site arithmetic only.
+
+### 18.3 Build + headless tests (v0.18)
+
+- **Build:** Meson, `meson setup build
+  --buildtype=plain -Dcan_install=no -Dlua=lua5.2
+  -Dstatic=prebuilt` (v0.17 workaround reused:
+  PYTHONPATH user site-packages, PKG_CONFIG_PATH
+  local Lua 5.2 entry), `ninja -C build -j1 powder`:
+  **564/564, exit 0, 12m55s, binary 54 MB**.
+  Runtime IDs from `build/src/ElementNumbers.h`:
+  POLY 324 … PETE 331.
+- **New-elements scene** (`run-v18-new/`, Xvfb):
+  frame 1200, "done", no crash; totals 28500 ->
+  9119 (600) -> 6999 (1200); all 8 present at frame
+  1. Caveat: hot O2 rows ignite via generic
+  Flammable path and fire spreads, burning out
+  POLY/PPRO/PLST/RUBR by frame 300; survival
+  ordering TEFL 2722 -> 2355, PETE -> 125, PVCL
+  839 at frame 300. Screenshot
+  `screenshot-v18-600.png`.
+- **Micro scene** (`run-v18-micro/`): POLY net
+  682 -> 713, PPRO 2 -> 27, TEFL 683 -> 739, BENZ
+  683 -> 30 (PLST chain), TOLU 683 -> 1 (PETE
+  chain, GLYC 0 -> 8), RUBR 1363 -> 626 vs POLY
+  growth in same ozone layout. Frame 300, "done".
+- **Efficiency:** 8 neighbour-scan updates plus
+  branches in 5 existing scans, thermal rows read
+  once at cache build. No frame-time measurement
+  (Xvfb render-bound); no speedup or slowdown
+  claimed. See EFFICIENCY.md.
+
+### 18.4 Totals after v0.18
+
+136 new elements (128 through v0.17 + 8) and 692 new
+reactions (629 + 63). Known limits from §7.5
+otherwise stand; polymer softening/melting is not
+modelled (ITH solids, decomposition gates instead).
+
+## Round 19 — 8 new elements, 60 reactions, natural polymers + fibre identity (v0.19)
+
+Full table, equations, sources, proxies, dead-gate
+check and test numbers in
+[REALISM-elements-v19.md](sandbox://workspace/tpt-realistic/REALISM-elements-v19.md).
+
+### 19.1 New elements (8, IDs 332–339) and reactions (60)
+
+| ID | Element | Type | Key real properties |
+|----|---------|------|---------------------|
+| 332 | CELL — cellulose pulp | powder | kraft-pulped from SAWD, hydrolyses to GLUC, bleaches to PAPR |
+| 333 | PAPR — paper | solid sheet | ignites ~233 °C, soaks back to CELL, yellows in OZON |
+| 334 | COTT — cotton | solid fibre | alkali-proof (mercerisation), acid-tendered, bleach-damaged |
+| 335 | WOOL — wool | solid fibre | keratin: dissolves in BASE/BLEA, resists ACID, burns to SO2 |
+| 336 | SILK — silk | solid fibre | fibroin: hot-alkali and acid both dissolve it, yellows |
+| 337 | LETH — leather | solid | tanned collagen: wet rot, acid red rot, ozone cracking |
+| 338 | STAR — starch | powder | gelatinises to PSTE, hydrolyses to GLUC, refuses YEST raw |
+| 339 | FATT — fat/oil | liquid | triglycerides: saponifies to SOAP+GLYC, rancid in OZON |
+
+60 reactions (57 in the new elements, CELL 8 and
+7 each for the rest, + 3 integration in SAWD/GLUC/
+OIL), all temperature gates verified reachable
+(v0.7 dead-gate rule; natural polymers are ITH,
+FATT gates below its 620 K decomposition, STAR+
+WATR 340 K under the 373 K boil, FATT+ETOH and
+OIL+GLYC ungated because ETOH/OIL boil low).
+Deliberate non-reactions: COTT in BASE, WOOL in
+cold ACID, STAR with YEST, FATT in WATR; cotton
+nitration not modelled (GLYC precedent).
+
+### 19.2 Natural polymers, fibre identity, saponification (system deepened)
+
+The chain extends past synthetic polymers to the
+natural polymers they imitate. Fibre identity is
+the classic textile test as a rate table: BASE
+dissolves WOOL 1/50, SILK 1/200 hot, COTT never;
+ACID inverts the order (COTT 1/50, SILK 1/200,
+WOOL resists); BLEA destroys WOOL at 1/20.
+Proteins pyrolyse venting AMMO and WOOL burns to
+SO2 (keratin sulfur) where SILK/LETH give NO2.
+The cellulose loop closes: SAWD -> CELL -> PAPR
+-> CELL (re-sheeting spends BLEA), and CELL/
+PAPR/COTT/STAR hydrolyse to GLUC, while STAR
+gelatinises to PSTE and refuses raw fermentation.
+FATT mirrors PETE's ester chemistry at kitchen
+temperature: saponification to SOAP+GLYC, steam
+fat-splitting, biodiesel transesterification,
+ozone rancidity. Neutral parcels, no pH change;
+thermal table gained the 8 v0.19 rows.
+Reaction-site arithmetic only.
+
+### 19.3 Build + headless tests (v0.19)
+
+- **Build:** Meson, `meson setup build
+  --buildtype=plain -Dcan_install=no -Dlua=lua5.2
+  -Dstatic=prebuilt` (v0.17 workaround reused:
+  `PATH`/`PYTHONPATH` to the user site-packages for
+  meson/ninja, `PKG_CONFIG_PATH=/tmp/luapc` — the
+  Lua 5.2 pkg-config entry had been cleared from
+  /tmp and was recreated pointing at the tpt-libs
+  prebuilt bundle; the VM still lacks system
+  lua5.2/libcurl dev packages), `ninja -C build -j1
+  powder`: **572/572, exit 0, 13m41s, binary
+  54 MB**. Runtime IDs from
+  `build/src/ElementNumbers.h`: CELL 332, PAPR 333,
+  COTT 334, WOOL 335, SILK 336, LETH 337, STAR 338,
+  FATT 339.
+- **New-elements scene** (`run-v19-new/`, Xvfb):
+  frame 1200, "done", no crash; totals 28489 ->
+  22427 (300) -> 16200 (600) -> 12650 (1200); all 8
+  present at frame 1 (2723-2735 each). Caveat: hot
+  O2 rows ignite through the generic Flammable
+  path and fire spreads (FIRE 1368 at frame 300),
+  so CELL/STAR/FATT fall fastest; the survival
+  ordering is itself the result: LETH 2729 -> 1178
+  and SILK 2725 -> 1138 persist (slow rot/alkali),
+  PAPR 2727 -> 27 (soaking + acid + fire), SOAP
+  0 -> 558 with GLYC 0 -> 346 (saponification),
+  PSTE 0 -> 90 (gelatinisation), SALT 975, SOOT
+  279. Screenshot `screenshot-v19-600.png`.
+- **Micro scene** (`run-v19-micro/`, Xvfb, frame
+  300, "done"): PAPR net 684 -> 704 (CELL+BLEA
+  formation outpaces soaking), SAWD 682 -> 457
+  (kraft pulping; CELL net falls 682 -> 166 as
+  bleaching consumes it), STAR 1366 -> 218 with
+  PSTE 0 -> 93 (gelatinisation; GLUC+PLNT
+  formation partly offsets), SOAP 0 -> 14
+  (saponification, contact-limited), FATT
+  677 -> 519, COTT 1364 -> 1201 vs WOOL
+  1364 -> 1172 across the BASE/ACID contrast rows,
+  SALT 0 -> 392. Caveat: total grows 10682 ->
+  15292 because PLNT grows in the GLUC block.
+- **Efficiency:** 8 neighbour-scan updates, one
+  new scan in OIL, a new update in SAWD, one
+  branch in GLUC, thermal rows read once at cache
+  build. No frame-time measurement (Xvfb
+  render-bound); no speedup or slowdown claimed.
+  See EFFICIENCY.md.
+
+### 19.4 Totals after v0.19
+
+144 new elements (136 through v0.18 + 8) and 752
+new reactions (692 + 60). Known limits from §7.5
+otherwise stand; natural-polymer softening is
+not modelled (ITH, decomposition gates instead).
+
+## Round 20 — 8 new elements, 68 reactions, pigments + dyes + litmus (v0.20)
+
+Full table, equations, sources, proxies, dead-gate
+check and test numbers in
+[REALISM-elements-v20.md](sandbox://workspace/tpt-realistic/REALISM-elements-v20.md).
+
+### 20.1 New elements (8, IDs 340–347) and reactions (68)
+
+| ID | Element | Type | Key real properties |
+|----|---------|------|---------------------|
+| 340 | OCHR — yellow ochre | powder | goethite earth, calcines to red HEMA, permanent |
+| 341 | ULTR — ultramarine | powder | alkali-fast fresco blue, acid vents H2S |
+| 342 | AZUR — azurite | powder | copper carbonate, acid fizz, damp -> MALA |
+| 343 | VERM — vermilion | powder | HgS, roasts back to MERC, cold-acid insoluble |
+| 344 | TIOX — titanium white | powder | near-inert TiO2, anneals to RUTI, photocatalytic |
+| 345 | MADR — madder dye | powder | alizarin, dyes WOOL >> COTT, bleach-fugitive |
+| 346 | LITM — blue litmus | powder | acid flips it red, alkali leaves it blue |
+| 347 | LITR — red litmus | powder | alkali flips it blue, acid leaves it red |
+
+68 reactions (62 in the new elements, OCHR/ULTR 7
+each and 8 each for the rest, + 6 integration in
+HEMA/KAOL/COPR/SULF/ETOH/SODC; TITN oxidation
+product upgraded ASH -> TIOX, not counted), all
+temperature gates verified reachable (v0.7 dead-gate
+rule; ITH powders, molten ALUM/MAGN accepted as
+LAVA(ctype), low-boiling partners HFAC/BLEA/FATT/
+ETOH/PLNT ungated). Deliberate non-reactions:
+mineral pigments in alkali/bleach/ozone, ULTR in
+alkali, VERM in cold acid, LITM in alkali and LITR
+in acid; vermilion light-darkening not modelled.
+
+### 20.2 Colour chemistry: permanence ladder, pH indication (system deepened)
+
+The chain reaches colour. Pigment permanence is a
+structural ladder: OCHR/TIOX ignore alkali, bleach,
+ozone and water; ULTR is alkali-fast but acid
+collapses its sulfide cage venting H2S (even
+vinegar); AZUR fizzes CO2 in every acid and damp
+alters it to green MALA; VERM ignores cold acid
+but roasts back to MERC — pigment and ore in one;
+MADR fades in bleach/ozone where mineral reds
+persist, dyes WOOL five times faster than COTT,
+and lakes with ALUM. Yellow OCHR calcines to red
+HEMA (HEMA weathers back at 1/500); TIOX anneals
+to RUTI and photocatalytically decomposes OZON
+unconsumed. The pH parcel system becomes visible:
+LITM/LITR are a reversible indicator pair whose
+rate table is the transition (strong acid/alkali
+1/10, weak ACOH/CITR/CALH/SODC/AMMO slower), the
+wrong side does nothing, and bleach destroys the
+chromophore instead of flipping it. Neutral
+parcels, no pH change; thermal table gained the 8
+v0.20 rows. Reaction-site arithmetic only.
+
+### 20.3 Build + headless tests (v0.20)
+
+- **Build:** Meson, `meson setup build
+  --buildtype=plain -Dcan_install=no -Dlua=lua5.2
+  -Dstatic=prebuilt` (v0.17 workaround reused:
+  `PATH`/`PYTHONPATH` user site-packages,
+  `PKG_CONFIG_PATH=/tmp/luapc`), `ninja -C build
+  -j1 powder`: **580/580, exit 0, 13m09s, binary
+  54 MB**. Runtime IDs from
+  `build/src/ElementNumbers.h`: OCHR 340 … LITR 347.
+- **New-elements scene** (`run-v20-new/`, Xvfb):
+  frame 1200, "done", no crash; totals 28489 ->
+  23372 (600) -> 22668 (1200); all 8 present at
+  frame 1. Permanence ordering: VERM 2730 -> 2566,
+  TIOX -> 2433 (RUTI 75), AZUR -> 2141 (CO2 519),
+  ULTR -> 1520 (H2S 210 by frame 1), OCHR -> 1695
+  (HEMA 275 calcination; MIRON 0, CMON escapes),
+  MADR -> 1042, LITM -> 1667 / LITR -> 1790
+  flipping both ways. Screenshot
+  `screenshot-v20-600.png`. Caveat: powders fall
+  and rows mix.
+- **Micro scene** (`run-v20-micro/`): OCHR 0 -> 29
+  (weathering), AZUR 0 -> 3 (patina), VERM 0 -> 37
+  (dry process), TIOX 0 -> 36 (TITN oxidation),
+  LITM 5 -> 120 (flip + fermentation), ULTR net
+  1359 -> 857 (acid destruction outpaces furnace
+  formation). Frame 300, "done", no crash.
+- **Efficiency:** 8 neighbour-scan updates plus
+  one branch each in six existing scans, thermal
+  rows read once at cache build. No frame-time
+  measurement (Xvfb render-bound); no speedup or
+  slowdown claimed. See EFFICIENCY.md.
+
+### 20.4 Totals after v0.20
+
+152 new elements (144 through v0.19 + 8) and 820
+new reactions (752 + 68). Known limits from §7.5
+otherwise stand; pigment/dye melting is not
+modelled (ITH powders, decomposition gates
+instead), and indicator parcels are spent 1:1
+where a real drop would consume negligible acid.
+
+## Round 21 — 8 new elements, 69 reactions, photography + photochemistry (v0.21)
+
+Full table, equations, sources, proxies, dead-gate
+check and test numbers in
+[REALISM-elements-v21.md](sandbox://workspace/tpt-realistic/REALISM-elements-v21.md).
+
+### 21.1 New elements (8, IDs 348–355) and reactions (69)
+
+| ID | Element | Type | Key real properties |
+|----|---------|------|---------------------|
+| 348 | AGCL — silver chloride | powder | photolyses in daylight, fixer/ammonia-soluble, water/acid-insoluble |
+| 349 | AGBR — silver bromide | powder | film emulsion salt, most light-sensitive, ammonia barely touches it |
+| 350 | AGIO — silver iodide | powder | least soluble/sensitive, fixer crawls, ammonia does nothing |
+| 351 | PRUS — Prussian blue | powder | cyanotype pigment, acid/light-fast, alkali destroys it |
+| 352 | PDIC — potassium dichromate | powder | Cr(VI) oxidiser, breathalyser, gum-print hardener |
+| 353 | HQON — hydroquinone | powder | photographic developer, reduces silver halides to metal |
+| 354 | GELT — gelatin | powder | collagen binder, swells to GEL, coats emulsion into FILM |
+| 355 | FILM — photographic film | solid | daylight fogs it, HQON develops, THIO fixes to PETE base |
+
+69 reactions (62 in the new elements, AGIO/HQON 7
+each and 8 each for the rest, + 7 integration in
+SILV/BROM/IODN/CHRM/BENZ/LETH×2; AGNO chloride
+precipitate upgraded ASH -> AGCL, not counted), all
+temperature gates verified reachable (v0.7 dead-gate
+rule; ITH powders/solid, molten ZINC/COPR/SILV
+accepted as LAVA(ctype), ETOH/BENZ/WATR partners
+ungated or gated below boiling).
+
+### 21.2 Photochemistry: daylight as a reagent (system deepened)
+
+The colour chain reaches light. The existing
+HasDaylight proxy (open sky or adjacent PHOT,
+previously CHLO+H2 and PLNT growth) becomes the
+photographic reagent: silver halides photolyse and
+FILM fogs only in daylight, so dark storage preserves
+them — sensitivity ladder AGBR 1/100 > AGCL 1/200 >
+AGIO 1/500. The Ksp solubility ladder runs through
+fixer/ammonia rates (THIO: AGCL 1/20 > AGBR 1/50 >
+AGIO 1/500; AMMO dissolves AGCL, barely AGBR, never
+AGIO), while water/brine/acid do nothing. The workflow
+closes: GELT extracted from LETH in hot water coats
+halide into FILM, HQON develops, THIO fixes FILM to
+its PETE base, BLEA strips the image, PDIC hardens
+GELT and oxidises ETOH (breathalyser). PRUS inverts
+ULTR — acid/light-fast, alkali-destroyed, the
+cyanotype washing rule. Neutral parcels, no pH
+change; thermal table gained the 8 v0.21 rows.
+Daylight scans run only after a chance roll passes.
+
+### 21.3 Build + headless tests (v0.21)
+
+- **Build:** Meson `-Dstatic=prebuilt` (v0.17
+  workaround, `/tmp/luapc` recreated), `ninja -j1
+  powder`: **588/588, exit 0, 13m27s, binary 55 MB**.
+  Runtime IDs AGCL 348 … FILM 355.
+- **New-elements scene** (`run-v21-new/`, Xvfb):
+  frame 1200, "done", no crash; totals 28497 ->
+  20587 (600) -> 20453 (1200); all 8 present at
+  frame 1. SILV 38 -> 3453 (photolysis/developer),
+  AGCL -> 767, AGBR -> 733, AGIO -> 1455 (ladders
+  in order), PRUS -> 1511 with OCHR 219, HQON
+  3338 -> 1, GEL 152, FILM -> 2614, SOOT 773.
+  Screenshot `screenshot-v21-600.png`. First run
+  caught a daylight mass-doubling loop (spawned
+  BROM + SILV -> 2xAGBR); photolysis halogen now
+  escapes untracked, rerun AGBR 773 -> 733.
+- **Micro scenes:** `run-v21-micro/` frame 300
+  "done" (AGCL 12 -> 130, AGIO 0 -> 37, GELT
+  889 -> 37 coating, SOOT 177); `run-v21-micro2/`
+  checkerboard formation (PRUS 0 -> 83, PDIC
+  0 -> 12, GELT 0 -> 47) after lowering formation
+  gates below product decomposition gates, which
+  the first micro2 run exposed (PRUS 0).
+- **Efficiency:** 8 neighbour-scan updates plus
+  branches in six existing scans; daylight column
+  scans only after a chance roll passes; thermal
+  rows read once at cache build. No frame-time
+  measurement (Xvfb render-bound); no speedup or
+  slowdown claimed. See EFFICIENCY.md.
+
+### 21.4 Totals after v0.21
+
+160 new elements (152 through v0.20 + 8) and 889
+new reactions (820 + 69). Known limits from §7.5
+otherwise stand; photographic-salt melting is not
+modelled (ITH, reaction gates instead), daylight is
+the HasDaylight proxy (no light field, no dose
+accumulation — latent image is compressed into
+fogging/development), and developed silver on FILM
+is a SOOT image proxy.

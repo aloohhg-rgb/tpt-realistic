@@ -66,5 +66,27 @@ static int update(UPDATE_FUNC_ARGS)
 	// Surface-tension-like cohesion, weaker than water: crude oil surface
 	// tension is ~0.025-0.030 N/m vs water's 0.073 N/m.
 	RealisticLiquids::ApplyLiquidCohesion(parts, i, x, y, PT_OIL, pmap, 0.5f);
+	// v0.19: fatty-acid proxy esterifies with glycerol
+	// to triglyceride fat, venting water (compressed;
+	// ungated because OIL boils at 333 K).
+	for (auto rx = -1; rx <= 1; rx++)
+	{
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (rx || ry)
+			{
+				auto r = pmap[y+ry][x+rx];
+				if (!r)
+					continue;
+				if (TYP(r)==PT_GLYC && sim->rng.chance(1, 200))
+				{
+					//@ OIL + GLYC -> FATT + WATR (esterification)
+					sim->part_change_type(i,x,y,PT_FATT);
+					sim->part_change_type(ID(r),x+rx,y+ry,PT_WATR);
+					return 0;
+				}
+			}
+		}
+	}
 	return 0;
 }

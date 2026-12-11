@@ -96,6 +96,18 @@ static int update(UPDATE_FUNC_ARGS)
 				// High-temperature oxidation in air:
 				// 4 Cr + 3 O2 -> 2 Cr2O3. Both particles become
 				// ASH as a powder proxy for the oxide.
+				// v0.21: alkaline oxidative roast to potassium
+				// dichromate PDIC (air O2 compressed out;
+				// 1/50 above 600 K — below PDIC's own 700 K
+				// decomposition gate so the product survives;
+				// KOH is ITH, CHRM melts at 2180 K).
+				else if (TYP(r)==PT_KOH && parts[i].temp > 600.15f && sim->rng.chance(1, 50))
+				{
+					//@ CHRM + KOH -> PDIC + SALT (dichromate roast)
+					sim->part_change_type(i,x,y,PT_PDIC);
+					sim->part_change_type(ID(r),x+rx,y+ry,PT_SALT);
+					return 0;
+				}
 				else if (TYP(r)==PT_O2 && parts[i].temp > 1500.15f && sim->rng.chance(1, 20))
 				{
 					//@ CHRM + O2 -> 2xASH (Cr2O3)

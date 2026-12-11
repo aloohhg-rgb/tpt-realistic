@@ -103,6 +103,15 @@ static int update(UPDATE_FUNC_ARGS)
 				// ACID particle becomes SO2; the real 1:1
 				// stoichiometry is compressed to 1:1 per
 				// particle and the water is not tracked.
+				// v0.21: 2 Ag + Cl2 -> 2 AgCl (chlorine tarnish
+				// to the photographic salt AGCL; 1/100).
+				else if (TYP(r)==PT_CHLO && sim->rng.chance(1, 100))
+				{
+					//@ SILV + CHLO -> AGCL + AGCL (silver chloride tarnish)
+					sim->part_change_type(i,x,y,PT_AGCL);
+					sim->part_change_type(ID(r),x+rx,y+ry,PT_AGCL);
+					return 0;
+				}
 				else if (TYP(r)==PT_ACID && parts[i].temp > 373.15f && sim->rng.chance(1, 300))
 				{
 					//@ SILV + ACID -> SALT + SO2 (Ag2SO4, hot conc. acid only)

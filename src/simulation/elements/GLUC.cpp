@@ -103,10 +103,18 @@ static int update(UPDATE_FUNC_ARGS)
 				if (!r)
 					continue;
 				auto rt = TYP(r);
+				// v0.19: plants polymerise glucose to starch
+				// for storage; PLNT is kept (living tissue).
+				if (rt==PT_PLNT && sim->rng.chance(1, 200))
+				{
+					//@ GLUC + PLNT -> STAR + PLNT (starch storage)
+					sim->part_change_type(i,x,y,PT_STAR);
+					return 0;
+				}
 				// Fermentation: C6H12O6 -> 2 C2H5OH + 2 CO2.
 				// GLUC becomes ETOH or CO2 (ensemble 1:1);
 				// YEST is the unchanged catalyst.
-				if (rt==PT_YEST && sim->rng.chance(1, 200))
+				else if (rt==PT_YEST && sim->rng.chance(1, 200))
 				{
 					//@ GLUC + YEST -> ETOH or CO2 + YEST (fermentation)
 					sim->part_change_type(i,x,y,sim->rng.chance(1, 2) ? PT_ETOH : PT_CO2);

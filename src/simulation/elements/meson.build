@@ -328,6 +328,134 @@ simulation_elem_names = [
 	'PHAC',
 	'PERM',
 	'SELN',
+	# Realistic fork v0.12 (new elements): appended at the end
+	# so every existing element keeps its ID and old saves
+	# still load. IDs 276-283 (ID = list index + 1: the
+	# disabler() entry above EMBR occupies ID 146 — see
+	# build/src/ElementNumbers.h, not the list index, for the
+	# true IDs).
+	'BORC',
+	'HFAC',
+	'THIO',
+	'MNDX',
+	'CACA',
+	'N2OX',
+	'INDI',
+	'PENT',
+	# Realistic fork v0.13 (new elements): appended at the end
+	# so every existing element keeps its ID and old saves
+	# still load. IDs 284-291 (ID = list index + 1: the
+	# disabler() entry above EMBR occupies ID 146 — see
+	# build/src/ElementNumbers.h, not the list index, for the
+	# true IDs).
+	'SODC',
+	'BLEA',
+	'FORA',
+	'KCLO',
+	'PALL',
+	'BENZ',
+	'ZIRC',
+	'PRPE',
+	'SO3',
+	'PYRT',
+	'GALN',
+	'FESU',
+	'AGNO',
+	'BACL',
+	'TOLU',
+	'CERI',
+	# Realistic fork v0.15 (new elements): appended at the end
+	# so every existing element keeps its ID and old saves
+	# still load. IDs 300-307 (ID = list index + 1: the
+	# disabler() entry above EMBR occupies ID 146 — see
+	# build/src/ElementNumbers.h, not the list index, for the
+	# true IDs).
+	'BAUX',
+	'HEMA',
+	'MAGT',
+	'SPHA',
+	'CASS',
+	'MALA',
+	'CHAL',
+	'RUTI',
+	# Realistic fork v0.16 (new elements): appended at the end
+	# so every existing element keeps its ID and old saves
+	# still load. IDs 308-315 (ID = list index + 1: the
+	# disabler() entry above EMBR occupies ID 146 - see
+	# build/src/ElementNumbers.h, not the list index, for the
+	# true IDs).
+	'BRON',
+	'SOLD',
+	'STEL',
+	'NICH',
+	'INVR',
+	'DURL',
+	'MONL',
+	'PEWT',
+	# Realistic fork v0.17 (new elements): appended at the end
+	# so every existing element keeps its ID and old saves
+	# still load. IDs 316-323 (ID = list index + 1: the
+	# disabler() entry above EMBR occupies ID 146 - see
+	# build/src/ElementNumbers.h, not the list index, for the
+	# true IDs).
+	'KAOL',
+	'FELS',
+	'PORC',
+	'ZROC',
+	'SICB',
+	'BNIT',
+	'GRPH',
+	'ZEOL',
+	'POLY',
+	'PPRO',
+	'PVCL',
+	'PLST',
+	'NYLN',
+	'RUBR',
+	'TEFL',
+	'PETE',
+	# Realistic fork v0.19 (new elements): appended at the end
+	# so every existing element keeps its ID and old saves
+	# still load. IDs 332-339 (ID = list index + 1: the
+	# disabler() entry above EMBR occupies ID 146 - see
+	# build/src/ElementNumbers.h, not the list index, for the
+	# true IDs).
+	'CELL',
+	'PAPR',
+	'COTT',
+	'WOOL',
+	'SILK',
+	'LETH',
+	'STAR',
+	'FATT',
+	# Realistic fork v0.20 (new elements): appended at the end
+	# so every existing element keeps its ID and old saves
+	# still load. IDs 340-347 (ID = list index + 1: the
+	# disabler() entry above EMBR occupies ID 146 - see
+	# build/src/ElementNumbers.h, not the list index, for the
+	# true IDs).
+	'OCHR',
+	'ULTR',
+	'AZUR',
+	'VERM',
+	'TIOX',
+	'MADR',
+	'LITM',
+	'LITR',
+	# Realistic fork v0.21 (new elements): appended at the end
+	# so every existing element keeps its ID and old saves
+	# still load. IDs 348-355 (ID = list index + 1: the
+	# disabler() entry above EMBR occupies ID 146 - see
+	# build/src/ElementNumbers.h, not the list index, for the
+	# true IDs).
+	'AGCL',
+	'AGBR',
+	'AGIO',
+	'PRUS',
+	'PDIC',
+	'HQON',
+	'GELT',
+	'FILM',
 ]
 
 simulation_elem_src = []

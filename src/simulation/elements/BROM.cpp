@@ -126,6 +126,15 @@ static int update(UPDATE_FUNC_ARGS)
 					sim->part_change_type(ID(r),x+rx,y+ry,PT_SALT);
 					return 0;
 				}
+				// v0.21: 2 Ag + Br2 -> 2 AgBr (film-emulsion
+				// salt AGBR; 1/100, molten SILV accepted).
+				else if ((rt==PT_SILV || (rt==PT_LAVA && parts[ID(r)].ctype==PT_SILV)) && sim->rng.chance(1, 100))
+				{
+					//@ BROM + SILV -> AGBR + AGBR (silver bromide)
+					sim->part_change_type(i,x,y,PT_AGBR);
+					sim->part_change_type(ID(r),x+rx,y+ry,PT_AGBR);
+					return 0;
+				}
 				// Halogen flame quenching (radical scavenging):
 				// the flame is put out to smoke and the BROM
 				// particle is unchanged — catalytic, so one

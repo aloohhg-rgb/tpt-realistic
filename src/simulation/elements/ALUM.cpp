@@ -127,7 +127,17 @@ static int update(UPDATE_FUNC_ARGS)
 				// zinc rate. The ALUM particle becomes H2 and
 				// the ACID particle becomes SALT (AlCl3 proxy);
 				// the real 1:3 stoichiometry is compressed.
-				if (TYP(r)==PT_ACID && sim->rng.chance(1, 20))
+				// Alloying (v0.16): aluminium + copper ->
+				// duralumin above 800 K, below ALUM melt
+				// 933.47 K (reachable); COPR still solid.
+				if (TYP(r)==PT_COPR && parts[i].temp > 800.15f && sim->rng.chance(1, 50))
+				{
+					//@ ALUM + COPR -> 2xDURL (duralumin alloying)
+					sim->part_change_type(i,x,y,PT_DURL);
+					sim->part_change_type(ID(r),x+rx,y+ry,PT_DURL);
+					return 0;
+				}
+				else if (TYP(r)==PT_ACID && sim->rng.chance(1, 20))
 				{
 					//@ ALUM + ACID -> H2 + SALT
 					sim->part_change_type(i,x,y,PT_H2);

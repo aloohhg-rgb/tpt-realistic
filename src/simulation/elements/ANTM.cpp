@@ -90,7 +90,18 @@ static int update(UPDATE_FUNC_ARGS)
 				auto rt = TYP(r);
 				// Hot oxidation: 4 Sb + 3 O2 -> 2 Sb2O3.
 				// Gate 800 K < 903.78 K melt (reachable).
-				if (rt==PT_O2 && parts[i].temp > 800.15f && sim->rng.chance(1, 100))
+				// Alloying (v0.16): antimony + molten tin ->
+				// pewter above 550 K (ANTM solid to 903.78 K;
+				// TIN neighbour is LAVA(TIN) at this heat).
+				// Product freezes below its 503 K melt.
+				if (rt==PT_LAVA && parts[ID(r)].ctype==PT_TIN && parts[i].temp > 550.15f && sim->rng.chance(1, 20))
+				{
+					//@ ANTM + LAVA(TIN) -> 2xPEWT (pewter alloying)
+					sim->part_change_type(i,x,y,PT_PEWT);
+					sim->part_change_type(ID(r),x+rx,y+ry,PT_PEWT);
+					return 0;
+				}
+				else if (rt==PT_O2 && parts[i].temp > 800.15f && sim->rng.chance(1, 100))
 				{
 					//@ ANTM + O2 -> 2xASH (Sb2O3)
 					sim->part_change_type(i,x,y,PT_ASH);

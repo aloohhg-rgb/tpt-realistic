@@ -98,6 +98,17 @@ static int update(UPDATE_FUNC_ARGS)
 				// quench rate the fire itself is put out, so a
 				// single particle can quench several flames
 				// before it is spent).
+				// v0.17: borax + ammonia -> boron nitride
+				// (BN synthesis route; gate 850 K below BORX's
+				// 1016 K melt and below the 950 K vitrification
+				// check above, so the branch is reachable).
+				if (TYP(r)==PT_AMMO && parts[i].temp > 850.15f && sim->rng.chance(1, 50))
+				{
+					//@ BORX + AMMO -> BNIT + WATR (boron nitride synthesis)
+					sim->part_change_type(i,x,y,PT_BNIT);
+					sim->part_change_type(ID(r),x+rx,y+ry,PT_WATR);
+					return 0;
+				}
 				if (TYP(r)==PT_FIRE && sim->rng.chance(1, 5))
 				{
 					//@ BORX + FIRE -> ASH + SMKE (flame retardant)
