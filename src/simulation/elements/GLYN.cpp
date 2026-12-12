@@ -14,6 +14,7 @@
 //     GLYN + GLYN -> GELT + WATR (peptide condensation, diketopiperazine proxy); 1/200; above 400 K
 //     GLYN + BLEA -> CO2 + SALT (chloramine oxidation); 1/100
 //     GLYN + ACID -> BRIN + WATR (glycine hydrochloride solution); 1/200
+//     GLYN + ARGN -> CREA + ORNI (AGAT plus methylation compressed, creatine synthesis); 1/100
 
 static int update(UPDATE_FUNC_ARGS);
 
@@ -142,6 +143,14 @@ static int update(UPDATE_FUNC_ARGS)
 					//@ GLYN + ACID -> BRIN + WATR (glycine hydrochloride solution)
 					sim->part_change_type(i,x,y,PT_BRIN);
 					sim->part_change_type(ID(r),x+rx,y+ry,PT_WATR);
+					return 0;
+				}
+				// GLYN + ARGN -> CREA + ORNI (AGAT plus methylation compressed, creatine synthesis)
+				else if (rt==PT_ARGN && sim->rng.chance(1, 100))
+				{
+					//@ GLYN + ARGN -> CREA + ORNI (AGAT plus methylation compressed, creatine synthesis)
+					sim->part_change_type(i,x,y,PT_CREA);
+					sim->part_change_type(ID(r),x+rx,y+ry,PT_ORNI);
 					return 0;
 				}
 			}

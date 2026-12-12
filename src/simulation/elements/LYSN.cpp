@@ -15,6 +15,7 @@
 //     LYSN + BLEA -> CO2 + SALT (chloramine oxidation); 1/50
 //     LYSN + HSO4 -> SOOT + SO2 (acid charring); 1/100
 //     LYSN + O2 -> CO2 + WTRV (burning); 1/50; above 450 K
+//     LYSN + YEST -> CARN + DYST (trimethyllysine pathway compressed, carnitine synthesis); 1/200
 
 static int update(UPDATE_FUNC_ARGS);
 
@@ -143,6 +144,14 @@ static int update(UPDATE_FUNC_ARGS)
 					//@ LYSN + O2 -> CO2 + WTRV (burning)
 					sim->part_change_type(i,x,y,PT_CO2);
 					sim->part_change_type(ID(r),x+rx,y+ry,PT_WTRV);
+					return 0;
+				}
+				// LYSN + YEST -> CARN + DYST (trimethyllysine pathway compressed, carnitine synthesis)
+				else if (rt==PT_YEST && sim->rng.chance(1, 200))
+				{
+					//@ LYSN + YEST -> CARN + DYST (trimethyllysine pathway compressed, carnitine synthesis)
+					sim->part_change_type(i,x,y,PT_CARN);
+					sim->part_change_type(ID(r),x+rx,y+ry,PT_DYST);
 					return 0;
 				}
 			}

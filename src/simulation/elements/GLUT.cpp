@@ -15,6 +15,7 @@
 //     GLUT + YEST -> GAS + CO2 (microbial decarboxylation to GABA proxy); 1/200
 //     GLUT + GLUC -> SOOT + SOOT (slowest Maillard, amino group protonated); 1/500; above 440 K
 //     GLUT + BLEA -> CO2 + SALT (chloramine oxidation); 1/100
+//     GLUT + CYST -> GLTH + WATR (glutathione synthesis compressed, glycine and ATP omitted); 1/100
 
 static int update(UPDATE_FUNC_ARGS);
 
@@ -151,6 +152,14 @@ static int update(UPDATE_FUNC_ARGS)
 					//@ GLUT + BLEA -> CO2 + SALT (chloramine oxidation)
 					sim->part_change_type(i,x,y,PT_CO2);
 					sim->part_change_type(ID(r),x+rx,y+ry,PT_SALT);
+					return 0;
+				}
+				// GLUT + CYST -> GLTH + WATR (glutathione synthesis compressed, glycine and ATP omitted)
+				else if (rt==PT_CYST && sim->rng.chance(1, 100))
+				{
+					//@ GLUT + CYST -> GLTH + WATR (glutathione synthesis compressed, glycine and ATP omitted)
+					sim->part_change_type(i,x,y,PT_GLTH);
+					sim->part_change_type(ID(r),x+rx,y+ry,PT_WATR);
 					return 0;
 				}
 			}

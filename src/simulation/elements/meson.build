@@ -592,6 +592,16 @@ simulation_elem_names = [
 	'FUMA',
 	'MALC',
 	'OXAL',
+	# Realistic fork v0.33 (urea cycle, nitrogen metabolism):
+	# IDs 444-451, appended so existing IDs are unchanged.
+	'ORNI',
+	'CITL',
+	'ARGS',
+	'CREA',
+	'CARN',
+	'TAUR',
+	'PUTR',
+	'GLTH',
 ]
 
 simulation_elem_src = []

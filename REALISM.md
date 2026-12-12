@@ -4533,3 +4533,85 @@ solution-salt-chelate/calcium-oxalate/enzyme-residue/
 acetaldehyde proxies, enzymes and acetyl-CoA/
 oxaloacetate intermediates are compressed, and the
 acids decompose rather than melt.
+
+## Round 33 — 8 new elements, 69 reactions, urea cycle + nitrogen metabolism (v0.33)
+
+Full table, equations, sources, proxies, dead-gate
+check and test numbers in
+[REALISM-elements-v33.md](sandbox://workspace/tpt-realistic/REALISM-elements-v33.md).
+
+### 33.1 New elements (8, IDs 444–451) and reactions (69)
+
+| ID | Element | Type | Key real properties |
+|----|---------|------|---------------------|
+| 444 | ORNI — ornithine | powder | urea-cycle carrier, basic, to citrulline/putrescine |
+| 445 | CITL — citrulline | powder | urea intermediate, with ASPA to ARGS |
+| 446 | ARGS — argininosuccinate | powder | cleaved to arginine + fumarate |
+| 447 | CREA — creatine | powder | sparingly soluble, phosphocreatine buffer |
+| 448 | CARN — L-carnitine | powder | very soluble zwitterion, fat shuttle |
+| 449 | TAUR — taurine | powder | sulfonic osmolyte, bleach scavenger |
+| 450 | PUTR — putrescine HCl | powder | polyamine, very soluble diamine salt |
+| 451 | GLTH — glutathione | powder | thiol antioxidant, fastest peroxide scavenger |
+
+69 reactions (64 in the new elements, 8 each, + 5
+integration in ARGN/GLYN/LYSN/CYST/GLUT), all
+temperature gates verified reachable (v0.7 dead-gate
+rule; eight ITH powders, Maillard gates 420 K below
+every self gate, thermal ORNI 450 K -> PUTR below
+its 540 K gate; no PHOT branches).
+
+### 33.2 Urea cycle closure (system deepened)
+
+The cycle runs end to end and interlocks with the
+v0.32 Krebs cycle: ORNI -> CITL (spends ATPS) ->
+ARGS (consumes ASPA) -> ARGN + FUMA (lyase step
+vents fumarate into the Krebs pool) -> ORNI + UREA
+(arginase), so every turn costs ATPS, ASPA and
+YEST and excretes one UREA. Side-paths branch off
+the same nitrogen pool: GLYN + ARGN -> CREA + ORNI
+(feeds the phosphocreatine buffer), ORNI -> PUTR
+polyamine, LYSN -> CARN fat shuttle, CYST splits
+between TAUR and GLTH. Antioxidant roles are
+structural: GLTH fastest peroxide scavenger (1/20),
+TAUR the peroxide floor (1/1000) yet fastest
+hypochlorite scavenger (taurine chloramine, 1/20).
+Neutral parcels, no pH change; thermal table gained
+the 8 v0.33 rows. Reaction-site arithmetic only.
+
+### 33.3 Build + headless tests (v0.33)
+
+- **Build:** Meson `-Dstatic=prebuilt` (v0.17
+  workaround, `/tmp/luapc` present), `ninja -j1
+  powder`: **682/682, exit 0, 17m27s, binary
+  147 MB**. Runtime IDs ORNI 444 … GLTH 451.
+- **New-elements scene** (`run-v33-new/`, Xvfb):
+  frame 1200, "done", no crash; totals 28505 ->
+  27241 (600) -> 26991 (1200); all 8 present at
+  frame 1. By frame 1200: ORNI 389, CITL 2001,
+  ARGS 2446, CREA 1604, CARN 1984, TAUR 1972,
+  PUTR 337, GLTH 2304, BRIN 5987, SALT 964,
+  ARGN 20, FUMA 24, UREA 3. Screenshot
+  `screenshot-v33-600.png`.
+- **Micro scene** (`run-v33-micro/`, frame 300,
+  "done"): hot blocks 1003 each — ORNI 470 K ->
+  38, CITL 560 K -> 9, ARGS 520 K -> 26, CREA
+  590 K -> 52, CARN 540 K -> 196, TAUR 590 K ->
+  24, PUTR 560 K -> 764 (includes ORNI chain
+  product), GLTH 520 K -> 44, CO2 2246, H2S 271,
+  SO2 899.
+- **Formation micro scene** (`run-v33-micro2/`,
+  frame 300, "done"): ARGS 0 -> 63, CREA 1 -> 48,
+  CARN 1 -> 6, TAUR 0 -> 51, PUTR 0 -> 5, GLTH
+  3 -> 237, UREA 0 -> 30 (ORNI/CITL seeded).
+
+### 33.4 Totals after v0.33
+
+256 new elements (248 through v0.32 + 8) and 1730
+new reactions (1661 + 69). Known limits from §7.5
+otherwise stand; BRIN/GAS/DYST/SO2 are
+solution-salt-chelate-phosphocreatine-creatinine-
+acylcarnitine/amine-GABA-trimethylamine/enzyme-
+residue/sulfite proxies, enzymes and carbamoyl-
+phosphate/trimethyllysine intermediates are
+compressed, and the compounds decompose rather
+than melt.

@@ -14,6 +14,7 @@
 //     ARGN + YEST -> BRIN + AMMO (arginine deiminase, citrulline proxy + ammonia); 1/200
 //     ARGN + BLEA -> CO2 + SALT (chloramine oxidation); 1/100
 //     ARGN + COPR -> BRIN + BRIN (copper argininate chelate solution proxy); 1/200
+//     ARGN + YEST -> ORNI + UREA (arginase proxy, urea-cycle closure; second YEST branch); 1/100
 
 static int update(UPDATE_FUNC_ARGS);
 
@@ -142,6 +143,14 @@ static int update(UPDATE_FUNC_ARGS)
 					//@ ARGN + COPR -> BRIN + BRIN (copper argininate chelate solution proxy)
 					sim->part_change_type(i,x,y,PT_BRIN);
 					sim->part_change_type(ID(r),x+rx,y+ry,PT_BRIN);
+					return 0;
+				}
+				// ARGN + YEST -> ORNI + UREA (arginase proxy, urea-cycle closure; second YEST branch)
+				else if (rt==PT_YEST && sim->rng.chance(1, 100))
+				{
+					//@ ARGN + YEST -> ORNI + UREA (arginase proxy, urea-cycle closure; second YEST branch)
+					sim->part_change_type(i,x,y,PT_ORNI);
+					sim->part_change_type(ID(r),x+rx,y+ry,PT_UREA);
 					return 0;
 				}
 			}

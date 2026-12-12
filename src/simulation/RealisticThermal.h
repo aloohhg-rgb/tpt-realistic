@@ -478,6 +478,16 @@ inline const ThermalProps *PropsForType(int type)
 		{ PT_FUMA, { 1630.0f, 1100.0f,  0.15f, kNoTransitionC, kNoTransitionC } }, // fumaric acid
 		{ PT_MALC, { 1600.0f, 1200.0f,  0.15f, kNoTransitionC, kNoTransitionC } }, // malic acid
 		{ PT_OXAL, { 1900.0f, 1100.0f,  0.15f, kNoTransitionC, kNoTransitionC } }, // oxalic acid dihydrate
+		// v0.33 urea-cycle / nitrogen-metabolism elements
+		// (biochemistry references, CRC Handbook, 2-3 s.f.).
+		{ PT_ORNI, { 1200.0f, 1300.0f,  0.15f, kNoTransitionC, kNoTransitionC } }, // ornithine
+		{ PT_CITL, { 1300.0f, 1300.0f,  0.15f, kNoTransitionC, kNoTransitionC } }, // citrulline
+		{ PT_ARGS, { 1400.0f, 1300.0f,  0.15f, kNoTransitionC, kNoTransitionC } }, // argininosuccinate
+		{ PT_CREA, { 1300.0f, 1300.0f,  0.15f, kNoTransitionC, kNoTransitionC } }, // creatine
+		{ PT_CARN, { 1200.0f, 1300.0f,  0.15f, kNoTransitionC, kNoTransitionC } }, // L-carnitine
+		{ PT_TAUR, { 1700.0f, 1200.0f,  0.15f, kNoTransitionC, kNoTransitionC } }, // taurine
+		{ PT_PUTR, { 1200.0f, 1300.0f,  0.15f, kNoTransitionC, kNoTransitionC } }, // putrescine dihydrochloride
+		{ PT_GLTH, { 1400.0f, 1300.0f,  0.15f, kNoTransitionC, kNoTransitionC } }, // glutathione
 		// NOT in the table (deliberate): FIRE / PLSM / SMKE / EXOT.
 		// Their vanilla HeatConduct (88 / 5 / 88 / 250) makes the
 		// fallback give them metal-like k, which is wrong for a gas

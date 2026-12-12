@@ -14,6 +14,7 @@
 //     CYST + AGNO -> BRIN + BRIN (silver thiolate solution proxy); 1/100
 //     CYST + GLUC -> SOOT + H2S (Maillard browning, sulfur volatiles); 1/100; above 420 K
 //     CYST + BLEA -> CO2 + SALT (oxidative destruction); 1/50
+//     CYST + O2 -> TAUR + WATR (cysteine dioxygenase plus decarboxylase compressed, taurine synthesis); 1/200
 
 static int update(UPDATE_FUNC_ARGS);
 
@@ -142,6 +143,14 @@ static int update(UPDATE_FUNC_ARGS)
 					//@ CYST + BLEA -> CO2 + SALT (oxidative destruction)
 					sim->part_change_type(i,x,y,PT_CO2);
 					sim->part_change_type(ID(r),x+rx,y+ry,PT_SALT);
+					return 0;
+				}
+				// CYST + O2 -> TAUR + WATR (cysteine dioxygenase plus decarboxylase compressed, taurine synthesis)
+				else if (rt==PT_O2 && sim->rng.chance(1, 200))
+				{
+					//@ CYST + O2 -> TAUR + WATR (cysteine dioxygenase plus decarboxylase compressed, taurine synthesis)
+					sim->part_change_type(i,x,y,PT_TAUR);
+					sim->part_change_type(ID(r),x+rx,y+ry,PT_WATR);
 					return 0;
 				}
 			}

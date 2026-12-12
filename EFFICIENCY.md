@@ -1160,3 +1160,26 @@ any push, because the syntax check stubs jsoncpp.
   frame 300, no crash. Render-bound as always;
   particle totals are not frame times. **No speedup
   or slowdown is measured or claimed** for v0.32.
+
+## v0.33 — urea-cycle neighbour scans only; no measurement claimed
+
+- Build: 682/682 targets, exit 0, 17m27s, binary
+  147 MB (Meson, ninja -j1, `-Dstatic=prebuilt`
+  reusing the v0.17 workaround; /tmp/luapc present,
+  meson/ninja from ~/.local/bin). Target count
+  674 -> 682: +8 elements.
+- New per-frame costs: the 8 new elements' updates
+  are per-particle neighbour scans with
+  `rng.chance` gates, same shape as v0.2–v0.32
+  (self-decomposition spawn tries at most 4
+  neighbour cells, only on a decomposition event);
+  no PHOT branches this round; formation adds
+  branches inside the existing ARGN/GLYN/LYSN/
+  CYST/GLUT scans; 8 new `PropsForType` rows are
+  read once when the pair cache is built. No new
+  O(n^2) scan or allocation.
+- Xvfb new-elements scene reached frame 1200
+  (totals 28505 -> 26991) and both micro scenes
+  frame 300, no crash. Render-bound as always;
+  particle totals are not frame times. **No speedup
+  or slowdown is measured or claimed** for v0.33.
