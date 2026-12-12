@@ -1017,3 +1017,29 @@ any push, because the syntax check stubs jsoncpp.
   frame 300, no crash. Render-bound as always;
   particle totals are not frame times. **No speedup
   or slowdown is measured or claimed** for v0.26.
+
+## v0.27 — vitamin neighbour scans only; no measurement claimed
+
+- Build: 636/636 targets, exit 0, 14m05s, binary
+  56 MB (Meson, ninja -j1, `-Dstatic=prebuilt`
+  reusing the v0.17 workaround; /tmp/luapc
+  recreated). Target count 628 -> 636: +8 elements.
+  Incremental rebuilds after the PHOT photons-map
+  fix also exit 0.
+- New per-frame costs: the 8 new elements' updates
+  are per-particle neighbour scans with
+  `rng.chance` gates, same shape as v0.2–v0.26
+  (self-decomposition spawn tries at most 4
+  neighbour cells, only on a decomposition event);
+  five of them fall back to one `sim->photons`
+  lookup when `pmap` is empty, and PLNT does the
+  same inside its existing scan; formation adds
+  branches inside the existing ETOH/HUMS scans;
+  8 new `PropsForType` rows are read once when the
+  pair cache is built. No new O(n^2) scan or
+  allocation.
+- Xvfb new-elements scene reached frame 1200
+  (totals 28497 -> 8940) and both micro scenes
+  frame 300, no crash. Render-bound as always;
+  particle totals are not frame times. **No speedup
+  or slowdown is measured or claimed** for v0.27.

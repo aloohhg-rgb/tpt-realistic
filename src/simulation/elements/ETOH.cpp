@@ -127,6 +127,15 @@ static int update(UPDATE_FUNC_ARGS)
 				sim->part_change_type(ID(r),x+rx,y+ry,PT_SAWD);
 				return 0;
 			}
+			// v0.27: solvent extraction of tocopherol
+			// from seed oil; rolled after lecithin above.
+			else if (TYP(r)==PT_SEED && sim->rng.chance(1, 500))
+			{
+				//@ ETOH + SEED -> TOCP + SAWD (tocopherol seed-oil extraction)
+				sim->part_change_type(i,x,y,PT_TOCP);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_SAWD);
+				return 0;
+			}
 			// Dye extraction: ethanol draws madder dye out
 			// of plant material (root proxy); the plant is
 			// kept, the ethanol parcel becomes the dye.
@@ -155,12 +164,39 @@ static int update(UPDATE_FUNC_ARGS)
 				sim->part_change_type(ID(r),x+rx,y+ry,PT_SAWD);
 				return 0;
 			}
+			// v0.27: fruit ascorbic-acid extraction;
+			// rolled after the other PLNT branches above.
+			else if (TYP(r)==PT_PLNT && sim->rng.chance(1, 200))
+			{
+				//@ ETOH + PLNT -> ASCO + SAWD (fruit vitamin C extraction)
+				sim->part_change_type(i,x,y,PT_ASCO);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_SAWD);
+				return 0;
+			}
 			// v0.26: rosin extraction from pine wood.
 			else if (TYP(r)==PT_WOOD && sim->rng.chance(1, 50))
 			{
 				//@ ETOH + WOOD -> RESN + SAWD (rosin extraction from pine wood)
 				sim->part_change_type(i,x,y,PT_RESN);
 				sim->part_change_type(ID(r),x+rx,y+ry,PT_SAWD);
+				return 0;
+			}
+			// v0.27: ergosterol extraction from yeast;
+			// residue is dead yeast.
+			else if (TYP(r)==PT_YEST && sim->rng.chance(1, 200))
+			{
+				//@ ETOH + YEST -> ERGO + DYST (yeast ergosterol extraction)
+				sim->part_change_type(i,x,y,PT_ERGO);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_DYST);
+				return 0;
+			}
+			// v0.27: thiamine extraction from yeast
+			// extract; rolled after ergosterol above.
+			else if (TYP(r)==PT_YEST && sim->rng.chance(1, 200))
+			{
+				//@ ETOH + YEST -> THIA + DYST (yeast-extract thiamine extraction)
+				sim->part_change_type(i,x,y,PT_THIA);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_DYST);
 				return 0;
 			}
 			// Soap emulsification, co-solvent role: when

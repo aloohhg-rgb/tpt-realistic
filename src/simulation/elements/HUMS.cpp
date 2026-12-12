@@ -147,7 +147,17 @@ static int update(UPDATE_FUNC_ARGS)
 					sim->part_change_type(ID(r),x+rx,y+ry,PT_PLNT);
 					return 0;
 				}
-				// HUMS + PLNT -> ASH + 2xPLNT (mineralisation feeds plant, sprouts)
+				// v0.27: soil/gut microbes synthesise folate
+			// when fed sugar (bacterial vitamin synthesis
+			// compressed); humus parcel becomes folic acid.
+			else if (rt==PT_GLUC && sim->rng.chance(1, 500))
+			{
+				//@ HUMS + GLUC -> FOLA + CO2 (microbial folate synthesis)
+				sim->part_change_type(i,x,y,PT_FOLA);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_CO2);
+				return 0;
+			}
+			// HUMS + PLNT -> ASH + 2xPLNT (mineralisation feeds plant, sprouts)
 				else if (rt==PT_PLNT && sim->rng.chance(1, 100))
 				{
 					//@ HUMS + PLNT -> ASH + 2xPLNT (mineralisation feeds plant, sprouts)

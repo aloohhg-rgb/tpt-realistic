@@ -273,6 +273,8 @@ static int update(UPDATE_FUNC_ARGS)
 				if (rx || ry)
 				{
 					auto r = pmap[y+ry][x+rx];
+					if (!r)
+						r = sim->photons[y+ry][x+rx]; // PHOT lives in photons map
 					switch (TYP(r))
 					{
 						case PT_WATR:
@@ -303,6 +305,18 @@ static int update(UPDATE_FUNC_ARGS)
 								//@ PLNT + WTRV -> EUGN + WATR (steam distillation of clove oil)
 								sim->part_change_type(i,x,y,PT_EUGN);
 								sim->part_change_type(ID(r),x+rx,y+ry,PT_WATR);
+							}
+							break;
+						case PT_PHOT:
+							// v0.27: light-driven carotenoid
+							// synthesis; plant parcel becomes
+							// beta-carotene, photon kept as
+							// light field. Slow: pigment is a
+							// minor photosynthetic product.
+							if (sim->rng.chance(1, 50))
+							{
+								//@ PLNT + PHOT -> CARO + PHOT (photosynthetic beta-carotene synthesis)
+								sim->part_change_type(i,x,y,PT_CARO);
 							}
 							break;
 						case PT_SMKE:

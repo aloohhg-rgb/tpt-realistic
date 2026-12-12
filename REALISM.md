@@ -4029,3 +4029,92 @@ varnish/oxidation-aldehyde/spent-plant proxies,
 the camphor industrial route and citrus/clove/pine
 feedstocks are compressed, and CAMP/MENT/THYM/
 VANL/RESN stay powder above their melting points.
+
+## Round 27 — 8 new elements, 70 reactions, vitamins + antioxidants (v0.27)
+
+Full table, equations, sources, proxies, dead-gate
+check and test numbers in
+[REALISM-elements-v27.md](sandbox://workspace/tpt-realistic/REALISM-elements-v27.md).
+
+### 27.1 New elements (8, IDs 396–403) and reactions (70)
+
+| ID | Element | Type | Key real properties |
+|----|---------|------|---------------------|
+| 396 | ASCO — ascorbic acid | powder | vitamin C, water-soluble antioxidant, reduces rust/iodine |
+| 397 | CARO — beta-carotene | powder | provitamin A, eleven double bonds, cleaves to RETI |
+| 398 | RETI — retinol | liquid | vitamin A, fat-soluble, air/light-sensitive |
+| 399 | TOCP — alpha-tocopherol | liquid | vitamin E, fat-phase antioxidant, protects LINO |
+| 400 | ERGO — ergosterol | powder | yeast sterol, UV converts to VITD |
+| 401 | VITD — cholecalciferol | powder | vitamin D, over-irradiation destroys it |
+| 402 | FOLA — folic acid | powder | vitamin B9, sparingly soluble, photolyses |
+| 403 | THIA — thiamine | powder | vitamin B1, hot water/alkali/sulfite destroy it |
+
+70 reactions (64 in the new elements, 8 each, + 6
+integration in ETOH x4/PLNT/HUMS), all temperature
+gates verified reachable (v0.7 dead-gate rule;
+liquids GAS at 620 K above their 470–550 K gates,
+powders ITH, CARO burning window 420–440 K below
+its self gate, THIA hot-water branch below WATR's
+boil; PHOT branches read the photons map, not
+pmap — caught by formation run VITD 0 -> 0 and
+fixed).
+
+### 27.2 Solubility/antioxidant/light ladders (system deepened)
+
+The chain reaches micronutrients. Solubility is
+structural: ASCO/THIA dissolve in WATR fast and
+ignore FATT, FOLA is the sparing rung (alkali
+folate instead), CARO/RETI/TOCP/ERGO/VITD ignore
+WATR and dissolve in FATT — the A/D/E vs B/C
+split. The antioxidant network is a relay: TOCP
+spends itself protecting LINO, ASCO regenerates
+TOCP and is spent, and ASCO sacrificially reduces
+BLEA/HPOX/IODN/RUST in the water phase. Light is
+double-edged: PHOT builds CARO in PLNT and
+converts ERGO to VITD (1/20), but photodegrades
+CARO/RETI/FOLA and over-irradiation destroys VITD
+(1/200). THIA is the fragile pole (hot water,
+alkali, sulfite). Neutral parcels, no pH change;
+thermal table gained the 8 v0.27 rows. Reaction-
+site arithmetic only.
+
+### 27.3 Build + headless tests (v0.27)
+
+- **Build:** Meson `-Dstatic=prebuilt` (v0.17
+  workaround, `/tmp/luapc` recreated), `ninja -j1
+  powder`: **636/636, exit 0, 14m05s, binary
+  56 MB**; incremental rebuilds after the photons-
+  map fix also exit 0. Runtime IDs ASCO 396 …
+  THIA 403.
+- **New-elements scene** (`run-v27-new/`, Xvfb):
+  frame 1200, "done", no crash; totals 28497 ->
+  9823 (600) -> 8940 (1200); all 8 present at
+  frame 1. By frame 1200: ASCO -> 490, CARO ->
+  163, RETI -> 5, TOCP -> 8, ERGO -> 245, VITD ->
+  317, FOLA -> 1204 (persists longest), THIA ->
+  501, BRIN 2467, SALT 1013. Screenshot
+  `screenshot-v27-600.png`. Caveat: rows mix, and
+  PHOT branches were dead in this run (photons
+  map, fixed after).
+- **Micro scene** (`run-v27-micro/`, frame 300,
+  "done"): hot blocks ~1003 each — ASCO 470 K ->
+  65, CARO 460 K -> 51, RETI 540 K -> 449, TOCP
+  570 K -> 249, ERGO 520 K -> 308, VITD 540 K ->
+  203, FOLA 520 K -> 70, THIA 520 K -> 54, GAS
+  3187, SOOT 4941.
+- **Formation micro scene** (`run-v27-micro2/`,
+  frame 300, "done", after photons-map fix):
+  ASCO 0 -> 3, RETI 0 -> 17, TOCP 0 -> 16, VITD
+  2 -> 6, FOLA 0 -> 34, THIA 0 -> 1; seeded
+  CARO/ERGO net-consume, formation masked.
+
+### 27.4 Totals after v0.27
+
+208 new elements (200 through v0.26 + 8) and 1309
+new reactions (1239 + 70). Known limits from §7.5
+otherwise stand; BRIN/ACOH/OIL/SAWD/DYST are
+solution/oxidation-product/spent-tocopherol/
+extraction-residue proxies, VITD covers D2 and
+D3, dioxygenase/microbial enzymes and the photon
+light field are compressed, and CARO/ERGO/VITD
+stay powder above their melting points.

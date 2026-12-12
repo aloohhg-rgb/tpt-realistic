@@ -418,6 +418,16 @@ inline const ThermalProps *PropsForType(int type)
 		{ PT_EUGN, { 1060.0f, 1800.0f,  0.17f, kNoTransitionC, kNoTransitionC } }, // eugenol
 		{ PT_VANL, { 1060.0f, 1500.0f,  0.15f, kNoTransitionC, kNoTransitionC } }, // vanillin
 		{ PT_RESN, { 1070.0f, 1700.0f,  0.15f, kNoTransitionC, kNoTransitionC } }, // rosin
+		// v0.27 vitamin elements (CRC/vitamin references, 2-3 s.f.;
+		// powder-effective k for the solid vitamins/sterols).
+		{ PT_ASCO, { 1650.0f, 1200.0f,  0.15f, kNoTransitionC, kNoTransitionC } }, // ascorbic acid
+		{ PT_CARO, { 1000.0f, 1800.0f,  0.15f, kNoTransitionC, kNoTransitionC } }, // beta-carotene
+		{ PT_RETI, {  950.0f, 1900.0f,  0.17f, kNoTransitionC, kNoTransitionC } }, // retinol
+		{ PT_TOCP, {  950.0f, 1900.0f,  0.17f, kNoTransitionC, kNoTransitionC } }, // alpha-tocopherol
+		{ PT_ERGO, { 1040.0f, 1700.0f,  0.15f, kNoTransitionC, kNoTransitionC } }, // ergosterol
+		{ PT_VITD, {  970.0f, 1700.0f,  0.15f, kNoTransitionC, kNoTransitionC } }, // cholecalciferol
+		{ PT_FOLA, { 1680.0f, 1300.0f,  0.15f, kNoTransitionC, kNoTransitionC } }, // folic acid
+		{ PT_THIA, { 1300.0f, 1400.0f,  0.15f, kNoTransitionC, kNoTransitionC } }, // thiamine
 		// NOT in the table (deliberate): FIRE / PLSM / SMKE / EXOT.
 		// Their vanilla HeatConduct (88 / 5 / 88 / 250) makes the
 		// fallback give them metal-like k, which is wrong for a gas
