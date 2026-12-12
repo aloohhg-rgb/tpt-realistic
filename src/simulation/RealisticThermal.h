@@ -388,6 +388,16 @@ inline const ThermalProps *PropsForType(int type)
 		{ PT_APAT, { 3200.0f,  800.0f,  1.0f,  kNoTransitionC, kNoTransitionC } }, // apatite phosphate rock
 		{ PT_HUMS, {  600.0f, 1500.0f,  0.1f,  kNoTransitionC, kNoTransitionC } }, // humus/compost (bulk)
 		{ PT_PEAT, {  400.0f, 1900.0f,  0.1f,  kNoTransitionC, kNoTransitionC } }, // peat (bulk)
+		// v0.24 sugar/food-biopolymer elements (CRC/food-science
+		// references, 2-3 s.f.; powder-effective k).
+		{ PT_SUCR, { 1590.0f, 1250.0f,  0.15f, kNoTransitionC, kNoTransitionC } }, // sucrose
+		{ PT_FRUC, { 1690.0f, 1300.0f,  0.15f, kNoTransitionC, kNoTransitionC } }, // fructose
+		{ PT_LACT, { 1520.0f, 1200.0f,  0.15f, kNoTransitionC, kNoTransitionC } }, // lactose
+		{ PT_MALT, { 1540.0f, 1200.0f,  0.15f, kNoTransitionC, kNoTransitionC } }, // maltose
+		{ PT_PECT, { 1500.0f, 1300.0f,  0.1f,  kNoTransitionC, kNoTransitionC } }, // pectin
+		{ PT_AGAR, { 1500.0f, 1400.0f,  0.1f,  kNoTransitionC, kNoTransitionC } }, // agar
+		{ PT_CAFF, { 1230.0f, 1200.0f,  0.15f, kNoTransitionC, kNoTransitionC } }, // caffeine
+		{ PT_CASE, { 1300.0f, 1500.0f,  0.1f,  kNoTransitionC, kNoTransitionC } }, // casein
 		// NOT in the table (deliberate): FIRE / PLSM / SMKE / EXOT.
 		// Their vanilla HeatConduct (88 / 5 / 88 / 250) makes the
 		// fallback give them metal-like k, which is wrong for a gas

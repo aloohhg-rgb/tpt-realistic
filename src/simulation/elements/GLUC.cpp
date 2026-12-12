@@ -136,6 +136,17 @@ static int update(UPDATE_FUNC_ARGS)
 					sim->part_change_type(ID(r),x+rx,y+ry,PT_WATR);
 					return 0;
 				}
+				// v0.24: alkaline isomerisation of glucose
+				// to fructose (Lobry de Bruyn / HFCS proxy);
+				// alkali is consumed to salt here, unlike
+				// the FRUC-side branch, so no free cycle.
+				else if (rt==PT_BASE && sim->rng.chance(1, 500))
+				{
+					//@ GLUC + BASE -> FRUC + SALT (alkaline isomerisation)
+					sim->part_change_type(i,x,y,PT_FRUC);
+					sim->part_change_type(ID(r),x+rx,y+ry,PT_SALT);
+					return 0;
+				}
 				// Peroxide oxidation to CO2 + H2O.
 				else if (rt==PT_HPOX && sim->rng.chance(1, 100))
 				{

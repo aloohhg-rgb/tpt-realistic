@@ -70,6 +70,16 @@ static int update(UPDATE_FUNC_ARGS)
 					sim->part_change_type(ID(r),x+rx,y+ry,PT_WATR);
 					return 0;
 				}
+				// v0.24: near-boiling water extraction of agar
+				// from algae/plant matter (seaweed compressed
+				// to plant litter); checked before peat below.
+				else if (rt==PT_WATR && parts[i].temp > 355.15f && sim->rng.chance(1, 200))
+				{
+					//@ SAWD + WATR -> AGAR + BRIN (hot agar extraction)
+					sim->part_change_type(i,x,y,PT_AGAR);
+					sim->part_change_type(ID(r),x+rx,y+ry,PT_BRIN);
+					return 0;
+				}
 				// v0.23: waterlogged plant litter accumulates
 				// as peat, very slow, acidic leachate.
 				else if (rt==PT_WATR && sim->rng.chance(1, 1000))

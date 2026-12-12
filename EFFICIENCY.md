@@ -947,3 +947,24 @@ any push, because the syntax check stubs jsoncpp.
   frame 300, no crash. Render-bound as always;
   particle totals are not frame times. **No speedup
   or slowdown is measured or claimed** for v0.23.
+
+## v0.24 — sugar/food-biopolymer neighbour scans only; no measurement claimed
+
+- Build: 612/612 targets, exit 0, 13m52s, binary
+  55 MB (Meson, ninja -j1, `-Dstatic=prebuilt`
+  reusing the v0.17 workaround). Target count
+  604 -> 612: +8 elements.
+- New per-frame costs: the 8 new elements' updates
+  are per-particle neighbour scans with `rng.chance`
+  gates, same shape as v0.2–v0.23 (self-decomposition
+  spawn tries at most 4 neighbour cells, only on a
+  decomposition event); formation adds one branch
+  each inside the existing STAR/CITR/SAWD/ETOH/GLUC/
+  GELT scans; 8 new `PropsForType` rows are read
+  once when the pair cache is built. No new O(n^2)
+  scan or allocation.
+- Xvfb new-elements scene reached frame 1200
+  (totals 28502 -> 18321) and both micro scenes
+  frame 300, no crash. Render-bound as always;
+  particle totals are not frame times. **No speedup
+  or slowdown is measured or claimed** for v0.24.

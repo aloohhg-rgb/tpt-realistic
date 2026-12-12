@@ -125,6 +125,15 @@ static int update(UPDATE_FUNC_ARGS)
 					sim->part_change_type(ID(r),x+rx,y+ry,PT_FILM);
 					return 0;
 				}
+				// v0.24: gelatin + sugar sets to a sweet gel
+				// (gummy/marshmallow proxy, water compressed).
+				else if (rt==PT_SUCR && sim->rng.chance(1, 200))
+				{
+					//@ GELT + SUCR -> GEL + GEL (sweet gelatin gel)
+					sim->part_change_type(i,x,y,PT_GEL);
+					sim->part_change_type(ID(r),x+rx,y+ry,PT_GEL);
+					return 0;
+				}
 				// GELT + BASE -> SALT + WATR (alkaline hydrolysis)
 				else if (rt==PT_BASE && parts[i].temp > 350.15f && sim->rng.chance(1, 100))
 				{

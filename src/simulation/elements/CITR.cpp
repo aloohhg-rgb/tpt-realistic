@@ -118,6 +118,15 @@ static int update(UPDATE_FUNC_ARGS)
 					sim->part_change_type(ID(r),x+rx,y+ry,PT_SALT);
 					return 0;
 				}
+				// v0.24: hot acid extraction of pectin from
+				// citrus peel (plant proxy), residue is sawdust.
+				else if (rt==PT_PLNT && sim->rng.chance(1, 200))
+				{
+					//@ CITR + PLNT -> PECT + SAWD (citrus-peel pectin extraction)
+					sim->part_change_type(i,x,y,PT_PECT);
+					sim->part_change_type(ID(r),x+rx,y+ry,PT_SAWD);
+					return 0;
+				}
 				// Neutralisation to citrate salt.
 				else if (rt==PT_BASE && sim->rng.chance(1, 20))
 				{

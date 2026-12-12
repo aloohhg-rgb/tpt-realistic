@@ -3776,3 +3776,86 @@ plant), soil microbes/moisture are folded into
 composting and urease rates, and coalification
 compresses geological time/pressure into a 700 K
 gate.
+
+## Round 24 — 8 new elements, 70 reactions, sugars + food biopolymers (v0.24)
+
+Full table, equations, sources, proxies, dead-gate
+check and test numbers in
+[REALISM-elements-v24.md](sandbox://workspace/tpt-realistic/REALISM-elements-v24.md).
+
+### 24.1 New elements (8, IDs 372–379) and reactions (70)
+
+| ID | Element | Type | Key real properties |
+|----|---------|------|---------------------|
+| 372 | SUCR — sucrose | powder | table/transport sugar, caramelises 433 K, non-reducing |
+| 373 | FRUC — fructose | powder | fruit sugar, caramelises 383 K, most soluble |
+| 374 | LACT — lactose | powder | milk sugar, caramelises 476 K, yeast cannot ferment |
+| 375 | MALT — maltose | powder | malt sugar, brewing, caramelises 453 K |
+| 376 | PECT — pectin | powder | jam gel with sugar/acid/calcium |
+| 377 | AGAR — agar | powder | algae gel, dissolves only near boiling |
+| 378 | CAFF — caffeine | powder | sublimes 451 K instead of caramelising |
+| 379 | CASE — casein | powder | milk protein, water-insoluble, alkali-soluble |
+
+70 reactions (64 in the new elements, 8 each, + 6
+integration in STAR/CITR/SAWD/ETOH/GLUC/GELT), all
+temperature gates verified reachable (v0.7 dead-gate
+rule; eight ITH powders, FRUC+GLUC condensation
+below 350 K under FRUC's 383 K caramelisation gate,
+PECT/AGAR hot-water gel gates 330/355 K under WATR's
+373 K boil, SAWD agar extraction checked before the
+peat branch).
+
+### 24.2 Browning/fermentation/gel ladders (system deepened)
+
+The chain reaches the kitchen. Caramelisation is a
+temperature ladder FRUC 383 K < SUCR 433 K < MALT
+453 K < LACT 476 K, dissolution rate runs in
+solubility order (FRUC 1/10, LACT 1/500), and
+Maillard browning needs a reducing sugar plus CASE
+protein — SUCR does not brown until ACID/CITR
+inversion splits it to GLUC+FRUC, so inversion is
+the gate. Fermentation selectivity: FRUC/MALT/GLUC
+1/200, SUCR 1/500 (invertase first), LACT/AGAR
+never, STAR only after malting to MALT. Gelation
+contrasts PECT (hot/acid/sugar/calcium) with AGAR
+(near-boiling only, acid destroys the gel); CASE is
+the protein pole (curdling, caseinate, lime-casein
+paint) and CAFF sublimes. Neutral parcels, no pH
+change; thermal table gained the 8 v0.24 rows.
+Reaction-site arithmetic only.
+
+### 24.3 Build + headless tests (v0.24)
+
+- **Build:** Meson `-Dstatic=prebuilt` (v0.17
+  workaround), `ninja -j1 powder`: **612/612, exit
+  0, 13m52s, binary 55 MB**. Runtime IDs SUCR 372
+  … CASE 379.
+- **New-elements scene** (`run-v24-new/`, Xvfb):
+  frame 1200, "done", no crash; totals 28502 ->
+  19975 (600) -> 18321 (1200); all 8 present at
+  frame 1. By frame 1200: SUCR -> 1238, FRUC ->
+  1575, LACT -> 1344, MALT -> 1201, PECT -> 876,
+  AGAR -> 1013, CAFF -> 1129, CASE -> 1242, GEL
+  766, BRIN 1258, SALT 1286, ETOH 65 + CO2 183.
+  Screenshot `screenshot-v24-600.png`. Caveat:
+  powders fall and rows mix.
+- **Micro scene** (`run-v24-micro/`, frame 300,
+  "done"): caramelisation ladder blocks ~1003 each
+  — FRUC 400 K -> 52, SUCR 450 K -> 29, MALT 470 K
+  -> 43, LACT 490 K -> 100, CAFF 470 K -> 47 with
+  GAS 956 (sublimation), CASE+GLUC 440 K Maillard
+  CASE -> 328, SOOT 5783.
+- **Formation micro scene** (`run-v24-micro2/`,
+  frame 300, "done"): MALT 2 -> 185 (malting),
+  CAFF 1 -> 6 (extraction), FRUC 1003 -> 1113,
+  GEL 2 -> 319; seeded SUCR/LACT/PECT/AGAR/CASE
+  net-consume in this layout, formation masked.
+
+### 24.4 Totals after v0.24
+
+184 new elements (176 through v0.23 + 8) and 1099
+new reactions (1029 + 70). Known limits from §7.5
+otherwise stand; syrup/gel/caramel are BRIN/GEL/SOOT
+proxies, LACT doubles as milk solids for curdling,
+agar hysteresis and enzymatic sucrose synthesis are
+compressed, and no taste/sweetness model exists.

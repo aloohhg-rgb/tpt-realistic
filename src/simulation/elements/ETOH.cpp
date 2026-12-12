@@ -108,7 +108,17 @@ static int update(UPDATE_FUNC_ARGS)
 					sim->part_change_type(i,x,y,PT_WATR);
 					return 0;
 				}
-				// Dye extraction: ethanol draws madder dye out
+				// v0.24: solvent extraction of caffeine from
+			// coffee/tea plant material; residue is sawdust.
+			// Rolled before madder extraction below.
+			else if (TYP(r)==PT_PLNT && sim->rng.chance(1, 500))
+			{
+				//@ ETOH + PLNT -> CAFF + SAWD (caffeine solvent extraction)
+				sim->part_change_type(i,x,y,PT_CAFF);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_SAWD);
+				return 0;
+			}
+			// Dye extraction: ethanol draws madder dye out
 			// of plant material (root proxy); the plant is
 			// kept, the ethanol parcel becomes the dye.
 			else if (TYP(r)==PT_PLNT && sim->rng.chance(1, 200))

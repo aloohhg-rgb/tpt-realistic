@@ -143,6 +143,14 @@ static int update(UPDATE_FUNC_ARGS)
 					sim->part_change_type(ID(r),x+rx,y+ry,PT_SO2);
 					return 0;
 				}
+				// v0.24: malting - germinating seed amylase
+				// hydrolyses starch to maltose; seed kept.
+				else if (rt==PT_SEED && sim->rng.chance(1, 200))
+				{
+					//@ STAR + SEED -> MALT + SEED (malting, amylase hydrolysis)
+					sim->part_change_type(i,x,y,PT_MALT);
+					return 0;
+				}
 				// STAR + O2 -> CO2 + WTRV (burning)
 				else if (rt==PT_O2 && parts[i].temp > 500.15f && sim->rng.chance(1, 50))
 				{
