@@ -18,7 +18,7 @@ void Element::Element_ISOC()
 {
 	Identifier = "DEFAULT_PT_ISOC";
 	Name = "ISOC";
-	Colour = 0xD8E8C0_rgb;
+	Colour = 0xEFF2E8_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_POWDERS;
 	Enabled = 1;

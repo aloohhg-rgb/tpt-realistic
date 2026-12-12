@@ -147,5 +147,22 @@ static int update(UPDATE_FUNC_ARGS)
 		}
 	}
 
+	// v0.34 cross reaction: Citric acid dissolves rust (rust remover; iron citrate solution).
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (!rx && !ry) continue;
+			auto r = pmap[y+ry][x+rx];
+			if (!r || TYP(r)!=PT_RUST) continue;
+			if (sim->rng.chance(1, 50))
+			{
+				//@ CITR + RUST -> BRIN + WATR
+				sim->part_change_type(i,x,y,PT_BRIN);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_WATR);
+				return 0;
+			}
+		}
+	}
 	return 0;
 }

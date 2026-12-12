@@ -42,7 +42,7 @@ void Element::Element_BENZ()
 {
 	Identifier = "DEFAULT_PT_BENZ";
 	Name = "BENZ";
-	Colour = 0xE4E0C8_rgb;
+	Colour = 0xE9EDE4_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_LIQUID;
 	Enabled = 1;

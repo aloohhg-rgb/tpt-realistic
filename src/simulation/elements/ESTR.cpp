@@ -21,7 +21,7 @@ void Element::Element_ESTR()
 {
 	Identifier = "DEFAULT_PT_ESTR";
 	Name = "ESTR";
-	Colour = 0xF0C8D8_rgb;
+	Colour = 0xF4F0E8_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_POWDERS;
 	Enabled = 1;

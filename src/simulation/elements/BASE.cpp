@@ -14,7 +14,7 @@ void Element::Element_BASE()
 {
 	Identifier = "DEFAULT_PT_BASE";
 	Name = "BASE";
-	Colour = 0x90D5FF_rgb;
+	Colour = 0xD8E8DC_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_LIQUID;
 	Enabled = 1;

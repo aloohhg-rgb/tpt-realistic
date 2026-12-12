@@ -5,7 +5,7 @@ void Element::Element_GUNP()
 {
 	Identifier = "DEFAULT_PT_GUNP";
 	Name = "GUN";
-	Colour = 0xC0C0D0_rgb;
+	Colour = 0x3A3A3E_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_EXPLOSIVE;
 	Enabled = 1;

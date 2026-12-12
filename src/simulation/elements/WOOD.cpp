@@ -8,7 +8,7 @@ void Element::Element_WOOD()
 {
 	Identifier = "DEFAULT_PT_WOOD";
 	Name = "WOOD";
-	Colour = 0xC0A040_rgb;
+	Colour = 0x9A6B3F_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_SOLIDS;
 	Enabled = 1;

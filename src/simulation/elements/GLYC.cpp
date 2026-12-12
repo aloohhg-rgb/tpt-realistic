@@ -43,7 +43,7 @@ void Element::Element_GLYC()
 {
 	Identifier = "DEFAULT_PT_GLYC";
 	Name = "GLYC";
-	Colour = 0xD8E8D0_rgb;
+	Colour = 0xE6EEE8_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_LIQUID;
 	Enabled = 1;

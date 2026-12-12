@@ -34,7 +34,7 @@ void Element::Element_PVCL()
 {
 	Identifier = "DEFAULT_PT_PVCL";
 	Name = "PVCL";
-	Colour = 0xD8D8DC_rgb;
+	Colour = 0xEDEDE8_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_SOLIDS;
 	Enabled = 1;

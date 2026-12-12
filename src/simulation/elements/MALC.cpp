@@ -18,7 +18,7 @@ void Element::Element_MALC()
 {
 	Identifier = "DEFAULT_PT_MALC";
 	Name = "MALC";
-	Colour = 0xC8E8A0_rgb;
+	Colour = 0xF4F4EC_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_POWDERS;
 	Enabled = 1;

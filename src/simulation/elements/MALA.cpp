@@ -37,7 +37,7 @@ void Element::Element_MALA()
 {
 	Identifier = "DEFAULT_PT_MALA";
 	Name = "MALA";
-	Colour = 0x1E9E6A_rgb;
+	Colour = 0x1F7A4D_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_POWDERS;
 	Enabled = 1;

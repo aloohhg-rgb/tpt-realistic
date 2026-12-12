@@ -21,7 +21,7 @@ void Element::Element_SERO()
 {
 	Identifier = "DEFAULT_PT_SERO";
 	Name = "SERO";
-	Colour = 0xD8C8E8_rgb;
+	Colour = 0xEFEAE2_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_POWDERS;
 	Enabled = 1;

@@ -36,7 +36,7 @@ void Element::Element_FLUO()
 {
 	Identifier = "DEFAULT_PT_FLUO";
 	Name = "FLUO";
-	Colour = 0xE8E88A_rgb;
+	Colour = 0xD8E06A_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_GAS;
 	Enabled = 1;
@@ -142,5 +142,22 @@ static int update(UPDATE_FUNC_ARGS)
 		}
 	}
 
+	// v0.34 cross reaction: Fluorine attacks silica: SiO2 + 2F2 -> SiF4 (GAS proxy) + O2.
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (!rx && !ry) continue;
+			auto r = pmap[y+ry][x+rx];
+			if (!r || TYP(r)!=PT_SAND) continue;
+			if (sim->rng.chance(1, 30))
+			{
+				//@ FLUO + SAND -> GAS + O2
+				sim->part_change_type(i,x,y,PT_GAS);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_O2);
+				return 0;
+			}
+		}
+	}
 	return 0;
 }

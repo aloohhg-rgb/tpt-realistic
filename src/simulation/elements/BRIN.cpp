@@ -21,7 +21,7 @@ void Element::Element_BRIN()
 {
 	Identifier = "DEFAULT_PT_BRIN";
 	Name = "BRIN";
-	Colour = 0x3050C8_rgb;
+	Colour = 0x7FA8B8_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_LIQUID;
 	Enabled = 1;

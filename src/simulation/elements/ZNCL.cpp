@@ -22,7 +22,7 @@ void Element::Element_ZNCL()
 {
 	Identifier = "DEFAULT_PT_ZNCL";
 	Name = "ZNCL";
-	Colour = 0xE2E8DC_rgb;
+	Colour = 0xEFF0EA_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_POWDERS;
 	Enabled = 1;

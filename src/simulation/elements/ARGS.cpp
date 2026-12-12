@@ -19,7 +19,7 @@ void Element::Element_ARGS()
 {
 	Identifier = "DEFAULT_PT_ARGS";
 	Name = "ARGS";
-	Colour = 0xE2EAF2_rgb;
+	Colour = 0xEEF0EA_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_POWDERS;
 	Enabled = 1;

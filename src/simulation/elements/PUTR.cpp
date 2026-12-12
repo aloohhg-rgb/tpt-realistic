@@ -19,7 +19,7 @@ void Element::Element_PUTR()
 {
 	Identifier = "DEFAULT_PT_PUTR";
 	Name = "PUTR";
-	Colour = 0xF2E2E8_rgb;
+	Colour = 0xF2ECE8_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_POWDERS;
 	Enabled = 1;

@@ -33,7 +33,7 @@ void Element::Element_PROP()
 {
 	Identifier = "DEFAULT_PT_PROP";
 	Name = "PROP";
-	Colour = 0xB8D8E8_rgb;
+	Colour = 0xD8E2E6_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_GAS;
 	Enabled = 1;

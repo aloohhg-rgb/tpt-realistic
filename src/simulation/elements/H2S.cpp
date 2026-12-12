@@ -44,7 +44,7 @@ void Element::Element_H2S()
 {
 	Identifier = "DEFAULT_PT_H2S";
 	Name = "H2S";
-	Colour = 0xC8D84A_rgb;
+	Colour = 0xD8DCB0_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_GAS;
 	Enabled = 1;
@@ -140,6 +140,23 @@ static int update(UPDATE_FUNC_ARGS)
 					sim->part_change_type(ID(r),x+rx,y+ry,PT_WATR);
 					return 0;
 				}
+			}
+		}
+	}
+	// v0.34 cross reaction: H2S corrodes copper to copper sulfide crust (BMTL proxy).
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (!rx && !ry) continue;
+			auto r = pmap[y+ry][x+rx];
+			if (!r || TYP(r)!=PT_COPR) continue;
+			if (sim->rng.chance(1, 100))
+			{
+				//@ H2S + COPR -> BMTL + H2
+				sim->part_change_type(i,x,y,PT_BMTL);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_H2);
+				return 0;
 			}
 		}
 	}

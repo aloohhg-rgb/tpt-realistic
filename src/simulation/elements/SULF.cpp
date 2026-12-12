@@ -113,5 +113,56 @@ static int update(UPDATE_FUNC_ARGS)
 			}
 		}
 	}
+	// v0.34 cross reaction: Hot copper + sulfur -> copper sulfide crust (BMTL proxy), sulfur consumed.
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (!rx && !ry) continue;
+			auto r = pmap[y+ry][x+rx];
+			if (!r || TYP(r)!=PT_COPR) continue;
+			if (parts[i].temp > 500.0f && sim->rng.chance(1, 50))
+			{
+				//@ SULF + COPR -> (consumed) + BMTL
+				sim->kill_part(i);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_BMTL);
+				return 1;
+			}
+		}
+	}
+	// v0.34 cross reaction: Zn + S -> ZnS (sphalerite) when hot.
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (!rx && !ry) continue;
+			auto r = pmap[y+ry][x+rx];
+			if (!r || TYP(r)!=PT_ZINC) continue;
+			if (parts[i].temp > 600.0f && sim->rng.chance(1, 30))
+			{
+				//@ SULF + ZINC -> SPHA + SPHA
+				sim->part_change_type(i,x,y,PT_SPHA);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_SPHA);
+				return 0;
+			}
+		}
+	}
+	// v0.34 cross reaction: Pb + S -> PbS (galena) when hot.
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (!rx && !ry) continue;
+			auto r = pmap[y+ry][x+rx];
+			if (!r || TYP(r)!=PT_LEAD) continue;
+			if (parts[i].temp > 600.0f && sim->rng.chance(1, 30))
+			{
+				//@ SULF + LEAD -> GALN + GALN
+				sim->part_change_type(i,x,y,PT_GALN);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_GALN);
+				return 0;
+			}
+		}
+	}
 	return 0;
 }

@@ -21,7 +21,7 @@ void Element::Element_MELA()
 {
 	Identifier = "DEFAULT_PT_MELA";
 	Name = "MELA";
-	Colour = 0xC8D8F0_rgb;
+	Colour = 0xF0EEE6_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_POWDERS;
 	Enabled = 1;

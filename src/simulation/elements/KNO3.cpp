@@ -104,5 +104,39 @@ static int update(UPDATE_FUNC_ARGS)
 			}
 		}
 	}
+	// v0.34 cross reaction: Saltpetre + charcoal: black-powder oxidiser step to potassium carbonate.
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (!rx && !ry) continue;
+			auto r = pmap[y+ry][x+rx];
+			if (!r || TYP(r)!=PT_COAL) continue;
+			if (parts[i].temp > 560.0f && sim->rng.chance(1, 20))
+			{
+				//@ KNO3 + COAL -> POTC + CO2
+				sim->part_change_type(i,x,y,PT_POTC);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_CO2);
+				return 0;
+			}
+		}
+	}
+	// v0.34 cross reaction: Saltpetre oxidises hot sawdust.
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (!rx && !ry) continue;
+			auto r = pmap[y+ry][x+rx];
+			if (!r || TYP(r)!=PT_SAWD) continue;
+			if (parts[i].temp > 550.0f && sim->rng.chance(1, 30))
+			{
+				//@ KNO3 + SAWD -> POTC + CO2
+				sim->part_change_type(i,x,y,PT_POTC);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_CO2);
+				return 0;
+			}
+		}
+	}
 	return 0;
 }

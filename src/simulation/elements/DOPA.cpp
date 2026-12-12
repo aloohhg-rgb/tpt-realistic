@@ -21,7 +21,7 @@ void Element::Element_DOPA()
 {
 	Identifier = "DEFAULT_PT_DOPA";
 	Name = "DOPA";
-	Colour = 0xE8D8B0_rgb;
+	Colour = 0xEFE8D8_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_POWDERS;
 	Enabled = 1;

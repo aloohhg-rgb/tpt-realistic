@@ -19,7 +19,7 @@ void Element::Element_AKET()
 {
 	Identifier = "DEFAULT_PT_AKET";
 	Name = "AKET";
-	Colour = 0xE0D8F0_rgb;
+	Colour = 0xF0EDE4_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_POWDERS;
 	Enabled = 1;

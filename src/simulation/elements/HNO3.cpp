@@ -39,7 +39,7 @@ void Element::Element_HNO3()
 {
 	Identifier = "DEFAULT_PT_HNO3";
 	Name = "HNO3";
-	Colour = 0xE8D44A_rgb;
+	Colour = 0xE8D88A_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_LIQUID;
 	Enabled = 1;
@@ -157,5 +157,22 @@ static int update(UPDATE_FUNC_ARGS)
 		}
 	}
 
+	// v0.34 cross reaction: Nitric acid oxidises wood, venting NO2 (fire risk).
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (!rx && !ry) continue;
+			auto r = pmap[y+ry][x+rx];
+			if (!r || TYP(r)!=PT_WOOD) continue;
+			if (sim->rng.chance(1, 50))
+			{
+				//@ HNO3 + WOOD -> SOOT + NO2
+				sim->part_change_type(i,x,y,PT_SOOT);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_NO2);
+				return 0;
+			}
+		}
+	}
 	return 0;
 }

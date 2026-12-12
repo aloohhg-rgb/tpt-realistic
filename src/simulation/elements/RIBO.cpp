@@ -21,7 +21,7 @@ void Element::Element_RIBO()
 {
 	Identifier = "DEFAULT_PT_RIBO";
 	Name = "RIBO";
-	Colour = 0xFFF8E7_rgb;
+	Colour = 0xE8A81C_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_POWDERS;
 	Enabled = 1;

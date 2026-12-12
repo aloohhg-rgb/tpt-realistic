@@ -7,7 +7,7 @@ void Element::Element_SMKE()
 {
 	Identifier = "DEFAULT_PT_SMKE";
 	Name = "SMKE";
-	Colour = 0x222222_rgb;
+	Colour = 0x55524E_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_GAS;
 	Enabled = 1;

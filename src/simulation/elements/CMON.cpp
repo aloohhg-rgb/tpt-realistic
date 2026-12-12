@@ -41,7 +41,7 @@ void Element::Element_CMON()
 {
 	Identifier = "DEFAULT_PT_CMON";
 	Name = "CMON";
-	Colour = 0xB0C4DE_rgb;
+	Colour = 0xCBD6DE_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_GAS;
 	Enabled = 1;

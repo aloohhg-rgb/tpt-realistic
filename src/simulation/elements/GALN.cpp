@@ -31,7 +31,7 @@ void Element::Element_GALN()
 {
 	Identifier = "DEFAULT_PT_GALN";
 	Name = "GALN";
-	Colour = 0x707880_rgb;
+	Colour = 0x5E6468_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_POWDERS;
 	Enabled = 1;

@@ -23,7 +23,7 @@ void Element::Element_MENT()
 {
 	Identifier = "DEFAULT_PT_MENT";
 	Name = "MENT";
-	Colour = 0xDFF2E8_rgb;
+	Colour = 0xEEF4EE_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_POWDERS;
 	Enabled = 1;

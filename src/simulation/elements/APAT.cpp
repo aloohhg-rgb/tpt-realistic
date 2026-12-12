@@ -23,7 +23,7 @@ void Element::Element_APAT()
 {
 	Identifier = "DEFAULT_PT_APAT";
 	Name = "APAT";
-	Colour = 0x8A7A5A_rgb;
+	Colour = 0x6E9A7A_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_POWDERS;
 	Enabled = 1;

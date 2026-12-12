@@ -19,7 +19,7 @@ void Element::Element_OXAL()
 {
 	Identifier = "DEFAULT_PT_OXAL";
 	Name = "OXAL";
-	Colour = 0xE8F0E8_rgb;
+	Colour = 0xF6F6F0_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_POWDERS;
 	Enabled = 1;
@@ -145,6 +145,23 @@ static int update(UPDATE_FUNC_ARGS)
 					sim->part_change_type(ID(r),x+rx,y+ry,PT_SALT);
 					return 0;
 				}
+			}
+		}
+	}
+	// v0.34 cross reaction: Oxalic acid dissolves rust (wood/rust cleaner).
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (!rx && !ry) continue;
+			auto r = pmap[y+ry][x+rx];
+			if (!r || TYP(r)!=PT_RUST) continue;
+			if (sim->rng.chance(1, 30))
+			{
+				//@ OXAL + RUST -> BRIN + WATR
+				sim->part_change_type(i,x,y,PT_BRIN);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_WATR);
+				return 0;
 			}
 		}
 	}

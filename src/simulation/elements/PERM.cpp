@@ -45,7 +45,7 @@ void Element::Element_PERM()
 {
 	Identifier = "DEFAULT_PT_PERM";
 	Name = "PERM";
-	Colour = 0x7A1E7A_rgb;
+	Colour = 0x6E146E_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_POWDERS;
 	Enabled = 1;
@@ -158,5 +158,39 @@ static int update(UPDATE_FUNC_ARGS)
 		}
 	}
 
+	// v0.34 cross reaction: Permanganate slowly oxidises wood (fire risk with organics).
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (!rx && !ry) continue;
+			auto r = pmap[y+ry][x+rx];
+			if (!r || TYP(r)!=PT_WOOD) continue;
+			if (sim->rng.chance(1, 200))
+			{
+				//@ PERM + WOOD -> ASH + CO2
+				sim->part_change_type(i,x,y,PT_ASH);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_CO2);
+				return 0;
+			}
+		}
+	}
+	// v0.34 cross reaction: Permanganate oxidises sawdust faster (high surface area).
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (!rx && !ry) continue;
+			auto r = pmap[y+ry][x+rx];
+			if (!r || TYP(r)!=PT_SAWD) continue;
+			if (sim->rng.chance(1, 100))
+			{
+				//@ PERM + SAWD -> ASH + CO2
+				sim->part_change_type(i,x,y,PT_ASH);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_CO2);
+				return 0;
+			}
+		}
+	}
 	return 0;
 }

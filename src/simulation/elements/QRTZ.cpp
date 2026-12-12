@@ -7,7 +7,7 @@ void Element::Element_QRTZ()
 {
 	Identifier = "DEFAULT_PT_QRTZ";
 	Name = "QRTZ";
-	Colour = 0xAADDDD_rgb;
+	Colour = 0xD8E2E0_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_SOLIDS;
 	Enabled = 1;

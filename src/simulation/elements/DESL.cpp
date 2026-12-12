@@ -4,7 +4,7 @@ void Element::Element_DESL()
 {
 	Identifier = "DEFAULT_PT_DESL";
 	Name = "DESL";
-	Colour = 0x440000_rgb;
+	Colour = 0x6B4A1E_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_LIQUID;
 	Enabled = 1;

@@ -22,7 +22,7 @@ void Element::Element_LIME()
 {
 	Identifier = "DEFAULT_PT_LIME";
 	Name = "LIME";
-	Colour = 0xD8D0C0_rgb;
+	Colour = 0xEFEAD8_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_POWDERS;
 	Enabled = 1;

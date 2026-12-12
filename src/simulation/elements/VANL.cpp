@@ -23,7 +23,7 @@ void Element::Element_VANL()
 {
 	Identifier = "DEFAULT_PT_VANL";
 	Name = "VANL";
-	Colour = 0xF6EBC8_rgb;
+	Colour = 0xF4EFE0_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_POWDERS;
 	Enabled = 1;

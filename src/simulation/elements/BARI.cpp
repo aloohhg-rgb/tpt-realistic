@@ -39,7 +39,7 @@ void Element::Element_BARI()
 {
 	Identifier = "DEFAULT_PT_BARI";
 	Name = "BARI";
-	Colour = 0xD8D0B8_rgb;
+	Colour = 0xC4BBA6_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_SOLIDS;
 	Enabled = 1;

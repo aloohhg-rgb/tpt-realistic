@@ -33,7 +33,7 @@ void Element::Element_MAGN()
 {
 	Identifier = "DEFAULT_PT_MAGN";
 	Name = "MAGN";
-	Colour = 0xD8D8DC_rgb;
+	Colour = 0xC9CDD2_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_SOLIDS;
 	Enabled = 1;

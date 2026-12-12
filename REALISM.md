@@ -4615,3 +4615,103 @@ residue/sulfite proxies, enzymes and carbamoyl-
 phosphate/trimethyllysine intermediates are
 compressed, and the compounds decompose rather
 than melt.
+
+## Round 34 — real-world colours pass 1 + 37 cross reactions, no new elements (v0.34)
+
+Direction change: element IDs frozen at 451, no new
+elements this round. Full colour table in
+[COLOURS.md](sandbox://workspace/tpt-realistic/COLOURS.md).
+
+### 34.1 Colours (78 elements recoloured)
+
+Every element `Colour` was audited against real-world
+appearance. 78 changed: 34 original elements whose
+colours were clearly wrong (ACID magenta -> pale
+yellow, BASE sky blue -> near-colourless, CAUS neon
+green -> white, NITR neon green -> colourless oily
+liquid, GUNP lavender -> black-grey, MERC brown-grey
+-> silvery, PLUT green -> silvery-grey, BRCK grey ->
+red-brown, WOOD golden -> brown, CLST pink -> clay
+tan, WATR/BRIN/SLTW blues desaturated toward real
+water/brine/seawater, colourless gases CO2/O2/H2/CH4/
+WTRV faded to faint tints) and 44 fork elements
+(RIBO near-white -> riboflavin yellow-orange, INSL/
+MELA/SERO/ESTR/TEST/CAFF/MALC/AKET/ISOC tinted
+powders -> white, LIMN saturated yellow -> pale,
+FESU near-black -> pyrrhotite bronze-brown, APAT
+brown -> green apatite, QRTZ cyan -> colourless
+quartz, HNO3/FLUO/H2S/OZON gas colours corrected,
+GALN/PERM/MALA deepened). Already-correct colours
+(CHLO, NO2, BROM, IODN, SULF, CUSO, PDIC, PRUS,
+AZUR, ULTR, VERM, flame-test salts) unchanged.
+Graphics-function colours (FIRE flame table, CFLM
+blue, PLSM violet, LAVA temperature glow) audited
+and kept. Colourless substances keep a faint tint
+for in-game visibility; deviations noted in
+COLOURS.md. Palette before/after screenshots:
+`palette-v34-before.png` / `palette-v34-after.png`
+(same 48-block scene, v0.33 vs v0.34 binary, not
+pushed).
+
+### 34.2 Cross reactions (37 new, original x fork)
+
+37 chemically real reactions between original and
+fork elements (plus fork-fork gaps), each a bounded
+neighbour scan in the host element with a `//@` line:
+chlorine bleaching PLNT, permanganate oxidising
+WOOD/SAWD, chlorate/saltpetre + fuel (KCLO/KNO3 +
+SAWD/COAL), ANIT + SAWD ANFO-type decomposition,
+CITR/OXAL dissolving RUST, BLEA bleaching WOOD to
+PAPR, hot SULF + COPR/ZINC/LEAD (sulfide crust,
+SPHA, GALN), CHLO/BROM + MAGN, FLUO + SAND to SiF4,
+glass/cement batch reactions (CAO/CALC/SODC/BORX/
+POTA + SAND -> CNCR/MGLS), SOAP + ACID/SLTW, RUBR +
+BENZ, HSO4/HNO3 charring WOOD, OZON damaging PLNT,
+AMMO + CO2 urea synthesis, CACL/UREA de-icers,
+ALUM/KOH/ZINC + alkali hydrogen, ZEOL softening
+SLTW, CHLO + CH4 chlorination, H2S corroding COPR.
+Temperature gates checked against host phase
+transitions (KNO3 560 K below its 607 K melt, BORX
+950 K below 1016 K, POTA 1100 K below 1164 K); no
+orphans or dead branches, products are existing
+elements/proxies only.
+
+### 34.3 Build + headless tests (v0.34)
+
+- **Build:** Meson `-Dstatic=prebuilt` (existing
+  configured build dir), `ninja -j1 powder`:
+  **674/674, exit 0, 17m40s, binary 154 MB**; one
+  incremental rebuild after moving the glass-batch
+  reaction from SODA to SODC (SODA decomposes to
+  soda ash above 353 K, long before batch
+  temperature): 4/4, exit 0. Element file count
+  unchanged at 451, meson element list untouched.
+- **Palette scene** (`run-v34-palette/`, Xvfb):
+  48 blocks of recoloured elements, screenshot at
+  frame 3 with the v0.33 binary
+  (`palette-v34-before.png`) and the v0.34 binary
+  (`palette-v34-after.png`); 198,888 of 235,008
+  pixels differ.
+- **Cross-reaction scene** (`run-v34-new/`, Xvfb):
+  28 host+partner block pairs, frame 1200, "done",
+  no crash; totals 40594 -> 29758 (600) -> 27700
+  (1200). Products by frame 1200: SALT 1674, DYST
+  628, BRIN 787, GAS 323, ASH 184, SOOT 67, GALN
+  65, CNCR 50, GOO 24, POTC 15, PAPR 11, SPHA 84,
+  GLAS 5 (MGLS solidifies below 1473 K), H2 5.
+  Screenshot `screenshot-v34-600.png`.
+- **Micro scene** (`run-v34-micro/`, frame 300,
+  "done"): SPHA 0 -> 74 (SULF+ZINC), GLAS 0 -> 22
+  (SODC+SAND via MGLS), FATT 4 -> 106 (SOAP+ACID),
+  UREA 0 -> 17 (AMMO+CO2), SALT 4 -> 668
+  (KCLO+SAWD), H2 2 -> 12 (ALUM+BASE), BRIN 7 ->
+  42 (CACL+SNOW).
+
+### 34.4 Totals after v0.34
+
+256 new elements (unchanged; IDs frozen at 451) and
+1767 new reactions (1730 + 37). Known limits from
+§7.5 otherwise stand; colourless gases/liquids keep
+faint visibility tints, and DYST/BMTL/GAS/SALT
+remain the dead-tissue/sulfide-crust/SiF4-chloromethane/
+soluble-salt proxies for the new cross reactions.

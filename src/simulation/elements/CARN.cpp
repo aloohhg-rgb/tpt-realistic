@@ -19,7 +19,7 @@ void Element::Element_CARN()
 {
 	Identifier = "DEFAULT_PT_CARN";
 	Name = "CARN";
-	Colour = 0xF0EAF5_rgb;
+	Colour = 0xF2EEE8_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_POWDERS;
 	Enabled = 1;

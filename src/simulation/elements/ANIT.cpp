@@ -146,5 +146,22 @@ static int update(UPDATE_FUNC_ARGS)
 		}
 	}
 
+	// v0.34 cross reaction: Ammonium nitrate + fuel (ANFO-type) decomposes to CO2 + steam when hot.
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (!rx && !ry) continue;
+			auto r = pmap[y+ry][x+rx];
+			if (!r || TYP(r)!=PT_SAWD) continue;
+			if (parts[i].temp > 520.0f && sim->rng.chance(1, 20))
+			{
+				//@ ANIT + SAWD -> CO2 + WTRV
+				sim->part_change_type(i,x,y,PT_CO2);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_WTRV);
+				return 0;
+			}
+		}
+	}
 	return 0;
 }

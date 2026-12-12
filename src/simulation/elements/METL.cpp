@@ -4,7 +4,7 @@ void Element::Element_METL()
 {
 	Identifier = "DEFAULT_PT_METL";
 	Name = "METL";
-	Colour = 0x404060_rgb;
+	Colour = 0x7A7F85_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_ELEC;
 	Enabled = 1;

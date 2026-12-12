@@ -24,7 +24,7 @@ void Element::Element_LIMN()
 {
 	Identifier = "DEFAULT_PT_LIMN";
 	Name = "LIMN";
-	Colour = 0xF2C230_rgb;
+	Colour = 0xE8D88A_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_LIQUID;
 	Enabled = 1;

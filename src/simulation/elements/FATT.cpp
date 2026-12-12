@@ -45,7 +45,7 @@ void Element::Element_FATT()
 {
 	Identifier = "DEFAULT_PT_FATT";
 	Name = "FATT";
-	Colour = 0xE8D890_rgb;
+	Colour = 0xF0E6CC_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_LIQUID;
 	Enabled = 1;

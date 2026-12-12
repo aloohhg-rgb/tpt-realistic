@@ -9,7 +9,7 @@ void Element::Element_SEED()
 {
 	Identifier = "DEFAULT_PT_SEED";
 	Name = "SEED";
-	Colour = 0x88E788_rgb;
+	Colour = 0x8A6B42_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_POWDERS;
 	Enabled = 1;

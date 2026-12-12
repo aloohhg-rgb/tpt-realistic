@@ -42,7 +42,7 @@ void Element::Element_OZON()
 {
 	Identifier = "DEFAULT_PT_OZON";
 	Name = "OZON";
-	Colour = 0x7AB8E8_rgb;
+	Colour = 0xA8CCE8_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_GAS;
 	Enabled = 1;
@@ -153,5 +153,22 @@ static int update(UPDATE_FUNC_ARGS)
 		}
 	}
 
+	// v0.34 cross reaction: Ozone damages plant tissue, decomposing to O2.
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (!rx && !ry) continue;
+			auto r = pmap[y+ry][x+rx];
+			if (!r || TYP(r)!=PT_PLNT) continue;
+			if (sim->rng.chance(1, 100))
+			{
+				//@ OZON + PLNT -> DYST + O2
+				sim->part_change_type(i,x,y,PT_DYST);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_O2);
+				return 0;
+			}
+		}
+	}
 	return 0;
 }

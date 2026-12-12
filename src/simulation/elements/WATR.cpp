@@ -7,7 +7,7 @@ void Element::Element_WATR()
 {
 	Identifier = "DEFAULT_PT_WATR";
 	Name = "WATR";
-	Colour = 0x2030D0_rgb;
+	Colour = 0x2E5FA3_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_LIQUID;
 	Enabled = 1;

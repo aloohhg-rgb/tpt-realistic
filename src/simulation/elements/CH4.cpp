@@ -25,7 +25,7 @@ void Element::Element_CH4()
 {
 	Identifier = "DEFAULT_PT_CH4";
 	Name = "CH4";
-	Colour = 0xC0E0FF_rgb;
+	Colour = 0xD4DEE2_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_GAS;
 	Enabled = 1;

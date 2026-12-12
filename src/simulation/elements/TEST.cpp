@@ -21,7 +21,7 @@ void Element::Element_TEST()
 {
 	Identifier = "DEFAULT_PT_TEST";
 	Name = "TEST";
-	Colour = 0xF0D8A0_rgb;
+	Colour = 0xF2EEE2_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_POWDERS;
 	Enabled = 1;

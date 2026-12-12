@@ -24,7 +24,7 @@ void Element::Element_SAND()
 {
 	Identifier = "DEFAULT_PT_SAND";
 	Name = "SAND";
-	Colour = 0xFFD090_rgb;
+	Colour = 0xE3C078_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_POWDERS;
 	Enabled = 1;

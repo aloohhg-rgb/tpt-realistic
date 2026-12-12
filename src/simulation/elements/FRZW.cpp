@@ -6,7 +6,7 @@ void Element::Element_FRZW()
 {
 	Identifier = "DEFAULT_PT_FRZW";
 	Name = "FRZW";
-	Colour = 0x1020C0_rgb;
+	Colour = 0x5A8FC8_rgb;
 	MenuVisible = 0;
 	MenuSection = SC_LIQUID;
 	Enabled = 1;

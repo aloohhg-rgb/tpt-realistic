@@ -6,7 +6,7 @@ void Element::Element_BTRY()
 {
 	Identifier = "DEFAULT_PT_BTRY";
 	Name = "BTRY";
-	Colour = 0x858505_rgb;
+	Colour = 0x4A4A52_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_ELEC;
 	Enabled = 1;

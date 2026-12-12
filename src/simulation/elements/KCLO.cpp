@@ -182,5 +182,39 @@ static int update(UPDATE_FUNC_ARGS)
 			}
 		}
 	}
+	// v0.34 cross reaction: Chlorate + fuel mixture ignites on heating (match-head chemistry).
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (!rx && !ry) continue;
+			auto r = pmap[y+ry][x+rx];
+			if (!r || TYP(r)!=PT_SAWD) continue;
+			if (parts[i].temp > 450.0f && sim->rng.chance(1, 20))
+			{
+				//@ KCLO + SAWD -> SALT + ASH
+				sim->part_change_type(i,x,y,PT_SALT);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_ASH);
+				return 0;
+			}
+		}
+	}
+	// v0.34 cross reaction: Chlorate oxidises hot charcoal.
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (!rx && !ry) continue;
+			auto r = pmap[y+ry][x+rx];
+			if (!r || TYP(r)!=PT_COAL) continue;
+			if (parts[i].temp > 500.0f && sim->rng.chance(1, 20))
+			{
+				//@ KCLO + COAL -> SALT + ASH
+				sim->part_change_type(i,x,y,PT_SALT);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_ASH);
+				return 0;
+			}
+		}
+	}
 	return 0;
 }

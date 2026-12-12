@@ -7,7 +7,7 @@ void Element::Element_OIL()
 {
 	Identifier = "DEFAULT_PT_OIL";
 	Name = "OIL";
-	Colour = 0x404010_rgb;
+	Colour = 0x3B2F1A_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_LIQUID;
 	Enabled = 1;

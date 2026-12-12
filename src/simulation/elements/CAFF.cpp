@@ -20,7 +20,7 @@ void Element::Element_CAFF()
 {
 	Identifier = "DEFAULT_PT_CAFF";
 	Name = "CAFF";
-	Colour = 0xE6D7B8_rgb;
+	Colour = 0xF5F2EA_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_POWDERS;
 	Enabled = 1;

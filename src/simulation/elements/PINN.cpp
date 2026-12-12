@@ -24,7 +24,7 @@ void Element::Element_PINN()
 {
 	Identifier = "DEFAULT_PT_PINN";
 	Name = "PINN";
-	Colour = 0xD8E4C0_rgb;
+	Colour = 0xE2EBD8_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_LIQUID;
 	Enabled = 1;

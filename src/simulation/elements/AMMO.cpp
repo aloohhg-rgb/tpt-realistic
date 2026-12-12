@@ -123,5 +123,22 @@ static int update(UPDATE_FUNC_ARGS)
 			}
 		}
 	}
+	// v0.34 cross reaction: Industrial urea synthesis: 2NH3 + CO2 -> urea + H2O (compressed, hot).
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (!rx && !ry) continue;
+			auto r = pmap[y+ry][x+rx];
+			if (!r || TYP(r)!=PT_CO2) continue;
+			if (parts[i].temp > 400.0f && sim->rng.chance(1, 100))
+			{
+				//@ AMMO + CO2 -> UREA + WATR
+				sim->part_change_type(i,x,y,PT_UREA);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_WATR);
+				return 0;
+			}
+		}
+	}
 	return 0;
 }

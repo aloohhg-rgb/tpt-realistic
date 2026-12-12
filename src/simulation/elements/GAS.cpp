@@ -4,7 +4,7 @@ void Element::Element_GAS()
 {
 	Identifier = "DEFAULT_PT_GAS";
 	Name = "GAS";
-	Colour = 0xE0FF20_rgb;
+	Colour = 0xC8D8A8_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_GAS;
 	Enabled = 1;

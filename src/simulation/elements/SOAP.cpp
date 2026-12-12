@@ -314,6 +314,40 @@ static int update(UPDATE_FUNC_ARGS)
 		}
 	}
 
+	// v0.34 cross reaction: Soap + acid -> free fatty acid + salt (soap curdling in acid).
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (!rx && !ry) continue;
+			auto r = pmap[y+ry][x+rx];
+			if (!r || TYP(r)!=PT_ACID) continue;
+			if (sim->rng.chance(1, 30))
+			{
+				//@ SOAP + ACID -> FATT + SALT
+				sim->part_change_type(i,x,y,PT_FATT);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_SALT);
+				return 0;
+			}
+		}
+	}
+	// v0.34 cross reaction: Soap precipitates as scum/curd in salt water (DYST proxy).
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (!rx && !ry) continue;
+			auto r = pmap[y+ry][x+rx];
+			if (!r || TYP(r)!=PT_SLTW) continue;
+			if (sim->rng.chance(1, 100))
+			{
+				//@ SOAP + SLTW -> DYST + BRIN
+				sim->part_change_type(i,x,y,PT_DYST);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_BRIN);
+				return 0;
+			}
+		}
+	}
 	return 0;
 }
 

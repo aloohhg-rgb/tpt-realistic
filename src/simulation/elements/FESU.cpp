@@ -28,7 +28,7 @@ void Element::Element_FESU()
 {
 	Identifier = "DEFAULT_PT_FESU";
 	Name = "FESU";
-	Colour = 0x4A4038_rgb;
+	Colour = 0x8A6A42_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_POWDERS;
 	Enabled = 1;

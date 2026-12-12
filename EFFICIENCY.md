@@ -1183,3 +1183,22 @@ any push, because the syntax check stubs jsoncpp.
   frame 300, no crash. Render-bound as always;
   particle totals are not frame times. **No speedup
   or slowdown is measured or claimed** for v0.33.
+
+## v0.34 — colours + cross-reaction neighbour scans; no measurement claimed
+
+- Build: 674/674 targets, exit 0, 17m40s, binary
+  154 MB (Meson, ninja -j1, `-Dstatic=prebuilt`,
+  existing configured build dir). Target count
+  unchanged from v0.32/v0.33-era 674-682 range:
+  no new elements this round (IDs frozen at 451).
+- New per-frame costs: colour changes are static
+  data (zero runtime cost). The 37 cross reactions
+  add one bounded 8-neighbour scan each in 29 host
+  elements, same shape and cost class as existing
+  fork scans; they run only for particles of those
+  host types. No new O(n^2) scan or allocation.
+- Xvfb cross-reaction scene reached frame 1200
+  (totals 40594 -> 27700) and the micro scene
+  frame 300, no crash. Render-bound as always;
+  particle totals are not frame times. **No speedup
+  or slowdown is measured or claimed** for v0.34.
