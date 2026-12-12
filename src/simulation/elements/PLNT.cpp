@@ -293,6 +293,18 @@ static int update(UPDATE_FUNC_ARGS)
 								parts[i].life = 4;
 							}
 							break;
+						case PT_WTRV:
+							// v0.26: steam distillation of clove
+							// oil; plant parcel becomes eugenol,
+							// steam condenses. EUGN survives
+							// steam temperatures (GAS at 527 K).
+							if (parts[i].temp < 490.15f && sim->rng.chance(1, 200))
+							{
+								//@ PLNT + WTRV -> EUGN + WATR (steam distillation of clove oil)
+								sim->part_change_type(i,x,y,PT_EUGN);
+								sim->part_change_type(ID(r),x+rx,y+ry,PT_WATR);
+							}
+							break;
 						case PT_SMKE:
 						case PT_CO2:
 							if (sim->rng.chance(1, 50))

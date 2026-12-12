@@ -97,6 +97,17 @@ static int update(UPDATE_FUNC_ARGS)
 					sim->part_change_type(ID(r),x+rx,y+ry,PT_SALT);
 					return 0;
 				}
+				// v0.26: alkaline lignin oxidation to
+				// vanillin (sulfite-liquor route); rolled
+				// after kraft above, capped below VANL's
+				// 500 K pyrolysis gate.
+				else if (rt==PT_BASE && parts[i].temp > 400.15f && parts[i].temp < 490.15f && sim->rng.chance(1, 500))
+				{
+					//@ SAWD + BASE -> VANL + SALT (lignin oxidation to vanillin)
+					sim->part_change_type(i,x,y,PT_VANL);
+					sim->part_change_type(ID(r),x+rx,y+ry,PT_SALT);
+					return 0;
+				}
 			}
 		}
 	}

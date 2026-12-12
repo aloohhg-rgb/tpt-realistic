@@ -989,3 +989,31 @@ any push, because the syntax check stubs jsoncpp.
   frame 300, no crash. Render-bound as always;
   particle totals are not frame times. **No speedup
   or slowdown is measured or claimed** for v0.25.
+
+## v0.26 — terpene neighbour scans only; no measurement claimed
+
+- Build: 628/628 targets, exit 0, 14m34s, binary
+  56 MB (Meson, ninja -j1, `-Dstatic=prebuilt`
+  reusing the v0.17 workaround; /tmp/luapc
+  recreated). Target count 619 -> 628: +8 elements
+  and one extra generated target. A second full
+  build after the final ETOH branch also exit 0.
+- New per-frame costs: the 8 new elements' updates
+  are per-particle neighbour scans with
+  `rng.chance` gates, same shape as v0.2–v0.25
+  (self-decomposition spawn tries at most 4
+  neighbour cells, only on a decomposition event);
+  formation adds branches inside the existing
+  ETOH/PLNT/SAWD scans and one neighbour-scan loop
+  in WOOD gated below 400 K (wood-heavy hot scenes
+  skip it; cool wood pays one 8-neighbour scan,
+  same cost class as every other fork solid);
+  8 new `PropsForType` rows are read once when the
+  pair cache is built. No new O(n^2) scan or
+  allocation.
+- Xvfb new-elements scene reached frame 1200
+  (totals 28499 -> 7917, mostly dissolution/burning
+  of flammable volatiles) and both micro scenes
+  frame 300, no crash. Render-bound as always;
+  particle totals are not frame times. **No speedup
+  or slowdown is measured or claimed** for v0.26.

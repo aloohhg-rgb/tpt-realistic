@@ -3942,3 +3942,90 @@ rancidity-aldehyde/solution proxies, hydrogenation
 catalyst and cetyl alcohol are compressed, and
 STEA/PALA/BWAX stay powder above their melting
 points.
+
+## Round 26 — 8 new elements, 70 reactions, terpenes + essential oils (v0.26)
+
+Full table, equations, sources, proxies, dead-gate
+check and test numbers in
+[REALISM-elements-v26.md](sandbox://workspace/tpt-realistic/REALISM-elements-v26.md).
+
+### 26.1 New elements (8, IDs 388–395) and reactions (70)
+
+| ID | Element | Type | Key real properties |
+|----|---------|------|---------------------|
+| 388 | LIMN — limonene | liquid | citrus terpene, bp 449 K, solvent, fast ozonolysis |
+| 389 | PINN — α-pinene | liquid | turpentine, bp 429 K, acid isomerisation/resinification |
+| 390 | CAMP — camphor | powder | sublimes 470 K, plasticiser, BASE-inert |
+| 391 | MENT — menthol | powder | dehydrogenates to THYM, dehydrates to LIMN |
+| 392 | THYM — thymol | powder | phenolic antiseptic, alkali-soluble, hydrogenates to MENT |
+| 393 | EUGN — eugenol | liquid | clove phenol, sinks, ZNOX dental cement, oxidises to VANL |
+| 394 | VANL — vanillin | powder | vanilla phenol, lignin/eugenol routes |
+| 395 | RESN — rosin | powder | resin acid, rosin soap, solder flux, varnish/tackifier |
+
+70 reactions (64 in the new elements, 8 each, + 6
+integration in ETOH x3/WOOD/PLNT/SAWD), all
+temperature gates verified reachable (v0.7 dead-gate
+rule; liquids GAS at real boiling points above their
+370–500 K gates, powders ITH, steam-distillation
+formation capped below PINN/EUGN decomposition,
+lignin VANL formation capped at 490 K, RESN flux
+accepts solid and molten SOLD).
+
+### 26.2 Volatility/phenolic/resinification ladders (system deepened)
+
+The chain reaches volatile plant secondary
+metabolites. Hydrocarbon terpenes (LIMN/PINN) are
+the volatile solvent pole: lowest flash points,
+GAS at their real boiling points, fast ozonolysis,
+RUBR/PLST dissolution, BASE/WATR non-reactions.
+Oxygenated CAMP/MENT dissolve/sublime but ignore
+BASE. Phenolics (THYM/EUGN/VANL) dissolve in BASE
+as phenolates — the structural contrast. Weak acid
+isomerises PINN toward CAMP, strong acid
+polymerises it to RESN, the non-volatile endpoint
+(rosin soap, solder flux, varnish). Formation
+mirrors extraction technology: steam distillation
+(WOOD/PLNT+WTRV), solvent extraction (ETOH+PLNT/
+WOOD), lignin oxidation (SAWD+BASE), and
+THYM<->MENT interconversion by H2 vs hot O2.
+Neutral parcels, no pH change; thermal table gained
+the 8 v0.26 rows. Reaction-site arithmetic only.
+
+### 26.3 Build + headless tests (v0.26)
+
+- **Build:** Meson `-Dstatic=prebuilt` (v0.17
+  workaround, `/tmp/luapc` recreated), `ninja -j1
+  powder`: **628/628, exit 0, 14m34s, binary
+  56 MB**; a second full build after the final
+  ETOH thyme-extraction branch also exit 0.
+  Runtime IDs LIMN 388 … RESN 395.
+- **New-elements scene** (`run-v26-new/`, Xvfb):
+  frame 1200, "done", no crash; totals 28499 ->
+  9450 (600) -> 7917 (1200); all 8 present at
+  frame 1. By frame 1200: LIMN/PINN -> 0 (volatile
+  solvents react away), CAMP -> 86, MENT -> 5,
+  THYM -> 452, EUGN -> 858, VANL -> 648, RESN ->
+  1075, BRIN 2010, GEL 189, SOAP 191. Screenshot
+  `screenshot-v26-600.png`. Caveat: rows mix.
+- **Micro scene** (`run-v26-micro/`, frame 300,
+  "done"): hot blocks ~1003 each — LIMN 435 K ->
+  537, PINN 420 K -> 249, CAMP 490 K -> 40, MENT
+  -> 267, THYM -> 175, EUGN -> 429, VANL -> 122,
+  RESN 570 K -> 200, GAS 289, SOOT 1701.
+- **Formation micro scene** (`run-v26-micro2/`,
+  frame 300, "done"): LIMN 2 -> 5, CAMP 0 -> 8,
+  VANL 0 -> 43, RESN 3 -> 3 (extraction/
+  isomerisation contact- and rate-limited); seeded
+  PINN/MENT/THYM/EUGN formation masked by
+  consumption.
+
+### 26.4 Totals after v0.26
+
+200 new elements (192 through v0.25 + 8) and 1239
+new reactions (1169 + 70). Known limits from §7.5
+otherwise stand; OIL/BRIN/GEL/ACOH/SAWD are
+dissolved-polymer/solution-phenolate/cement-
+varnish/oxidation-aldehyde/spent-plant proxies,
+the camphor industrial route and citrus/clove/pine
+feedstocks are compressed, and CAMP/MENT/THYM/
+VANL/RESN stay powder above their melting points.

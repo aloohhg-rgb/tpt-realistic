@@ -408,6 +408,16 @@ inline const ThermalProps *PropsForType(int type)
 		{ PT_CHOL, { 1050.0f, 1800.0f,  0.15f, kNoTransitionC, kNoTransitionC } }, // cholesterol
 		{ PT_BWAX, {  960.0f, 2400.0f,  0.1f,  kNoTransitionC, kNoTransitionC } }, // beeswax
 		{ PT_LANO, {  940.0f, 2000.0f,  0.17f, kNoTransitionC, kNoTransitionC } }, // lanolin
+		// v0.26 terpene elements (CRC/terpene references, 2-3 s.f.;
+		// powder-effective k for the solid terpenoids/rosin).
+		{ PT_LIMN, {  840.0f, 1800.0f,  0.15f, kNoTransitionC, kNoTransitionC } }, // limonene
+		{ PT_PINN, {  860.0f, 1800.0f,  0.15f, kNoTransitionC, kNoTransitionC } }, // alpha-pinene
+		{ PT_CAMP, {  990.0f, 1600.0f,  0.15f, kNoTransitionC, kNoTransitionC } }, // camphor
+		{ PT_MENT, {  890.0f, 1900.0f,  0.15f, kNoTransitionC, kNoTransitionC } }, // menthol
+		{ PT_THYM, {  970.0f, 1700.0f,  0.15f, kNoTransitionC, kNoTransitionC } }, // thymol
+		{ PT_EUGN, { 1060.0f, 1800.0f,  0.17f, kNoTransitionC, kNoTransitionC } }, // eugenol
+		{ PT_VANL, { 1060.0f, 1500.0f,  0.15f, kNoTransitionC, kNoTransitionC } }, // vanillin
+		{ PT_RESN, { 1070.0f, 1700.0f,  0.15f, kNoTransitionC, kNoTransitionC } }, // rosin
 		// NOT in the table (deliberate): FIRE / PLSM / SMKE / EXOT.
 		// Their vanilla HeatConduct (88 / 5 / 88 / 250) makes the
 		// fallback give them metal-like k, which is wrong for a gas

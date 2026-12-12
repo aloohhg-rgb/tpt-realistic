@@ -136,6 +136,33 @@ static int update(UPDATE_FUNC_ARGS)
 				sim->part_change_type(i,x,y,PT_MADR);
 				return 0;
 			}
+			// v0.26: citrus-peel limonene extraction;
+			// rolled after caffeine/madder above, so all
+			// three PLNT branches stay reachable.
+			else if (TYP(r)==PT_PLNT && sim->rng.chance(1, 100))
+			{
+				//@ ETOH + PLNT -> LIMN + SAWD (citrus limonene extraction)
+				sim->part_change_type(i,x,y,PT_LIMN);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_SAWD);
+				return 0;
+			}
+			// v0.26: thyme thymol extraction; rolled
+			// after the other PLNT branches above.
+			else if (TYP(r)==PT_PLNT && sim->rng.chance(1, 500))
+			{
+				//@ ETOH + PLNT -> THYM + SAWD (thyme thymol extraction)
+				sim->part_change_type(i,x,y,PT_THYM);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_SAWD);
+				return 0;
+			}
+			// v0.26: rosin extraction from pine wood.
+			else if (TYP(r)==PT_WOOD && sim->rng.chance(1, 50))
+			{
+				//@ ETOH + WOOD -> RESN + SAWD (rosin extraction from pine wood)
+				sim->part_change_type(i,x,y,PT_RESN);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_SAWD);
+				return 0;
+			}
 			// Soap emulsification, co-solvent role: when
 				// SOAP is adjacent, a neighbouring OIL droplet
 				// is dispersed and carried along with the

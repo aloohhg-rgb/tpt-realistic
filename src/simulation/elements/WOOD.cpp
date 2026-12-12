@@ -76,6 +76,31 @@ static int update(UPDATE_FUNC_ARGS)
 		parts[i].tmp = parts[i].ctype = 0;
 	}
 
+	// v0.26: steam distillation of turpentine from pine
+	// wood; spent wood is sawdust, steam condenses as
+	// pinene oil. Capped below 400 K so the PINN product
+	// survives (self gate 410 K, GAS at 429 K).
+	if (parts[i].temp < 400.15f)
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		{
+			for (auto ry = -1; ry <= 1; ry++)
+			{
+				if (rx || ry)
+				{
+					auto r = pmap[y+ry][x+rx];
+					if (r && TYP(r)==PT_WTRV && sim->rng.chance(1, 200))
+					{
+						//@ WOOD + WTRV -> SAWD + PINN (steam distillation of turpentine)
+						sim->part_change_type(i,x,y,PT_SAWD);
+						sim->part_change_type(ID(r),x+rx,y+ry,PT_PINN);
+						return 0;
+					}
+				}
+			}
+		}
+	}
+
 	return 0;
 }
 
