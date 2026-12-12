@@ -26,7 +26,7 @@ void Element::Element_MGOX()
 {
 	Identifier = "DEFAULT_PT_MGOX";
 	Name = "MGOX";
-	Colour = 0xF5F5F0_rgb;
+	Colour = 0xF7F7F2_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_SOLIDS;
 	Enabled = 1;

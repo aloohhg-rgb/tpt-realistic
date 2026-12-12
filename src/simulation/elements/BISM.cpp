@@ -39,7 +39,7 @@ void Element::Element_BISM()
 {
 	Identifier = "DEFAULT_PT_BISM";
 	Name = "BISM";
-	Colour = 0xE0C8C8_rgb;
+	Colour = 0xDCC0C4_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_SOLIDS;
 	Enabled = 1;

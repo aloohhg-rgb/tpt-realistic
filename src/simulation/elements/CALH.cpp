@@ -45,7 +45,7 @@ void Element::Element_CALH()
 {
 	Identifier = "DEFAULT_PT_CALH";
 	Name = "CALH";
-	Colour = 0xF4F4EE_rgb;
+	Colour = 0xEFF0E6_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_POWDERS;
 	Enabled = 1;

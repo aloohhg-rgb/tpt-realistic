@@ -37,7 +37,7 @@ void Element::Element_BNIT()
 {
 	Identifier = "DEFAULT_PT_BNIT";
 	Name = "BNIT";
-	Colour = 0xF0EDE4_rgb;
+	Colour = 0xF4F4F0_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_SOLIDS;
 	Enabled = 1;

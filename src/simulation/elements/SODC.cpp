@@ -219,5 +219,56 @@ static int update(UPDATE_FUNC_ARGS)
 			}
 		}
 	}
+	// v0.37 cross reaction: Soda flux smelts silicate rock to molten glass at furnace heat.
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (!rx && !ry) continue;
+			auto r = pmap[y+ry][x+rx];
+			if (!r || TYP(r)!=PT_ROCK) continue;
+			if (parts[i].temp > 1100.0f && sim->rng.chance(1, 80))
+			{
+				//@ SODC + ROCK -> MGLS + MGLS
+				sim->part_change_type(i,x,y,PT_MGLS);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_MGLS);
+				return 0;
+			}
+		}
+	}
+	// v0.37 cross reaction: Soda flux glazes/remelts ceramic to molten glass at furnace heat.
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (!rx && !ry) continue;
+			auto r = pmap[y+ry][x+rx];
+			if (!r || TYP(r)!=PT_CRMC) continue;
+			if (parts[i].temp > 1100.0f && sim->rng.chance(1, 80))
+			{
+				//@ SODC + CRMC -> MGLS + MGLS
+				sim->part_change_type(i,x,y,PT_MGLS);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_MGLS);
+				return 0;
+			}
+		}
+	}
+	// v0.37 cross reaction: Soda ash alkali hydrolyses nitroglycerin to salt and glycerol.
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (!rx && !ry) continue;
+			auto r = pmap[y+ry][x+rx];
+			if (!r || TYP(r)!=PT_NITR) continue;
+			if (sim->rng.chance(1, 80))
+			{
+				//@ SODC + NITR -> SALT + GLYC
+				sim->part_change_type(i,x,y,PT_SALT);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_GLYC);
+				return 0;
+			}
+		}
+	}
 	return 0;
 }

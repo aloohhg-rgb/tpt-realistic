@@ -21,7 +21,7 @@ void Element::Element_SERI()
 {
 	Identifier = "DEFAULT_PT_SERI";
 	Name = "SERI";
-	Colour = 0xFFFFFF_rgb;
+	Colour = 0xF7F4EC_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_POWDERS;
 	Enabled = 1;

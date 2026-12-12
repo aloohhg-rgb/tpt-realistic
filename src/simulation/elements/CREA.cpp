@@ -19,7 +19,7 @@ void Element::Element_CREA()
 {
 	Identifier = "DEFAULT_PT_CREA";
 	Name = "CREA";
-	Colour = 0xF5F2E8_rgb;
+	Colour = 0xF3EFE4_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_POWDERS;
 	Enabled = 1;

@@ -149,7 +149,7 @@ static int graphics(GRAPHICS_FUNC_ARGS)
 {
 	int z = cpart->tmp2 - 20;//speckles!
 	*colr += z * 1;
-	*colg += z * 2;
-	*colb += z * 8;
+	*colg += z * 1;
+	*colb += z * 3;
 	return 0;
 }

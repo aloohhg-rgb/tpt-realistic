@@ -295,5 +295,22 @@ static int update(UPDATE_FUNC_ARGS)
 			}
 		}
 	}
+	// v0.37 cross reaction: Ethanol dissolves rosin (rosin flux tincture) to inert residue.
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (!rx && !ry) continue;
+			auto r = pmap[y+ry][x+rx];
+			if (!r || TYP(r)!=PT_RESN) continue;
+			if (sim->rng.chance(1, 60))
+			{
+				//@ ETOH + RESN -> GAS + DYST
+				sim->part_change_type(i,x,y,PT_GAS);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_DYST);
+				return 0;
+			}
+		}
+	}
 	return 0;
 }

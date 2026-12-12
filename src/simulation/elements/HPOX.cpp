@@ -186,5 +186,56 @@ static int update(UPDATE_FUNC_ARGS)
 			}
 		}
 	}
+	// v0.37 cross reaction: Hydrogen peroxide etches/dissolves tungsten (peroxide tungsten etch).
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (!rx && !ry) continue;
+			auto r = pmap[y+ry][x+rx];
+			if (!r || TYP(r)!=PT_TUNG) continue;
+			if (sim->rng.chance(1, 120))
+			{
+				//@ HPOX + TUNG -> WATR + DYST
+				sim->part_change_type(i,x,y,PT_WATR);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_DYST);
+				return 0;
+			}
+		}
+	}
+	// v0.37 cross reaction: Concentrated peroxide ignites black powder, itself reduced to water.
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (!rx && !ry) continue;
+			auto r = pmap[y+ry][x+rx];
+			if (!r || TYP(r)!=PT_GUNP) continue;
+			if (sim->rng.chance(1, 150))
+			{
+				//@ HPOX + GUNP -> WATR + FIRE
+				sim->part_change_type(i,x,y,PT_WATR);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_FIRE);
+				return 0;
+			}
+		}
+	}
+	// v0.37 cross reaction: Peroxide seed sterilisation/priming triggers germination to plant.
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (!rx && !ry) continue;
+			auto r = pmap[y+ry][x+rx];
+			if (!r || TYP(r)!=PT_SEED) continue;
+			if (sim->rng.chance(1, 120))
+			{
+				//@ HPOX + SEED -> WATR + PLNT
+				sim->part_change_type(i,x,y,PT_WATR);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_PLNT);
+				return 0;
+			}
+		}
+	}
 	return 0;
 }

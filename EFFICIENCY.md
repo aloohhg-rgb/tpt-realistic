@@ -1245,3 +1245,25 @@ any push, because the syntax check stubs jsoncpp.
   frame 300, no crash. Render-bound as always;
   particle totals are not frame times. **No speedup
   or slowdown is measured or claimed** for v0.36.
+
+## v0.37 — colours pass 4 + cross-reaction neighbour scans; no measurement claimed
+
+- Build: 684/684 targets, exit 0, 14m54s, binary
+  58 MB (Meson, ninja -j1, `-Dstatic=prebuilt`,
+  `/tmp/luapc` recreated, meson/ninja from
+  ~/.local/bin; pristine tree for palette-before).
+  Incremental rebuild after edits: 56/56, exit 0,
+  1m23s. Target count unchanged: no new elements
+  (IDs frozen at 451).
+- New per-frame costs: colour changes are static
+  data (zero runtime cost; CBNW/SPNG graphics
+  arithmetic only). The 42 cross reactions add one
+  bounded 8-neighbour scan each in 24 host elements,
+  same shape and cost class as existing fork scans;
+  they run only for particles of those host types.
+  No new O(n^2) scan or allocation.
+- Xvfb cross-reaction scene reached frame 1200
+  (totals 40628 -> 25900) and two micro scenes
+  frame 300, no crash. Render-bound as always;
+  particle totals are not frame times. **No speedup
+  or slowdown is measured or claimed** for v0.37.

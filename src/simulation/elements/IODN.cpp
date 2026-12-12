@@ -159,5 +159,22 @@ static int update(UPDATE_FUNC_ARGS)
 			}
 		}
 	}
+	// v0.37 cross reaction: Iodine reacts with rubidium to rubidium iodide (salt proxy).
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (!rx && !ry) continue;
+			auto r = pmap[y+ry][x+rx];
+			if (!r || TYP(r)!=PT_RBDM) continue;
+			if (sim->rng.chance(1, 60))
+			{
+				//@ IODN + RBDM -> SALT + SALT
+				sim->part_change_type(i,x,y,PT_SALT);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_SALT);
+				return 0;
+			}
+		}
+	}
 	return 0;
 }

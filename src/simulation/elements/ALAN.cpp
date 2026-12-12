@@ -21,7 +21,7 @@ void Element::Element_ALAN()
 {
 	Identifier = "DEFAULT_PT_ALAN";
 	Name = "ALAN";
-	Colour = 0xF5F0E6_rgb;
+	Colour = 0xF7F2E8_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_POWDERS;
 	Enabled = 1;

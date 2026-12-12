@@ -23,7 +23,7 @@ void Element::Element_CAMP()
 {
 	Identifier = "DEFAULT_PT_CAMP";
 	Name = "CAMP";
-	Colour = 0xF4F4EC_rgb;
+	Colour = 0xF6F4EA_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_POWDERS;
 	Enabled = 1;

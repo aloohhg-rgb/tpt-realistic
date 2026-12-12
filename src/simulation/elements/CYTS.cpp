@@ -21,7 +21,7 @@ void Element::Element_CYTS()
 {
 	Identifier = "DEFAULT_PT_CYTS";
 	Name = "CYTS";
-	Colour = 0xF5F5F0_rgb;
+	Colour = 0xF3F3EC_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_POWDERS;
 	Enabled = 1;

@@ -181,5 +181,39 @@ static int update(UPDATE_FUNC_ARGS)
 			}
 		}
 	}
+	// v0.37 cross reaction: Acetic acid curdles soap, precipitating fatty acid.
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (!rx && !ry) continue;
+			auto r = pmap[y+ry][x+rx];
+			if (!r || TYP(r)!=PT_SOAP) continue;
+			if (sim->rng.chance(1, 60))
+			{
+				//@ ACOH + SOAP -> FATT + SALT
+				sim->part_change_type(i,x,y,PT_FATT);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_SALT);
+				return 0;
+			}
+		}
+	}
+	// v0.37 cross reaction: Vinegar acid attacks carbonate stone, fizzing carbon dioxide.
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (!rx && !ry) continue;
+			auto r = pmap[y+ry][x+rx];
+			if (!r || TYP(r)!=PT_STNE) continue;
+			if (sim->rng.chance(1, 100))
+			{
+				//@ ACOH + STNE -> SALT + CO2
+				sim->part_change_type(i,x,y,PT_SALT);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_CO2);
+				return 0;
+			}
+		}
+	}
 	return 0;
 }

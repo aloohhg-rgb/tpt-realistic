@@ -4,7 +4,7 @@ void Element::Element_RBDM()
 {
 	Identifier = "DEFAULT_PT_RBDM";
 	Name = "RBDM";
-	Colour = 0xCCCCCC_rgb;
+	Colour = 0xD2CACA_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_EXPLOSIVE;
 	Enabled = 1;

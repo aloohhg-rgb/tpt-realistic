@@ -187,5 +187,39 @@ static int update(UPDATE_FUNC_ARGS)
 			}
 		}
 	}
+	// v0.37 cross reaction: Ozone cracks diesel hydrocarbons to lighter gas and carbon dioxide.
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (!rx && !ry) continue;
+			auto r = pmap[y+ry][x+rx];
+			if (!r || TYP(r)!=PT_DESL) continue;
+			if (sim->rng.chance(1, 100))
+			{
+				//@ OZON + DESL -> GAS + CO2
+				sim->part_change_type(i,x,y,PT_GAS);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_CO2);
+				return 0;
+			}
+		}
+	}
+	// v0.37 cross reaction: Ozone ozonolyses oil hydrocarbons to lighter gas and carbon dioxide.
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (!rx && !ry) continue;
+			auto r = pmap[y+ry][x+rx];
+			if (!r || TYP(r)!=PT_OIL) continue;
+			if (sim->rng.chance(1, 100))
+			{
+				//@ OZON + OIL -> GAS + CO2
+				sim->part_change_type(i,x,y,PT_GAS);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_CO2);
+				return 0;
+			}
+		}
+	}
 	return 0;
 }

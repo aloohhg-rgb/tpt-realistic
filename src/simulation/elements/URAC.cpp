@@ -22,7 +22,7 @@ void Element::Element_URAC()
 {
 	Identifier = "DEFAULT_PT_URAC";
 	Name = "URAC";
-	Colour = 0xF0EDE4_rgb;
+	Colour = 0xF2EEE6_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_POWDERS;
 	Enabled = 1;

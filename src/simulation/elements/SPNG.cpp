@@ -222,7 +222,7 @@ static int graphics(GRAPHICS_FUNC_ARGS)
 		*colr = 50;
 	if (*colg<=50)
 		*colg = 50;
-	if (*colb<=20)
-		*colb = 20;
+	if (*colb<=40)
+		*colb = 40;
 	return 0;
 }

@@ -22,7 +22,7 @@ void Element::Element_LIPF()
 {
 	Identifier = "DEFAULT_PT_LIPF";
 	Name = "LIPF";
-	Colour = 0xE8E4D8_rgb;
+	Colour = 0xE4E0D2_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_POWDERS;
 	Enabled = 1;

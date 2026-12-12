@@ -22,7 +22,7 @@ void Element::Element_TYRO()
 {
 	Identifier = "DEFAULT_PT_TYRO";
 	Name = "TYRO";
-	Colour = 0xEFEFEF_rgb;
+	Colour = 0xF2F0EA_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_POWDERS;
 	Enabled = 1;

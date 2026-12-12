@@ -362,3 +362,94 @@ Palette screenshots: `palette-v36-before.png` /
 48-block scene (`run-v36-palette/autorun.lua`) rendered
 with the v0.35 binary before the pass-3 changes and
 with the v0.36 binary after.
+
+## Pass 4 (v0.37, final sweep)
+
+Honest assessment: after passes 1-3 (237 elements
+changed) there were essentially no clearly-wrong
+hues left. A full re-audit of all 451 `Colour`
+values found the remaining high-saturation elements
+are fictional/electronics coding
+(BIZR/VIRS/EXOT/sensors/clones/portals/rays),
+pigments (AZUR/MALA/PRUS/ULTR/VERM/MADR/OCHR/
+CUSO/PERM/PDIC/litmus), flame/discharge colours,
+or genuinely saturated substances (BROM, CHLO,
+SULF, CARO, FOLA, GOLD, COPR). What remained was
+distinguishability debt: four amino acids still
+pure white identical to SALT/PHOT, pass-3 spreads
+that landed on another element's exact value
+(DURL=MAGN, HQON=DOPA, TRYP=KAOL), and the last
+exact-duplicate white/off-white clusters
+(AMSU/LIPF/POLY, STAR/THYR, BORX/UREA, VANL/VITD,
+CAMP/MALC, BORC/CALH, ALAN/PHEN, CREA/PAPR,
+CYTS/MGOX/SODA, DEOX/PLST/RIBO, FUMA/TEFL,
+AKET/BNIT/CAO/SEPR/URAC, BANG/LIMN, TYRO/WHOL).
+Pass 4 spreads those by lightness/warmth only
+(real whites stay white - deliberate), plus
+RBDM/KOH neutral greys warmed and BISM pink
+deepened. Remaining exact duplicates are
+deliberate coding pairs only (BVBR/VIBR,
+GRAV/NBHL, DCEL/RPEL, shields/spawn points,
+stickmen/FIGH, BOMB/EMBR, SALT/PHOT/BRAY/NWHL
+pure white). No colours were churned for their
+own sake; weight this round shifted to cross
+reactions (see REALISM.md Round 37).
+
+### Changed colours, pass 4 (30)
+
+| Element | Old | New | Real-world basis |
+|---------|-----|-----|------------------|
+| GLUT | #FFFFFF | #F6F3EA | Glutamic acid is white; was pure white identical to SALT/PHOT. |
+| GLYN | #FFFFFF | #F8F5EE | Glycine is white; was pure white identical to SALT/PHOT. |
+| PROL | #FFFFFF | #F4F1E8 | Proline is white; was pure white identical to SALT/PHOT. |
+| SERI | #FFFFFF | #F7F4EC | Serine is white; was pure white identical to SALT/PHOT. |
+| DURL | #C9CDD2 | #BFC7CE | Duralumin darker than MAGN; pass-3 value was identical to MAGN. |
+| LIMN | #E8D88A | #EDE2AC | Limonene is colourless to pale yellow; was identical to BANG TNT. |
+| AMSU | #E8E4D8 | #DED8C8 | Ammonium sulfate fertiliser granules are grey-buff; was identical to LIPF/POLY. |
+| LIPF | #E8E4D8 | #E4E0D2 | Lithium hexafluorophosphate is off-white; was identical to AMSU/POLY. |
+| HQON | #EFE8D8 | #F2ECDC | Hydroquinone is white; pass-3 value was identical to DOPA. |
+| THYR | #F0EAD8 | #EDE4D2 | Thyroxine is off-white; was identical to STAR starch. |
+| TRYP | #F0EAE0 | #F4EEE2 | Tryptophan is white; pass-3 value was identical to KAOL. |
+| BORX | #F2F2EA | #EEF0E4 | Borax is white; was identical to UREA. |
+| VITD | #F4EFE0 | #F6F2E4 | Vitamin D is white; was identical to VANL. |
+| CAMP | #F4F4EC | #F6F4EA | Camphor is waxy white; was identical to MALC. |
+| CALH | #F4F4EE | #EFF0E6 | Slaked lime is white; was identical to BORC. |
+| ALAN | #F5F0E6 | #F7F2E8 | Alanine is white; was identical to PHEN. |
+| CREA | #F5F2E8 | #F3EFE4 | Creatine is white; was identical to PAPR paper. |
+| CYTS | #F5F5F0 | #F3F3EC | Cytosine is white; was identical to MGOX/SODA. |
+| MGOX | #F5F5F0 | #F7F7F2 | Magnesia is bright white refractory; was identical to CYTS/SODA. |
+| PLST | #F6F2E8 | #F2F0EA | Polystyrene foam is grey-white; was identical to DEOX/RIBO. |
+| RIBO | #F6F2E8 | #F8F4EA | Ribose is white sugar; was identical to DEOX/PLST. |
+| FUMA | #F8F8F8 | #F6F6F0 | Fumaric acid is white; was identical to TEFL PTFE. |
+| BNIT | #F0EDE4 | #F4F4F0 | Boron nitride white graphite is bright white; was identical to AKET/CAO/SEPR/URAC. |
+| CAO | #F0EDE4 | #ECE8DA | Quicklime is buff white; was identical to AKET/BNIT/SEPR/URAC. |
+| SEPR | #F0EDE4 | #E8EAE2 | Polyolefin separator is translucent grey-white; was identical to AKET/BNIT/CAO/URAC. |
+| URAC | #F0EDE4 | #F2EEE6 | Uracil is white; was identical to AKET/BNIT/CAO/SEPR. |
+| TYRO | #EFEFEF | #F2F0EA | Tyrosine is white; was identical to WHOL vent coding. |
+| RBDM | #CCCCCC | #D2CACA | Rubidium is warm silvery metal; was flat neutral grey. |
+| KOH | #F0F0F0 | #F0EEE6 | Potassium hydroxide pellets are warm white; was neutral grey-white. |
+| BISM | #E0C8C8 | #DCC0C4 | Bismuth is pink-tinged silvery metal; deepened from pale pink-grey. |
+
+### Graphics-function colours (pass 4)
+
+- CBNW speckle graphics added up to +152 blue
+  (z*8) on pale carbonated water, giving saturated
+  blue speckles; softened to z*3 blue / z*1 green.
+- SPNG wet-darkening floor was blue 20 vs red/green
+  50, blue-shifting soaked sponge; floor aligned
+  to 40 so wet sponge darkens toward brown-grey.
+- Re-audited and kept: FIRE/CFLM/PLSM flame tables,
+  LAVA life-driven glow, COAL ember glow, DEUT
+  concentration blueing (coding, deliberate), GEL
+  viscosity interpolation, BASE/ACID tints, SMKE/
+  POLO greys, LITH crimson flame, PLNT/VINE/WOOD
+  scorch/frost, SLCN sparkle, PLNT leaf table,
+  PHOT/FILT/BIZR wavelength coding, PIPE/WIRE/WIFI/
+  SWCH electronics coding, Renderer data-visualisation
+  colour modes.
+
+Palette screenshots: `palette-v37-before.png` /
+`palette-v37-after.png` (repo root, not pushed):
+same 48-block scene (`run-v37-palette/autorun.lua`)
+rendered with the v0.36 binary before the pass-4
+changes and with the v0.37 binary after.

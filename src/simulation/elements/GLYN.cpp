@@ -22,7 +22,7 @@ void Element::Element_GLYN()
 {
 	Identifier = "DEFAULT_PT_GLYN";
 	Name = "GLYN";
-	Colour = 0xFFFFFF_rgb;
+	Colour = 0xF8F5EE_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_POWDERS;
 	Enabled = 1;

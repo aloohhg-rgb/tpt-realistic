@@ -34,7 +34,7 @@ void Element::Element_HQON()
 {
 	Identifier = "DEFAULT_PT_HQON";
 	Name = "HQON";
-	Colour = 0xEFE8D8_rgb;
+	Colour = 0xF2ECDC_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_POWDERS;
 	Enabled = 1;

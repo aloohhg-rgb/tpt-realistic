@@ -24,7 +24,7 @@ void Element::Element_LIMN()
 {
 	Identifier = "DEFAULT_PT_LIMN";
 	Name = "LIMN";
-	Colour = 0xE8D88A_rgb;
+	Colour = 0xEDE2AC_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_LIQUID;
 	Enabled = 1;
@@ -147,6 +147,23 @@ static int update(UPDATE_FUNC_ARGS)
 					sim->part_change_type(ID(r),x+rx,y+ry,PT_BRIN);
 					return 0;
 				}
+			}
+		}
+	}
+	// v0.37 cross reaction: Limonene citrus solvent dissolves wax to liquid wax.
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (!rx && !ry) continue;
+			auto r = pmap[y+ry][x+rx];
+			if (!r || TYP(r)!=PT_WAX) continue;
+			if (sim->rng.chance(1, 60))
+			{
+				//@ LIMN + WAX -> MWAX + MWAX
+				sim->part_change_type(i,x,y,PT_MWAX);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_MWAX);
+				return 0;
 			}
 		}
 	}

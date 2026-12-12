@@ -36,7 +36,7 @@ void Element::Element_KOH()
 {
 	Identifier = "DEFAULT_PT_KOH";
 	Name = "KOH";
-	Colour = 0xF0F0F0_rgb;
+	Colour = 0xF0EEE6_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_POWDERS;
 	Enabled = 1;
@@ -318,6 +318,74 @@ static int update(UPDATE_FUNC_ARGS)
 				//@ KOH + ROCK -> GEL + GEL
 				sim->part_change_type(i,x,y,PT_GEL);
 				sim->part_change_type(ID(r),x+rx,y+ry,PT_GEL);
+				return 0;
+			}
+		}
+	}
+	// v0.37 cross reaction: Alkali hydrolyses C-4 explosive binder/RDX to potassium nitrate and residue.
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (!rx && !ry) continue;
+			auto r = pmap[y+ry][x+rx];
+			if (!r || TYP(r)!=PT_PLEX) continue;
+			if (sim->rng.chance(1, 100))
+			{
+				//@ KOH + PLEX -> KNO3 + DYST
+				sim->part_change_type(i,x,y,PT_KNO3);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_DYST);
+				return 0;
+			}
+		}
+	}
+	// v0.37 cross reaction: Caustic potash saponifies liquid wax esters to soap and glycerol.
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (!rx && !ry) continue;
+			auto r = pmap[y+ry][x+rx];
+			if (!r || TYP(r)!=PT_MWAX) continue;
+			if (sim->rng.chance(1, 80))
+			{
+				//@ KOH + MWAX -> SOAP + GLYC
+				sim->part_change_type(i,x,y,PT_SOAP);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_GLYC);
+				return 0;
+			}
+		}
+	}
+	// v0.37 cross reaction: Hot caustic potash dissolves quartz to potassium silicate gel.
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (!rx && !ry) continue;
+			auto r = pmap[y+ry][x+rx];
+			if (!r || TYP(r)!=PT_QRTZ) continue;
+			if (parts[i].temp > 500.0f && parts[i].temp < 620.0f && sim->rng.chance(1, 100))
+			{
+				//@ KOH + QRTZ -> GEL + WATR
+				sim->part_change_type(i,x,y,PT_GEL);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_WATR);
+				return 0;
+			}
+		}
+	}
+	// v0.37 cross reaction: Hot caustic potash attacks sand to potassium silicate (water glass) gel.
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (!rx && !ry) continue;
+			auto r = pmap[y+ry][x+rx];
+			if (!r || TYP(r)!=PT_SAND) continue;
+			if (parts[i].temp > 500.0f && parts[i].temp < 620.0f && sim->rng.chance(1, 100))
+			{
+				//@ KOH + SAND -> GEL + WATR
+				sim->part_change_type(i,x,y,PT_GEL);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_WATR);
 				return 0;
 			}
 		}

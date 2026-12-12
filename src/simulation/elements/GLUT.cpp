@@ -23,7 +23,7 @@ void Element::Element_GLUT()
 {
 	Identifier = "DEFAULT_PT_GLUT";
 	Name = "GLUT";
-	Colour = 0xFFFFFF_rgb;
+	Colour = 0xF6F3EA_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_POWDERS;
 	Enabled = 1;

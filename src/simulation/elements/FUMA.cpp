@@ -18,7 +18,7 @@ void Element::Element_FUMA()
 {
 	Identifier = "DEFAULT_PT_FUMA";
 	Name = "FUMA";
-	Colour = 0xF8F8F8_rgb;
+	Colour = 0xF6F6F0_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_POWDERS;
 	Enabled = 1;

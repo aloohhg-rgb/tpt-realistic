@@ -21,7 +21,7 @@ void Element::Element_PROL()
 {
 	Identifier = "DEFAULT_PT_PROL";
 	Name = "PROL";
-	Colour = 0xFFFFFF_rgb;
+	Colour = 0xF4F1E8_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_POWDERS;
 	Enabled = 1;

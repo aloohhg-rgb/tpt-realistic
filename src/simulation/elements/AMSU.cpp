@@ -23,7 +23,7 @@ void Element::Element_AMSU()
 {
 	Identifier = "DEFAULT_PT_AMSU";
 	Name = "AMSU";
-	Colour = 0xE8E4D8_rgb;
+	Colour = 0xDED8C8_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_POWDERS;
 	Enabled = 1;

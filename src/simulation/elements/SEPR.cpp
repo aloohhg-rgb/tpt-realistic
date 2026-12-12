@@ -23,7 +23,7 @@ void Element::Element_SEPR()
 {
 	Identifier = "DEFAULT_PT_SEPR";
 	Name = "SEPR";
-	Colour = 0xF0EDE4_rgb;
+	Colour = 0xE8EAE2_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_SOLIDS;
 	Enabled = 1;

@@ -32,7 +32,7 @@ void Element::Element_PLST()
 {
 	Identifier = "DEFAULT_PT_PLST";
 	Name = "PLST";
-	Colour = 0xF6F2E8_rgb;
+	Colour = 0xF2F0EA_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_SOLIDS;
 	Enabled = 1;

@@ -141,5 +141,38 @@ static int update(UPDATE_FUNC_ARGS)
 			return 1;
 		}
 	}
+	// v0.37 cross reaction: Hydrogen burns in liquid oxygen (rocket propellant pair) to steam.
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (!rx && !ry) continue;
+			auto r = pmap[y+ry][x+rx];
+			if (!r || TYP(r)!=PT_LO2) continue;
+			if (sim->rng.chance(1, 30))
+			{
+				//@ H2 + LO2 -> WTRV + WTRV
+				sim->part_change_type(i,x,y,PT_WTRV);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_WTRV);
+				return 0;
+			}
+		}
+	}
+	// v0.37 cross reaction: Platinum catalyses hydrogen oxidation to water; platinum remains.
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (!rx && !ry) continue;
+			auto r = pmap[y+ry][x+rx];
+			if (!r || TYP(r)!=PT_PTNM) continue;
+			if (sim->rng.chance(1, 60))
+			{
+				//@ H2 + PTNM -> WATR + PTNM
+				sim->part_change_type(i,x,y,PT_WATR);
+				return 0;
+			}
+		}
+	}
 	return 0;
 }

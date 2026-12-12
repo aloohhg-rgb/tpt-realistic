@@ -24,7 +24,7 @@ void Element::Element_BORX()
 {
 	Identifier = "DEFAULT_PT_BORX";
 	Name = "BORX";
-	Colour = 0xF2F2EA_rgb;
+	Colour = 0xEEF0E4_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_POWDERS;
 	Enabled = 1;
