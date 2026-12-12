@@ -23,7 +23,7 @@ void Element::Element_PALA()
 {
 	Identifier = "DEFAULT_PT_PALA";
 	Name = "PALA";
-	Colour = 0xEDE6D0_rgb;
+	Colour = 0xF2EDE2_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_POWDERS;
 	Enabled = 1;

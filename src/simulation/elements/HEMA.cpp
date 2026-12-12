@@ -36,7 +36,7 @@ void Element::Element_HEMA()
 {
 	Identifier = "DEFAULT_PT_HEMA";
 	Name = "HEMA";
-	Colour = 0x8A3324_rgb;
+	Colour = 0x7A2E20_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_POWDERS;
 	Enabled = 1;

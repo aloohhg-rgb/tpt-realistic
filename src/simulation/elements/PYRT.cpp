@@ -32,7 +32,7 @@ void Element::Element_PYRT()
 {
 	Identifier = "DEFAULT_PT_PYRT";
 	Name = "PYRT";
-	Colour = 0xC8A838_rgb;
+	Colour = 0xCFC08A_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_POWDERS;
 	Enabled = 1;

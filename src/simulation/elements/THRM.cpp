@@ -7,7 +7,7 @@ void Element::Element_THRM()
 {
 	Identifier = "DEFAULT_PT_THRM";
 	Name = "THRM";
-	Colour = 0xA08090_rgb;
+	Colour = 0x8A6A58_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_EXPLOSIVE;
 	Enabled = 1;

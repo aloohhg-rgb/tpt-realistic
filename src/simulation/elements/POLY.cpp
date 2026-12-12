@@ -41,7 +41,7 @@ void Element::Element_POLY()
 {
 	Identifier = "DEFAULT_PT_POLY";
 	Name = "POLY";
-	Colour = 0xF0EDE4_rgb;
+	Colour = 0xE8E4D8_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_SOLIDS;
 	Enabled = 1;

@@ -23,7 +23,7 @@ void Element::Element_RETI()
 {
 	Identifier = "DEFAULT_PT_RETI";
 	Name = "RETI";
-	Colour = 0xF0D060_rgb;
+	Colour = 0xECD88A_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_LIQUID;
 	Enabled = 1;

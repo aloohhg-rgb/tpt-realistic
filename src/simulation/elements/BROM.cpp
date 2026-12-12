@@ -165,5 +165,73 @@ static int update(UPDATE_FUNC_ARGS)
 			}
 		}
 	}
+	// v0.35 cross reaction: Bromine + lithium gives LiBr (SALT proxy).
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (!rx && !ry) continue;
+			auto r = pmap[y+ry][x+rx];
+			if (!r || TYP(r)!=PT_LITH) continue;
+			if (sim->rng.chance(1, 50))
+			{
+				//@ BROM + LITH -> SALT + SALT
+				sim->part_change_type(i,x,y,PT_SALT);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_SALT);
+				return 0;
+			}
+		}
+	}
+	// v0.36 cross reaction: Bromine reacts violently with rubidium to rubidium bromide (salt proxy).
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (!rx && !ry) continue;
+			auto r = pmap[y+ry][x+rx];
+			if (!r || TYP(r)!=PT_RBDM) continue;
+			if (sim->rng.chance(1, 30))
+			{
+				//@ BROM + RBDM -> SALT + SALT
+				sim->part_change_type(i,x,y,PT_SALT);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_SALT);
+				return 0;
+			}
+		}
+	}
+	// v0.36 cross reaction: Bromine corrodes generic metal to metal bromide (salt proxy).
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (!rx && !ry) continue;
+			auto r = pmap[y+ry][x+rx];
+			if (!r || TYP(r)!=PT_METL) continue;
+			if (sim->rng.chance(1, 80))
+			{
+				//@ BROM + METL -> SALT + SALT
+				sim->part_change_type(i,x,y,PT_SALT);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_SALT);
+				return 0;
+			}
+		}
+	}
+	// v0.36 cross reaction: Bromine water slowly dissolves gold to gold bromide (salt proxy).
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (!rx && !ry) continue;
+			auto r = pmap[y+ry][x+rx];
+			if (!r || TYP(r)!=PT_GOLD) continue;
+			if (sim->rng.chance(1, 200))
+			{
+				//@ BROM + GOLD -> SALT + SALT
+				sim->part_change_type(i,x,y,PT_SALT);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_SALT);
+				return 0;
+			}
+		}
+	}
 	return 0;
 }

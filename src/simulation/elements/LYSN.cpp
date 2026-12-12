@@ -23,7 +23,7 @@ void Element::Element_LYSN()
 {
 	Identifier = "DEFAULT_PT_LYSN";
 	Name = "LYSN";
-	Colour = 0xFFF8DC_rgb;
+	Colour = 0xF8F2E2_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_POWDERS;
 	Enabled = 1;

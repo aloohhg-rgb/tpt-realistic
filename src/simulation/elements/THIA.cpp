@@ -23,7 +23,7 @@ void Element::Element_THIA()
 {
 	Identifier = "DEFAULT_PT_THIA";
 	Name = "THIA";
-	Colour = 0xF8F0E0_rgb;
+	Colour = 0xF6F1E6_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_POWDERS;
 	Enabled = 1;

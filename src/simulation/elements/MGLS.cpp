@@ -21,7 +21,7 @@ void Element::Element_MGLS()
 {
 	Identifier = "DEFAULT_PT_MGLS";
 	Name = "MGLS";
-	Colour = 0xFF8030_rgb;
+	Colour = 0xFF9838_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_LIQUID;
 	Enabled = 1;

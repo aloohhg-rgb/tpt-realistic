@@ -31,7 +31,7 @@ void Element::Element_CERI()
 {
 	Identifier = "DEFAULT_PT_CERI";
 	Name = "CERI";
-	Colour = 0xC0C4C8_rgb;
+	Colour = 0xB0B4B8_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_SOLIDS;
 	Enabled = 1;

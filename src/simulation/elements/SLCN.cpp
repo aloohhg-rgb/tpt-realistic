@@ -8,7 +8,7 @@ void Element::Element_SLCN()
 {
 	Identifier = "DEFAULT_PT_SLCN";
 	Name = "SLCN";
-	Colour = 0xBCCDDF_rgb;
+	Colour = 0x6A7684_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_POWDERS;
 	Enabled = 1;
@@ -50,10 +50,10 @@ void Element::Element_SLCN()
 }
 
 static const RGB SLCN_COLOUR[16] = {
-	0x5A6679_rgb, 0x6878A1_rgb, 0xABBFDD_rgb, 0x838490_rgb,
-	0xBCCDDF_rgb, 0x82A0D2_rgb, 0x5B6680_rgb, 0x232C3B_rgb,
+	0x5A6679_rgb, 0x6878A1_rgb, 0x8A9AB2_rgb, 0x838490_rgb,
+	0x7E8CA0_rgb, 0x6E7E96_rgb, 0x5B6680_rgb, 0x232C3B_rgb,
 	0x485067_rgb, 0x8B9AB6_rgb, 0xADB1C1_rgb, 0xC3C6D1_rgb,
-	0x8594AD_rgb, 0x262F47_rgb, 0xA9AEBC_rgb, 0xC2E1F7_rgb,
+	0x8594AD_rgb, 0x262F47_rgb, 0xA9AEBC_rgb, 0x9AB0C4_rgb,
 };
 
 static void initSparkles(Simulation *sim, Particle &part)

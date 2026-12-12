@@ -115,9 +115,9 @@ static int graphics(GRAPHICS_FUNC_ARGS)
 	}
 	if (maxtemp < 273)
 	{
-		*colr -= (int)restrict_flt((273-maxtemp)/5,0,40);
-		*colg += (int)restrict_flt((273-maxtemp)/4,0,40);
-		*colb += (int)restrict_flt((273-maxtemp)/1.5,0,150);
+		*colr += (int)restrict_flt((273-maxtemp)/3,0,70);
+		*colg += (int)restrict_flt((273-maxtemp)/3,0,70);
+		*colb += (int)restrict_flt((273-maxtemp)/2,0,90);
 	}
 	return 0;
 }

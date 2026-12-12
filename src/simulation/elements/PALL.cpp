@@ -39,7 +39,7 @@ void Element::Element_PALL()
 {
 	Identifier = "DEFAULT_PT_PALL";
 	Name = "PALL";
-	Colour = 0xD8D8DC_rgb;
+	Colour = 0xD0D4D8_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_SOLIDS;
 	Enabled = 1;

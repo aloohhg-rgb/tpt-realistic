@@ -21,7 +21,7 @@ void Element::Element_ADEN()
 {
 	Identifier = "DEFAULT_PT_ADEN";
 	Name = "ADEN";
-	Colour = 0xF2E8CF_rgb;
+	Colour = 0xF4F1E8_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_POWDERS;
 	Enabled = 1;

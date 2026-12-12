@@ -8,7 +8,7 @@ void Element::Element_DEUT()
 {
 	Identifier = "DEFAULT_PT_DEUT";
 	Name = "DEUT";
-	Colour = 0x4A7FB8_rgb;
+	Colour = 0x2E6EA8_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_NUCLEAR;
 	Enabled = 1;

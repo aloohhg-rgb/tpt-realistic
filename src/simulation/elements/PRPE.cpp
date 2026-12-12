@@ -41,7 +41,7 @@ void Element::Element_PRPE()
 {
 	Identifier = "DEFAULT_PT_PRPE";
 	Name = "PRPE";
-	Colour = 0xDCE6DC_rgb;
+	Colour = 0xD4E4D0_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_GAS;
 	Enabled = 1;

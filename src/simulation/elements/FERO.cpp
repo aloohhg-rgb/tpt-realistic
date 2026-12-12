@@ -48,7 +48,7 @@ void Element::Element_FERO()
 {
 	Identifier = "DEFAULT_PT_FERO";
 	Name = "FERO";
-	Colour = 0x8A2A1A_rgb;
+	Colour = 0x9A3A22_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_POWDERS;
 	Enabled = 1;

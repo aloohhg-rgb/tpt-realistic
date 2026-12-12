@@ -28,7 +28,7 @@ void Element::Element_NICK()
 {
 	Identifier = "DEFAULT_PT_NICK";
 	Name = "NICK";
-	Colour = 0xC0C8D0_rgb;
+	Colour = 0xC8C4BC_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_SOLIDS;
 	Enabled = 1;

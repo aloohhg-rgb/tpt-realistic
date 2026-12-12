@@ -27,7 +27,7 @@ void Element::Element_SOLD()
 {
 	Identifier = "DEFAULT_PT_SOLD";
 	Name = "SOLD";
-	Colour = 0xB8BCC2_rgb;
+	Colour = 0xA8ACB0_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_SOLIDS;
 	Enabled = 1;

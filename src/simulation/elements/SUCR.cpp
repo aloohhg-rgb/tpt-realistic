@@ -22,7 +22,7 @@ void Element::Element_SUCR()
 {
 	Identifier = "DEFAULT_PT_SUCR";
 	Name = "SUCR";
-	Colour = 0xFFFFFF_rgb;
+	Colour = 0xFAF7F0_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_POWDERS;
 	Enabled = 1;

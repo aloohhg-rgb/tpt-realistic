@@ -36,7 +36,7 @@ void Element::Element_CUOX()
 {
 	Identifier = "DEFAULT_PT_CUOX";
 	Name = "CUOX";
-	Colour = 0x2A2226_rgb;
+	Colour = 0x241E1C_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_POWDERS;
 	Enabled = 1;

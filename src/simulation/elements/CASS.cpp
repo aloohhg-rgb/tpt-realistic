@@ -34,7 +34,7 @@ void Element::Element_CASS()
 {
 	Identifier = "DEFAULT_PT_CASS";
 	Name = "CASS";
-	Colour = 0x4A3628_rgb;
+	Colour = 0x55453A_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_POWDERS;
 	Enabled = 1;

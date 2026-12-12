@@ -256,21 +256,21 @@ static int graphics(GRAPHICS_FUNC_ARGS)
 
 	if (s <= 25)
 	{
-		*colr = 0x33;
-		*colg = 0x4C;
-		*colb = 0xD8;
+		*colr = 0xB9;
+		*colg = 0xD2;
+		*colb = 0xC4;
 	}
 	else if (s <= 50)
 	{
-		*colr = 0x58;
-		*colg = 0x83;
-		*colb = 0xE8;
+		*colr = 0xC9;
+		*colg = 0xDE;
+		*colb = 0xD2;
 	}
 	else if (s <= 75)
 	{
-		*colr = 0x7D;
-		*colg = 0xBA;
-		*colb = 0xF7;
+		*colr = 0xD8;
+		*colg = 0xE8;
+		*colb = 0xDC;
 	}
 
 	*pixel_mode |= PMODE_BLUR;

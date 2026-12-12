@@ -28,7 +28,7 @@ void Element::Element_PEWT()
 {
 	Identifier = "DEFAULT_PT_PEWT";
 	Name = "PEWT";
-	Colour = 0xC8CCD0_rgb;
+	Colour = 0xB4B8BC_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_SOLIDS;
 	Enabled = 1;

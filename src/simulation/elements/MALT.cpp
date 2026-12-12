@@ -21,7 +21,7 @@ void Element::Element_MALT()
 {
 	Identifier = "DEFAULT_PT_MALT";
 	Name = "MALT";
-	Colour = 0xEDE0C8_rgb;
+	Colour = 0xF2EAD6_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_POWDERS;
 	Enabled = 1;

@@ -38,7 +38,7 @@ void Element::Element_INDI()
 {
 	Identifier = "DEFAULT_PT_INDI";
 	Name = "INDI";
-	Colour = 0xC0C8D0_rgb;
+	Colour = 0xC8CCD4_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_SOLIDS;
 	Enabled = 1;

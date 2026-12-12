@@ -23,7 +23,7 @@ void Element::Element_TOCP()
 {
 	Identifier = "DEFAULT_PT_TOCP";
 	Name = "TOCP";
-	Colour = 0xD8A838_rgb;
+	Colour = 0xE0C078_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_LIQUID;
 	Enabled = 1;

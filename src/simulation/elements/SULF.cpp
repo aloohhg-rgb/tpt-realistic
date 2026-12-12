@@ -164,5 +164,56 @@ static int update(UPDATE_FUNC_ARGS)
 			}
 		}
 	}
+	// v0.36 cross reaction: Hot sulfur combines with iron-like metal to iron sulfide.
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (!rx && !ry) continue;
+			auto r = pmap[y+ry][x+rx];
+			if (!r || TYP(r)!=PT_METL) continue;
+			if (parts[i].temp > 500.0f && sim->rng.chance(1, 60))
+			{
+				//@ SULF + METL -> FESU + FESU
+				sim->part_change_type(i,x,y,PT_FESU);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_FESU);
+				return 0;
+			}
+		}
+	}
+	// v0.36 cross reaction: Sulfur tarnishes silver to black silver sulfide (soot-dark proxy).
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (!rx && !ry) continue;
+			auto r = pmap[y+ry][x+rx];
+			if (!r || TYP(r)!=PT_SILV) continue;
+			if (sim->rng.chance(1, 200))
+			{
+				//@ SULF + SILV -> SOOT + SOOT
+				sim->part_change_type(i,x,y,PT_SOOT);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_SOOT);
+				return 0;
+			}
+		}
+	}
+	// v0.36 cross reaction: Sulfur reacts with lithium to lithium sulfide (salt proxy), the Li-S battery reaction.
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (!rx && !ry) continue;
+			auto r = pmap[y+ry][x+rx];
+			if (!r || TYP(r)!=PT_LITH) continue;
+			if (sim->rng.chance(1, 60))
+			{
+				//@ SULF + LITH -> SALT + SALT
+				sim->part_change_type(i,x,y,PT_SALT);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_SALT);
+				return 0;
+			}
+		}
+	}
 	return 0;
 }

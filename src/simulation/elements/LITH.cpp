@@ -256,7 +256,7 @@ static int graphics(GRAPHICS_FUNC_ARGS)
 	// Exploding lith
 	if (cpart->life >= 1000)
 	{
-		auto colour = 0xFFA040_rgb;
+		auto colour = 0xE02040_rgb;
 		*colr = colour.Red;
 		*colg = colour.Green;
 		*colb = colour.Blue;

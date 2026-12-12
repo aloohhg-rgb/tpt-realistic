@@ -7,7 +7,7 @@ void Element::Element_POLO()
 {
 	Identifier = "DEFAULT_PT_POLO";
 	Name = "POLO";
-	Colour = 0x506030_rgb;
+	Colour = 0x7E8288_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_NUCLEAR;
 	Enabled = 1;
@@ -112,9 +112,9 @@ static int graphics(GRAPHICS_FUNC_ARGS)
 {
 	if (cpart->tmp >= LIMIT)
 	{
-		*colr = 0x70;
-		*colg = 0x70;
-		*colb = 0x70;
+		*colr = 0x7E;
+		*colg = 0x82;
+		*colb = 0x88;
 	}
 	else
 		*pixel_mode |= PMODE_GLOW;

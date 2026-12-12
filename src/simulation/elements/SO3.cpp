@@ -41,7 +41,7 @@ void Element::Element_SO3()
 {
 	Identifier = "DEFAULT_PT_SO3";
 	Name = "SO3";
-	Colour = 0xE8E0C8_rgb;
+	Colour = 0xECE8DC_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_GAS;
 	Enabled = 1;

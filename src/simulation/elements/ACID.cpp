@@ -269,9 +269,8 @@ static int graphics(GRAPHICS_FUNC_ARGS)
 	if (s<49) s = 49;
 	s = (s-49)*3;
 	if (s==0) s = 1;
-	*colr += s*4;
-	*colg += s*1;
-	*colb += s*2;
+	*colr += s;
+	*colg += s/2;
 	*pixel_mode |= PMODE_BLUR;
 	return 0;
 }

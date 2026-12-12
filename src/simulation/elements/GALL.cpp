@@ -42,7 +42,7 @@ void Element::Element_GALL()
 {
 	Identifier = "DEFAULT_PT_GALL";
 	Name = "GALL";
-	Colour = 0xB8C8E0_rgb;
+	Colour = 0xC4CBD2_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_SOLIDS;
 	Enabled = 1;

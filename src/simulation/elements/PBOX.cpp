@@ -39,7 +39,7 @@ void Element::Element_PBOX()
 {
 	Identifier = "DEFAULT_PT_PBOX";
 	Name = "PBOX";
-	Colour = 0xD8A03C_rgb;
+	Colour = 0xE0B84A_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_POWDERS;
 	Enabled = 1;

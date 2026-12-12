@@ -192,5 +192,22 @@ static int update(UPDATE_FUNC_ARGS)
 			}
 		}
 	}
+	// v0.35 cross reaction: Aluminium reduces silica aluminothermically to alumina + silicon. Gate below 933 K melt.
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (!rx && !ry) continue;
+			auto r = pmap[y+ry][x+rx];
+			if (!r || TYP(r)!=PT_QRTZ) continue;
+			if (parts[i].temp > 850.0f && sim->rng.chance(1, 50))
+			{
+				//@ ALUM + QRTZ -> ALOX + SLCN
+				sim->part_change_type(i,x,y,PT_ALOX);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_SLCN);
+				return 0;
+			}
+		}
+	}
 	return 0;
 }

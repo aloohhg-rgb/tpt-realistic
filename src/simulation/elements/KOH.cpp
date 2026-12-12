@@ -152,5 +152,175 @@ static int update(UPDATE_FUNC_ARGS)
 			}
 		}
 	}
+	// v0.35 cross reaction: Hot caustic potash etches glass to potassium silicate solution (BRIN proxy). Gate below 633 K melt.
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (!rx && !ry) continue;
+			auto r = pmap[y+ry][x+rx];
+			if (!r || TYP(r)!=PT_GLAS) continue;
+			if (parts[i].temp > 480.0f && sim->rng.chance(1, 100))
+			{
+				//@ KOH + GLAS -> BRIN + BRIN
+				sim->part_change_type(i,x,y,PT_BRIN);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_BRIN);
+				return 0;
+			}
+		}
+	}
+	// v0.35 cross reaction: Caustic potash absorbs CO2 from dry ice to potash + water.
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (!rx && !ry) continue;
+			auto r = pmap[y+ry][x+rx];
+			if (!r || TYP(r)!=PT_DRIC) continue;
+			if (sim->rng.chance(1, 50))
+			{
+				//@ KOH + DRIC -> POTA + WATR
+				sim->part_change_type(i,x,y,PT_POTA);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_WATR);
+				return 0;
+			}
+		}
+	}
+	// v0.35 cross reaction: Alkaline hydrolysis destroys TNT (remediation chemistry); soluble products (BRIN/DYST proxies).
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (!rx && !ry) continue;
+			auto r = pmap[y+ry][x+rx];
+			if (!r || TYP(r)!=PT_BANG) continue;
+			if (sim->rng.chance(1, 200))
+			{
+				//@ KOH + BANG -> BRIN + DYST
+				sim->part_change_type(i,x,y,PT_BRIN);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_DYST);
+				return 0;
+			}
+		}
+	}
+	// v0.35 cross reaction: Alkali activation of clay synthesises zeolite. Gate below 633 K melt.
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (!rx && !ry) continue;
+			auto r = pmap[y+ry][x+rx];
+			if (!r || TYP(r)!=PT_CLST) continue;
+			if (parts[i].temp > 420.0f && sim->rng.chance(1, 100))
+			{
+				//@ KOH + CLST -> ZEOL + WATR
+				sim->part_change_type(i,x,y,PT_ZEOL);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_WATR);
+				return 0;
+			}
+		}
+	}
+	// v0.35 cross reaction: Caustic potash dissolves exothermically in snow to caustic solution.
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (!rx && !ry) continue;
+			auto r = pmap[y+ry][x+rx];
+			if (!r || TYP(r)!=PT_SNOW) continue;
+			if (sim->rng.chance(1, 50))
+			{
+				//@ KOH + SNOW -> BASE + WATR
+				sim->part_change_type(i,x,y,PT_BASE);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_WATR);
+				return 0;
+			}
+		}
+	}
+	// v0.36 cross reaction: Hot caustic potash pulps wood (kraft-style delignification) to cellulose.
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (!rx && !ry) continue;
+			auto r = pmap[y+ry][x+rx];
+			if (!r || TYP(r)!=PT_WOOD) continue;
+			if (parts[i].temp > 440.0f && parts[i].temp < 600.0f && sim->rng.chance(1, 80))
+			{
+				//@ KOH + WOOD -> POTA + CELL
+				sim->part_change_type(i,x,y,PT_POTA);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_CELL);
+				return 0;
+			}
+		}
+	}
+	// v0.36 cross reaction: Alkali hydrolyses nitroglycerin to potassium nitrate and glycerol.
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (!rx && !ry) continue;
+			auto r = pmap[y+ry][x+rx];
+			if (!r || TYP(r)!=PT_NITR) continue;
+			if (sim->rng.chance(1, 60))
+			{
+				//@ KOH + NITR -> KNO3 + GLYC
+				sim->part_change_type(i,x,y,PT_KNO3);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_GLYC);
+				return 0;
+			}
+		}
+	}
+	// v0.36 cross reaction: Caustic potash dissolves natural sponge protein to gel.
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (!rx && !ry) continue;
+			auto r = pmap[y+ry][x+rx];
+			if (!r || TYP(r)!=PT_SPNG) continue;
+			if (sim->rng.chance(1, 80))
+			{
+				//@ KOH + SPNG -> BASE + GEL
+				sim->part_change_type(i,x,y,PT_BASE);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_GEL);
+				return 0;
+			}
+		}
+	}
+	// v0.36 cross reaction: Caustic potash anisotropically etches silicon, releasing hydrogen.
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (!rx && !ry) continue;
+			auto r = pmap[y+ry][x+rx];
+			if (!r || TYP(r)!=PT_SLCN) continue;
+			if (sim->rng.chance(1, 80))
+			{
+				//@ KOH + SLCN -> GEL + H2
+				sim->part_change_type(i,x,y,PT_GEL);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_H2);
+				return 0;
+			}
+		}
+	}
+	// v0.36 cross reaction: Alkali-silica reaction: caustic potash attacks rock aggregate forming expansive gel.
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (!rx && !ry) continue;
+			auto r = pmap[y+ry][x+rx];
+			if (!r || TYP(r)!=PT_ROCK) continue;
+			if (sim->rng.chance(1, 150))
+			{
+				//@ KOH + ROCK -> GEL + GEL
+				sim->part_change_type(i,x,y,PT_GEL);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_GEL);
+				return 0;
+			}
+		}
+	}
 	return 0;
 }

@@ -163,5 +163,55 @@ static int update(UPDATE_FUNC_ARGS)
 			}
 		}
 	}
+	// v0.35 cross reaction: Hypochlorite bleaches wax; bleach spent to chloride (SALT proxy), wax remains.
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (!rx && !ry) continue;
+			auto r = pmap[y+ry][x+rx];
+			if (!r || TYP(r)!=PT_WAX) continue;
+			if (sim->rng.chance(1, 200))
+			{
+				//@ BLEA + WAX -> SALT + WAX
+				sim->part_change_type(i,x,y,PT_SALT);
+				return 0;
+			}
+		}
+	}
+	// v0.35 cross reaction: Bleach disinfects but degrades sponge material to dead residue (DYST proxy).
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (!rx && !ry) continue;
+			auto r = pmap[y+ry][x+rx];
+			if (!r || TYP(r)!=PT_SPNG) continue;
+			if (sim->rng.chance(1, 100))
+			{
+				//@ BLEA + SPNG -> SALT + DYST
+				sim->part_change_type(i,x,y,PT_SALT);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_DYST);
+				return 0;
+			}
+		}
+	}
+	// v0.35 cross reaction: Hypochlorite oxidatively degrades RDX in C-4 (demilitarisation chemistry), slow.
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (!rx && !ry) continue;
+			auto r = pmap[y+ry][x+rx];
+			if (!r || TYP(r)!=PT_PLEX) continue;
+			if (sim->rng.chance(1, 500))
+			{
+				//@ BLEA + PLEX -> SALT + CO2
+				sim->part_change_type(i,x,y,PT_SALT);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_CO2);
+				return 0;
+			}
+		}
+	}
 	return 0;
 }

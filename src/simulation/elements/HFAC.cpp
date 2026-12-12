@@ -41,7 +41,7 @@ void Element::Element_HFAC()
 {
 	Identifier = "DEFAULT_PT_HFAC";
 	Name = "HFAC";
-	Colour = 0xD8E8C8_rgb;
+	Colour = 0xE4EEE4_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_LIQUID;
 	Enabled = 1;
@@ -171,6 +171,108 @@ static int update(UPDATE_FUNC_ARGS)
 					sim->part_change_type(ID(r),x+rx,y+ry,PT_WATR);
 					return 0;
 				}
+			}
+		}
+	}
+	// v0.35 cross reaction: HF etches ceramic glaze silica to volatile SiF4 (GAS proxy) + water.
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (!rx && !ry) continue;
+			auto r = pmap[y+ry][x+rx];
+			if (!r || TYP(r)!=PT_CRMC) continue;
+			if (sim->rng.chance(1, 50))
+			{
+				//@ HFAC + CRMC -> GAS + WATR
+				sim->part_change_type(i,x,y,PT_GAS);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_WATR);
+				return 0;
+			}
+		}
+	}
+	// v0.35 cross reaction: HF attacks concrete calcium phases to CaF2 (SALT proxy) + CO2.
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (!rx && !ry) continue;
+			auto r = pmap[y+ry][x+rx];
+			if (!r || TYP(r)!=PT_CNCT) continue;
+			if (sim->rng.chance(1, 50))
+			{
+				//@ HFAC + CNCT -> SALT + CO2
+				sim->part_change_type(i,x,y,PT_SALT);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_CO2);
+				return 0;
+			}
+		}
+	}
+	// v0.35 cross reaction: HF dissolves titanium to volatile TiF4 (GAS proxy) + hydrogen; titanium resists most other acids.
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (!rx && !ry) continue;
+			auto r = pmap[y+ry][x+rx];
+			if (!r || TYP(r)!=PT_TTAN) continue;
+			if (sim->rng.chance(1, 50))
+			{
+				//@ HFAC + TTAN -> GAS + H2
+				sim->part_change_type(i,x,y,PT_GAS);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_H2);
+				return 0;
+			}
+		}
+	}
+	// v0.35 cross reaction: HF etches porcelain/ceramic electrical insulator (silica to SiF4 GAS proxy).
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (!rx && !ry) continue;
+			auto r = pmap[y+ry][x+rx];
+			if (!r || TYP(r)!=PT_INSL) continue;
+			if (sim->rng.chance(1, 100))
+			{
+				//@ HFAC + INSL -> GAS + DYST
+				sim->part_change_type(i,x,y,PT_GAS);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_DYST);
+				return 0;
+			}
+		}
+	}
+	// v0.36 cross reaction: Hydrofluoric acid etches silicate brick, releasing volatile fluorides.
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (!rx && !ry) continue;
+			auto r = pmap[y+ry][x+rx];
+			if (!r || TYP(r)!=PT_BRCK) continue;
+			if (sim->rng.chance(1, 80))
+			{
+				//@ HFAC + BRCK -> GAS + DYST
+				sim->part_change_type(i,x,y,PT_GAS);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_DYST);
+				return 0;
+			}
+		}
+	}
+	// v0.36 cross reaction: Hydrofluoric acid etches silicate rock, releasing volatile fluorides.
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (!rx && !ry) continue;
+			auto r = pmap[y+ry][x+rx];
+			if (!r || TYP(r)!=PT_ROCK) continue;
+			if (sim->rng.chance(1, 80))
+			{
+				//@ HFAC + ROCK -> GAS + DYST
+				sim->part_change_type(i,x,y,PT_GAS);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_DYST);
+				return 0;
 			}
 		}
 	}

@@ -9,7 +9,7 @@ void Element::Element_TUNG()
 {
 	Identifier = "DEFAULT_PT_TUNG";
 	Name = "TUNG";
-	Colour = 0x505050_rgb;
+	Colour = 0x86898E_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_ELEC;
 	Enabled = 1;

@@ -7,7 +7,7 @@ void Element::Element_BMTL()
 {
 	Identifier = "DEFAULT_PT_BMTL";
 	Name = "BMTL";
-	Colour = 0x8E9299_rgb;
+	Colour = 0xA2A8AE_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_SOLIDS;
 	Enabled = 1;

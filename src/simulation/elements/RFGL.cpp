@@ -5,7 +5,7 @@ void Element::Element_RFGL()
 {
 	Identifier = "DEFAULT_PT_RFGL";
 	Name = "RFGL";
-	Colour = 0x84C2CF_rgb;
+	Colour = 0xB8D8DC_rgb;
 	MenuVisible = 0;
 	MenuSection = SC_LIQUID;
 	Enabled = 1;

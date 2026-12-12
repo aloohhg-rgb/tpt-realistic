@@ -34,7 +34,7 @@ void Element::Element_TOLU()
 {
 	Identifier = "DEFAULT_PT_TOLU";
 	Name = "TOLU";
-	Colour = 0xE4EBE6_rgb;
+	Colour = 0xE0EAE2_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_LIQUID;
 	Enabled = 1;

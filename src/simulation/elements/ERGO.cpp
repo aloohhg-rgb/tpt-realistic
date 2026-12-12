@@ -23,7 +23,7 @@ void Element::Element_ERGO()
 {
 	Identifier = "DEFAULT_PT_ERGO";
 	Name = "ERGO";
-	Colour = 0xE8E0C8_rgb;
+	Colour = 0xEFE8D6_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_POWDERS;
 	Enabled = 1;

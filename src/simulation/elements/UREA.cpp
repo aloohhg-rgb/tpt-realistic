@@ -38,7 +38,7 @@ void Element::Element_UREA()
 {
 	Identifier = "DEFAULT_PT_UREA";
 	Name = "UREA";
-	Colour = 0xF5F5F0_rgb;
+	Colour = 0xF2F2EA_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_POWDERS;
 	Enabled = 1;

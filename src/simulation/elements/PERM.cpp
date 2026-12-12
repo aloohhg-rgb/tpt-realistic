@@ -192,5 +192,73 @@ static int update(UPDATE_FUNC_ARGS)
 			}
 		}
 	}
+	// v0.35 cross reaction: Permanganate oxidises diesel hydrocarbons, itself reduced to MnO2.
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (!rx && !ry) continue;
+			auto r = pmap[y+ry][x+rx];
+			if (!r || TYP(r)!=PT_DESL) continue;
+			if (sim->rng.chance(1, 200))
+			{
+				//@ PERM + DESL -> MNDX + CO2
+				sim->part_change_type(i,x,y,PT_MNDX);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_CO2);
+				return 0;
+			}
+		}
+	}
+	// v0.35 cross reaction: Hot permanganate oxidises liquid wax, itself reduced to MnO2.
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (!rx && !ry) continue;
+			auto r = pmap[y+ry][x+rx];
+			if (!r || TYP(r)!=PT_MWAX) continue;
+			if (parts[i].temp > 420.0f && sim->rng.chance(1, 100))
+			{
+				//@ PERM + MWAX -> MNDX + CO2
+				sim->part_change_type(i,x,y,PT_MNDX);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_CO2);
+				return 0;
+			}
+		}
+	}
+	// v0.36 cross reaction: Permanganate oxidiser friction-ignites black powder mixture.
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (!rx && !ry) continue;
+			auto r = pmap[y+ry][x+rx];
+			if (!r || TYP(r)!=PT_GUNP) continue;
+			if (sim->rng.chance(1, 300))
+			{
+				//@ PERM + GUNP -> FIRE + FIRE
+				sim->part_change_type(i,x,y,PT_FIRE);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_FIRE);
+				return 0;
+			}
+		}
+	}
+	// v0.36 cross reaction: Permanganate oxidises coal surface, itself reduced to manganese dioxide.
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (!rx && !ry) continue;
+			auto r = pmap[y+ry][x+rx];
+			if (!r || TYP(r)!=PT_COAL) continue;
+			if (sim->rng.chance(1, 120))
+			{
+				//@ PERM + COAL -> MNDX + CO2
+				sim->part_change_type(i,x,y,PT_MNDX);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_CO2);
+				return 0;
+			}
+		}
+	}
 	return 0;
 }

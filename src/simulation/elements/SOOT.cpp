@@ -20,7 +20,7 @@ void Element::Element_SOOT()
 {
 	Identifier = "DEFAULT_PT_SOOT";
 	Name = "SOOT";
-	Colour = 0x1A1A1A_rgb;
+	Colour = 0x141210_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_POWDERS;
 	Enabled = 1;

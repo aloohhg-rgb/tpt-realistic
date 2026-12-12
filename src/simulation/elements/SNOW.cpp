@@ -6,7 +6,7 @@ void Element::Element_SNOW()
 {
 	Identifier = "DEFAULT_PT_SNOW";
 	Name = "SNOW";
-	Colour = 0xC0E0FF_rgb;
+	Colour = 0xF4F8FA_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_POWDERS;
 	Enabled = 1;

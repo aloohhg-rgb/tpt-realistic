@@ -31,7 +31,7 @@ void Element::Element_AGIO()
 {
 	Identifier = "DEFAULT_PT_AGIO";
 	Name = "AGIO";
-	Colour = 0xEFE3B0_rgb;
+	Colour = 0xE8D878_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_POWDERS;
 	Enabled = 1;
@@ -141,6 +141,22 @@ static int update(UPDATE_FUNC_ARGS)
 					sim->part_change_type(ID(r),x+rx,y+ry,PT_SALT);
 					return 0;
 				}
+			}
+		}
+	}
+	// v0.36 cross reaction: Silver iodide cloud-seeding nuclei freeze fog droplets to snow; AgI remains.
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (!rx && !ry) continue;
+			auto r = pmap[y+ry][x+rx];
+			if (!r || TYP(r)!=PT_FOG) continue;
+			if (sim->rng.chance(1, 80))
+			{
+				//@ AGIO + FOG -> AGIO + SNOW
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_SNOW);
+				return 0;
 			}
 		}
 	}

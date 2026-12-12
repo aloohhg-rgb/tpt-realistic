@@ -42,7 +42,7 @@ void Element::Element_KCLO()
 {
 	Identifier = "DEFAULT_PT_KCLO";
 	Name = "KCLO";
-	Colour = 0xF2F2EC_rgb;
+	Colour = 0xEEF0E8_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_POWDERS;
 	Enabled = 1;
@@ -212,6 +212,74 @@ static int update(UPDATE_FUNC_ARGS)
 				//@ KCLO + COAL -> SALT + ASH
 				sim->part_change_type(i,x,y,PT_SALT);
 				sim->part_change_type(ID(r),x+rx,y+ry,PT_ASH);
+				return 0;
+			}
+		}
+	}
+	// v0.35 cross reaction: Chlorate/black-powder mixtures are friction-sensitive explosives; KCl (SALT proxy) + SO2.
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (!rx && !ry) continue;
+			auto r = pmap[y+ry][x+rx];
+			if (!r || TYP(r)!=PT_GUNP) continue;
+			if (sim->rng.chance(1, 500))
+			{
+				//@ KCLO + GUNP -> SALT + SO2
+				sim->part_change_type(i,x,y,PT_SALT);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_SO2);
+				return 0;
+			}
+		}
+	}
+	// v0.35 cross reaction: Chlorate oxidiser burns diamond carbon to CO2 at high temperature.
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (!rx && !ry) continue;
+			auto r = pmap[y+ry][x+rx];
+			if (!r || TYP(r)!=PT_DMND) continue;
+			if (parts[i].temp > 900.0f && sim->rng.chance(1, 100))
+			{
+				//@ KCLO + DMND -> SALT + CO2
+				sim->part_change_type(i,x,y,PT_SALT);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_CO2);
+				return 0;
+			}
+		}
+	}
+	// v0.36 cross reaction: Chlorate mixed with organic dust is a friction-sensitive explosive.
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (!rx && !ry) continue;
+			auto r = pmap[y+ry][x+rx];
+			if (!r || TYP(r)!=PT_DUST) continue;
+			if (sim->rng.chance(1, 300))
+			{
+				//@ KCLO + DUST -> FIRE + FIRE
+				sim->part_change_type(i,x,y,PT_FIRE);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_FIRE);
+				return 0;
+			}
+		}
+	}
+	// v0.36 cross reaction: Chlorate oxidiser ignites ignition cord, itself reduced to chloride salt.
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (!rx && !ry) continue;
+			auto r = pmap[y+ry][x+rx];
+			if (!r || TYP(r)!=PT_IGNT) continue;
+			if (sim->rng.chance(1, 100))
+			{
+				//@ KCLO + IGNT -> SALT + FIRE
+				sim->part_change_type(i,x,y,PT_SALT);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_FIRE);
 				return 0;
 			}
 		}

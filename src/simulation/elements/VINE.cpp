@@ -8,7 +8,7 @@ void Element::Element_VINE()
 {
 	Identifier = "DEFAULT_PT_VINE";
 	Name = "VINE";
-	Colour = 0x079A00_rgb;
+	Colour = 0x3A7D2A_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_SOLIDS;
 	Enabled = 1;
@@ -81,14 +81,15 @@ static int graphics(GRAPHICS_FUNC_ARGS)
 	float maxtemp = std::max((float)cpart->tmp2, cpart->temp);
 	if (maxtemp > 300)
 	{
-		*colr += (int)restrict_flt((maxtemp-300)/5,0,58);
+		*colr += (int)restrict_flt((maxtemp-300)/8,0,36);
 		*colg -= (int)restrict_flt((maxtemp-300)/2,0,102);
-		*colb += (int)restrict_flt((maxtemp-300)/5,0,70);
+		*colb -= (int)restrict_flt((maxtemp-300)/8,0,36);
 	}
 	if (maxtemp < 273)
 	{
-		*colg += (int)restrict_flt((273-maxtemp)/4,0,255);
-		*colb += (int)restrict_flt((273-maxtemp)/1.5,0,255);
+		*colr += (int)restrict_flt((273-maxtemp)/2,0,160);
+		*colg += (int)restrict_flt((273-maxtemp)/2,0,160);
+		*colb += (int)restrict_flt((273-maxtemp)/1.5,0,180);
 	}
 	return 0;
 }

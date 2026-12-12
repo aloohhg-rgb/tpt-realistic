@@ -39,7 +39,7 @@ void Element::Element_SO2()
 {
 	Identifier = "DEFAULT_PT_SO2";
 	Name = "SO2";
-	Colour = 0xC8D8E0_rgb;
+	Colour = 0xE2E4D4_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_GAS;
 	Enabled = 1;

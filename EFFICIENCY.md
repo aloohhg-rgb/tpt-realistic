@@ -1202,3 +1202,46 @@ any push, because the syntax check stubs jsoncpp.
   frame 300, no crash. Render-bound as always;
   particle totals are not frame times. **No speedup
   or slowdown is measured or claimed** for v0.34.
+
+## v0.35 — colours pass 2 + cross-reaction neighbour scans; no measurement claimed
+
+- Build: 682/682 targets, exit 0, 17m19s, binary
+  147 MB (Meson, ninja -j1, `-Dstatic=prebuilt`,
+  `/tmp/luapc` recreated, meson/ninja from
+  ~/.local/bin; pristine tree for palette-before).
+  Incremental rebuild after edits: 100/100, exit 0,
+  3m19s. Target count unchanged: no new elements
+  (IDs frozen at 451).
+- New per-frame costs: colour changes are static
+  data (zero runtime cost; flame/leaf/sparkle table
+  values only). The 46 cross reactions add one
+  bounded 8-neighbour scan each in 30 host elements,
+  same shape and cost class as existing fork scans;
+  they run only for particles of those host types.
+  No new O(n^2) scan or allocation.
+- Xvfb cross-reaction scene reached frame 1200
+  (totals 40182 -> 28545) and three micro scenes
+  frame 300, no crash. Render-bound as always;
+  particle totals are not frame times. **No speedup
+  or slowdown is measured or claimed** for v0.35.
+
+## v0.36 — colours pass 3 + cross-reaction neighbour scans; no measurement claimed
+
+- Build: 682/682 targets, exit 0 (pristine tree,
+  interrupted by service restart and resumed 316/316
+  in 9m27s), binary 147 MB (Meson, ninja -j1,
+  `-Dstatic=prebuilt`). Incremental rebuild after
+  edits: 120/120, exit 0, 3m33s. Target count
+  unchanged: no new elements (IDs frozen at 451).
+- New per-frame costs: colour changes are static
+  data (zero runtime cost; graphics-function colour
+  arithmetic only). The 46 cross reactions add one
+  bounded 8-neighbour scan each in 31 host elements,
+  same shape and cost class as existing fork scans;
+  they run only for particles of those host types.
+  No new O(n^2) scan or allocation.
+- Xvfb cross-reaction scene reached frame 1200
+  (totals 40176 -> 20035) and three micro scenes
+  frame 300, no crash. Render-bound as always;
+  particle totals are not frame times. **No speedup
+  or slowdown is measured or claimed** for v0.36.

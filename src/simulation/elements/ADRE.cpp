@@ -21,7 +21,7 @@ void Element::Element_ADRE()
 {
 	Identifier = "DEFAULT_PT_ADRE";
 	Name = "ADRE";
-	Colour = 0xF0E0C8_rgb;
+	Colour = 0xF4EFE2_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_POWDERS;
 	Enabled = 1;

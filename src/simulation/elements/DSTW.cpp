@@ -7,7 +7,7 @@ void Element::Element_DSTW()
 {
 	Identifier = "DEFAULT_PT_DSTW";
 	Name = "DSTW";
-	Colour = 0x3A6FB8_rgb;
+	Colour = 0x6FA3D0_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_LIQUID;
 	Enabled = 1;

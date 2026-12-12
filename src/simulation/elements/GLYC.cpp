@@ -43,7 +43,7 @@ void Element::Element_GLYC()
 {
 	Identifier = "DEFAULT_PT_GLYC";
 	Name = "GLYC";
-	Colour = 0xE6EEE8_rgb;
+	Colour = 0xEAF0E4_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_LIQUID;
 	Enabled = 1;
@@ -128,6 +128,22 @@ static int update(UPDATE_FUNC_ARGS)
 					sim->kill_part(ID(r));
 					return 0;
 				}
+			}
+		}
+	}
+	// v0.36 cross reaction: Glycerol antifreeze depresses freezing point and melts ice; glycerol remains.
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (!rx && !ry) continue;
+			auto r = pmap[y+ry][x+rx];
+			if (!r || TYP(r)!=PT_ICEI) continue;
+			if (sim->rng.chance(1, 60))
+			{
+				//@ GLYC + ICEI -> GLYC + DSTW
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_DSTW);
+				return 0;
 			}
 		}
 	}

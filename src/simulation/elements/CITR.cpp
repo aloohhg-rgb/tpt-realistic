@@ -34,7 +34,7 @@ void Element::Element_CITR()
 {
 	Identifier = "DEFAULT_PT_CITR";
 	Name = "CITR";
-	Colour = 0xF5F0DC_rgb;
+	Colour = 0xF6F2E6_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_POWDERS;
 	Enabled = 1;
@@ -160,6 +160,23 @@ static int update(UPDATE_FUNC_ARGS)
 				//@ CITR + RUST -> BRIN + WATR
 				sim->part_change_type(i,x,y,PT_BRIN);
 				sim->part_change_type(ID(r),x+rx,y+ry,PT_WATR);
+				return 0;
+			}
+		}
+	}
+	// v0.35 cross reaction: Citric acid descales limestone-type stone, calcium citrate solution (BRIN proxy) + CO2.
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (!rx && !ry) continue;
+			auto r = pmap[y+ry][x+rx];
+			if (!r || TYP(r)!=PT_STNE) continue;
+			if (sim->rng.chance(1, 100))
+			{
+				//@ CITR + STNE -> BRIN + CO2
+				sim->part_change_type(i,x,y,PT_BRIN);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_CO2);
 				return 0;
 			}
 		}

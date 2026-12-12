@@ -172,9 +172,9 @@ static int update(UPDATE_FUNC_ARGS)
 static int graphics(GRAPHICS_FUNC_ARGS)
 {
 	int q = cpart->tmp;
-	*colr = q*(32-255)/120+255;
-	*colg = q*(48-186)/120+186;
-	*colb = q*208/120;
+	*colr = q*(143-216)/120+216;
+	*colg = q*(168-205)/120+205;
+	*colb = q*(184-180)/120+180;
 	*pixel_mode |= PMODE_BLUR;
 	return 0;
 }

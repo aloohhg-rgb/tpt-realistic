@@ -22,7 +22,7 @@ void Element::Element_ATPS()
 {
 	Identifier = "DEFAULT_PT_ATPS";
 	Name = "ATPS";
-	Colour = 0xFFF2CC_rgb;
+	Colour = 0xF6F2E4_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_POWDERS;
 	Enabled = 1;

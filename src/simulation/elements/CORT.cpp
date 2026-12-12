@@ -21,7 +21,7 @@ void Element::Element_CORT()
 {
 	Identifier = "DEFAULT_PT_CORT";
 	Name = "CORT";
-	Colour = 0xE8E0B8_rgb;
+	Colour = 0xF2EFE4_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_POWDERS;
 	Enabled = 1;

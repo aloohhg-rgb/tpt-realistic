@@ -37,7 +37,7 @@ void Element::Element_BUTN()
 {
 	Identifier = "DEFAULT_PT_BUTN";
 	Name = "BUTN";
-	Colour = 0xD2DEE4_rgb;
+	Colour = 0xD0DCE8_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_GAS;
 	Enabled = 1;

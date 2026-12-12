@@ -24,7 +24,7 @@ void Element::Element_OLEA()
 {
 	Identifier = "DEFAULT_PT_OLEA";
 	Name = "OLEA";
-	Colour = 0xE8E0A0_rgb;
+	Colour = 0xDFD08A_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_LIQUID;
 	Enabled = 1;

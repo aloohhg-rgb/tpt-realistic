@@ -4,7 +4,7 @@ void Element::Element_BGLA()
 {
 	Identifier = "DEFAULT_PT_BGLA";
 	Name = "BGLA";
-	Colour = 0x606060_rgb;
+	Colour = 0x9AB8B4_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_POWDERS;
 	Enabled = 1;

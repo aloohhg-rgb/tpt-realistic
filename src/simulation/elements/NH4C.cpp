@@ -41,7 +41,7 @@ void Element::Element_NH4C()
 {
 	Identifier = "DEFAULT_PT_NH4C";
 	Name = "NH4C";
-	Colour = 0xE8E8E0_rgb;
+	Colour = 0xECEAE4_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_POWDERS;
 	Enabled = 1;

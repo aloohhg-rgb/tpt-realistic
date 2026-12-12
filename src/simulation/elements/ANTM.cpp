@@ -36,7 +36,7 @@ void Element::Element_ANTM()
 {
 	Identifier = "DEFAULT_PT_ANTM";
 	Name = "ANTM";
-	Colour = 0xC0C8D0_rgb;
+	Colour = 0xB8C4D0_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_SOLIDS;
 	Enabled = 1;

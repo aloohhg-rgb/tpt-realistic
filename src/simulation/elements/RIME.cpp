@@ -6,7 +6,7 @@ void Element::Element_RIME()
 {
 	Identifier = "DEFAULT_PT_RIME";
 	Name = "RIME";
-	Colour = 0xCCCCCC_rgb;
+	Colour = 0xEEF2F2_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_SOLIDS;
 	Enabled = 1;

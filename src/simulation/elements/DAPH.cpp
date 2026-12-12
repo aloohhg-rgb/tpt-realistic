@@ -22,7 +22,7 @@ void Element::Element_DAPH()
 {
 	Identifier = "DEFAULT_PT_DAPH";
 	Name = "DAPH";
-	Colour = 0xC8B890_rgb;
+	Colour = 0xE6DCC4_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_POWDERS;
 	Enabled = 1;

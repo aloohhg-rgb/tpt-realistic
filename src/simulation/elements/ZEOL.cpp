@@ -176,5 +176,37 @@ static int update(UPDATE_FUNC_ARGS)
 			}
 		}
 	}
+	// v0.35 cross reaction: Zeolite filter adsorbs smoke; loaded residue (DYST proxy), zeolite remains.
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (!rx && !ry) continue;
+			auto r = pmap[y+ry][x+rx];
+			if (!r || TYP(r)!=PT_SMKE) continue;
+			if (sim->rng.chance(1, 100))
+			{
+				//@ ZEOL + SMKE -> ZEOL + DYST
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_DYST);
+				return 0;
+			}
+		}
+	}
+	// v0.36 cross reaction: Zeolite desiccant adsorbs fog moisture as water; zeolite remains.
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (!rx && !ry) continue;
+			auto r = pmap[y+ry][x+rx];
+			if (!r || TYP(r)!=PT_FOG) continue;
+			if (sim->rng.chance(1, 80))
+			{
+				//@ ZEOL + FOG -> ZEOL + WATR
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_WATR);
+				return 0;
+			}
+		}
+	}
 	return 0;
 }

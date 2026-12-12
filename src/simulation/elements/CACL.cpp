@@ -120,5 +120,39 @@ static int update(UPDATE_FUNC_ARGS)
 			}
 		}
 	}
+	// v0.35 cross reaction: Deliquescent calcium chloride captures fog moisture, dissolving to brine.
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (!rx && !ry) continue;
+			auto r = pmap[y+ry][x+rx];
+			if (!r || TYP(r)!=PT_FOG) continue;
+			if (sim->rng.chance(1, 50))
+			{
+				//@ CACL + FOG -> BRIN + BRIN
+				sim->part_change_type(i,x,y,PT_BRIN);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_BRIN);
+				return 0;
+			}
+		}
+	}
+	// v0.36 cross reaction: Calcium chloride hard-water ions precipitate soap scum.
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (!rx && !ry) continue;
+			auto r = pmap[y+ry][x+rx];
+			if (!r || TYP(r)!=PT_SOAP) continue;
+			if (sim->rng.chance(1, 60))
+			{
+				//@ CACL + SOAP -> BRIN + DYST
+				sim->part_change_type(i,x,y,PT_BRIN);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_DYST);
+				return 0;
+			}
+		}
+	}
 	return 0;
 }

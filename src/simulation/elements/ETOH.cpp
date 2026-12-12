@@ -36,7 +36,7 @@ void Element::Element_ETOH()
 {
 	Identifier = "DEFAULT_PT_ETOH";
 	Name = "ETOH";
-	Colour = 0xE8F0F5_rgb;
+	Colour = 0xE6F0EA_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_LIQUID;
 	Enabled = 1;
@@ -275,6 +275,23 @@ static int update(UPDATE_FUNC_ARGS)
 						}
 					}
 				}
+			}
+		}
+	}
+	// v0.36 cross reaction: Ethanol melts snow by freezing-point depression, diluting itself.
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (!rx && !ry) continue;
+			auto r = pmap[y+ry][x+rx];
+			if (!r || TYP(r)!=PT_SNOW) continue;
+			if (sim->rng.chance(1, 50))
+			{
+				//@ ETOH + SNOW -> DSTW + DSTW
+				sim->part_change_type(i,x,y,PT_DSTW);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_DSTW);
+				return 0;
 			}
 		}
 	}

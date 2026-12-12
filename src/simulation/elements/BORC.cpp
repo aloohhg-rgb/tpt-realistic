@@ -45,7 +45,7 @@ void Element::Element_BORC()
 {
 	Identifier = "DEFAULT_PT_BORC";
 	Name = "BORC";
-	Colour = 0xF8F8F4_rgb;
+	Colour = 0xF4F4EE_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_POWDERS;
 	Enabled = 1;

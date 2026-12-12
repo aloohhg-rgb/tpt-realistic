@@ -23,7 +23,7 @@ void Element::Element_STEA()
 {
 	Identifier = "DEFAULT_PT_STEA";
 	Name = "STEA";
-	Colour = 0xF0EAD8_rgb;
+	Colour = 0xF4EFE6_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_POWDERS;
 	Enabled = 1;

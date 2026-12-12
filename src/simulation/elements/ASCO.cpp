@@ -24,7 +24,7 @@ void Element::Element_ASCO()
 {
 	Identifier = "DEFAULT_PT_ASCO";
 	Name = "ASCO";
-	Colour = 0xFFFFFF_rgb;
+	Colour = 0xF8F6EE_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_POWDERS;
 	Enabled = 1;
@@ -155,6 +155,40 @@ static int update(UPDATE_FUNC_ARGS)
 					sim->part_change_type(ID(r),x+rx,y+ry,PT_SALT);
 					return 0;
 				}
+			}
+		}
+	}
+	// v0.36 cross reaction: Ascorbic acid reduces permanganate to manganese dioxide.
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (!rx && !ry) continue;
+			auto r = pmap[y+ry][x+rx];
+			if (!r || TYP(r)!=PT_PERM) continue;
+			if (sim->rng.chance(1, 50))
+			{
+				//@ ASCO + PERM -> DYST + MNDX
+				sim->part_change_type(i,x,y,PT_DYST);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_MNDX);
+				return 0;
+			}
+		}
+	}
+	// v0.36 cross reaction: Ascorbic acid reduces orange dichromate to green chromium(III) (gel proxy).
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (!rx && !ry) continue;
+			auto r = pmap[y+ry][x+rx];
+			if (!r || TYP(r)!=PT_PDIC) continue;
+			if (sim->rng.chance(1, 60))
+			{
+				//@ ASCO + PDIC -> DYST + GEL
+				sim->part_change_type(i,x,y,PT_DYST);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_GEL);
+				return 0;
 			}
 		}
 	}

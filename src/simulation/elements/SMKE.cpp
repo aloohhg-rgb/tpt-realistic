@@ -90,14 +90,14 @@ static int update(UPDATE_FUNC_ARGS)
 
 static int graphics(GRAPHICS_FUNC_ARGS)
 {
-	*colr = 55;
-	*colg = 55;
-	*colb = 55;
+	*colr = 85;
+	*colg = 82;
+	*colb = 78;
 
 	*firea = 75;
-	*firer = 55;
-	*fireg = 55;
-	*fireb = 55;
+	*firer = 85;
+	*fireg = 82;
+	*fireb = 78;
 
 	*pixel_mode = PMODE_NONE; //Clear default, don't draw pixel
 	*pixel_mode |= FIRE_BLEND;

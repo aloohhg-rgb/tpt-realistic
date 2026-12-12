@@ -7,7 +7,7 @@ void Element::Element_CBNW()
 {
 	Identifier = "DEFAULT_PT_CBNW";
 	Name = "BUBW";
-	Colour = 0x2030D0_rgb;
+	Colour = 0x4A86B8_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_LIQUID;
 	Enabled = 1;

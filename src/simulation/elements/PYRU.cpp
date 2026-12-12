@@ -19,7 +19,7 @@ void Element::Element_PYRU()
 {
 	Identifier = "DEFAULT_PT_PYRU";
 	Name = "PYRU";
-	Colour = 0xF0E6C8_rgb;
+	Colour = 0xF4F0E4_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_POWDERS;
 	Enabled = 1;

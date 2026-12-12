@@ -8,7 +8,7 @@ void Element::Element_O2()
 {
 	Identifier = "DEFAULT_PT_O2";
 	Name = "OXYG";
-	Colour = 0xB8CCE0_rgb;
+	Colour = 0xAEC8E4_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_GAS;
 	Enabled = 1;

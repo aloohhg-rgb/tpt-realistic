@@ -185,5 +185,39 @@ static int update(UPDATE_FUNC_ARGS)
 			}
 		}
 	}
+	// v0.35 cross reaction: Soda-ash/quartz glass batch melts to molten glass + CO2.
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (!rx && !ry) continue;
+			auto r = pmap[y+ry][x+rx];
+			if (!r || TYP(r)!=PT_QRTZ) continue;
+			if (parts[i].temp > 1400.0f && sim->rng.chance(1, 50))
+			{
+				//@ SODC + QRTZ -> MGLS + CO2
+				sim->part_change_type(i,x,y,PT_MGLS);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_CO2);
+				return 0;
+			}
+		}
+	}
+	// v0.36 cross reaction: Soda flux remelts broken glass cullet to molten glass.
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (!rx && !ry) continue;
+			auto r = pmap[y+ry][x+rx];
+			if (!r || TYP(r)!=PT_BGLA) continue;
+			if (parts[i].temp > 1000.0f && sim->rng.chance(1, 60))
+			{
+				//@ SODC + BGLA -> MGLS + MGLS
+				sim->part_change_type(i,x,y,PT_MGLS);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_MGLS);
+				return 0;
+			}
+		}
+	}
 	return 0;
 }

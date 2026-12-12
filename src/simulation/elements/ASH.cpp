@@ -22,7 +22,7 @@ void Element::Element_ASH()
 {
 	Identifier = "DEFAULT_PT_ASH";
 	Name = "ASH";
-	Colour = 0x9A9A9A_rgb;
+	Colour = 0xB0ACA4_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_POWDERS;
 	Enabled = 1;

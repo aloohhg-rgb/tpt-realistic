@@ -22,7 +22,7 @@ void Element::Element_ELYT()
 {
 	Identifier = "DEFAULT_PT_ELYT";
 	Name = "ELYT";
-	Colour = 0xD8C86A_rgb;
+	Colour = 0xE4DCA8_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_LIQUID;
 	Enabled = 1;

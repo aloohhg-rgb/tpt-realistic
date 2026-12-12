@@ -23,7 +23,7 @@ void Element::Element_GYPS()
 {
 	Identifier = "DEFAULT_PT_GYPS";
 	Name = "GYPS";
-	Colour = 0xE8E0D0_rgb;
+	Colour = 0xEDE6D8_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_POWDERS;
 	Enabled = 1;

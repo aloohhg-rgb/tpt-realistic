@@ -37,7 +37,7 @@ void Element::Element_BAUX()
 {
 	Identifier = "DEFAULT_PT_BAUX";
 	Name = "BAUX";
-	Colour = 0xB06A3B_rgb;
+	Colour = 0xBC7A44_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_POWDERS;
 	Enabled = 1;

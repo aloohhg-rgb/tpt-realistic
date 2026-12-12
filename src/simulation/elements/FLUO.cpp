@@ -159,5 +159,39 @@ static int update(UPDATE_FUNC_ARGS)
 			}
 		}
 	}
+	// v0.35 cross reaction: Fluorine + xenon (noble-gas proxy) gives XeF2 (GAS proxy), the classic noble-gas compound.
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (!rx && !ry) continue;
+			auto r = pmap[y+ry][x+rx];
+			if (!r || TYP(r)!=PT_NBLE) continue;
+			if (parts[i].temp > 400.0f && sim->rng.chance(1, 100))
+			{
+				//@ FLUO + NBLE -> GAS + GAS
+				sim->part_change_type(i,x,y,PT_GAS);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_GAS);
+				return 0;
+			}
+		}
+	}
+	// v0.36 cross reaction: Fluorine reacts with rubidium to rubidium fluoride (salt proxy).
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (!rx && !ry) continue;
+			auto r = pmap[y+ry][x+rx];
+			if (!r || TYP(r)!=PT_RBDM) continue;
+			if (sim->rng.chance(1, 20))
+			{
+				//@ FLUO + RBDM -> SALT + SALT
+				sim->part_change_type(i,x,y,PT_SALT);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_SALT);
+				return 0;
+			}
+		}
+	}
 	return 0;
 }

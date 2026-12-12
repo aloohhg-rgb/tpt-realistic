@@ -47,7 +47,7 @@ void Element::Element_N2OX()
 {
 	Identifier = "DEFAULT_PT_N2OX";
 	Name = "N2OX";
-	Colour = 0xDCE6EC_rgb;
+	Colour = 0xE4EAF2_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_GAS;
 	Enabled = 1;

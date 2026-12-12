@@ -38,7 +38,7 @@ void Element::Element_ETOV()
 {
 	Identifier = "DEFAULT_PT_ETOV";
 	Name = "ETOV";
-	Colour = 0xDCE8F0_rgb;
+	Colour = 0xE2EEE8_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_GAS;
 	Enabled = 1;

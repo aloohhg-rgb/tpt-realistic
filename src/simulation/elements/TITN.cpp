@@ -27,7 +27,7 @@ void Element::Element_TITN()
 {
 	Identifier = "DEFAULT_PT_TITN";
 	Name = "TITN";
-	Colour = 0xB8BCC0_rgb;
+	Colour = 0xAEB4BA_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_SOLIDS;
 	Enabled = 1;

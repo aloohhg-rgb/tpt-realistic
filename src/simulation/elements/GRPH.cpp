@@ -33,7 +33,7 @@ void Element::Element_GRPH()
 {
 	Identifier = "DEFAULT_PT_GRPH";
 	Name = "GRPH";
-	Colour = 0x3A3A42_rgb;
+	Colour = 0x33383F_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_SOLIDS;
 	Enabled = 1;

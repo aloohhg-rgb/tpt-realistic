@@ -33,7 +33,7 @@ void Element::Element_PROP()
 {
 	Identifier = "DEFAULT_PT_PROP";
 	Name = "PROP";
-	Colour = 0xD8E2E6_rgb;
+	Colour = 0xDCE2E6_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_GAS;
 	Enabled = 1;
@@ -130,5 +130,22 @@ static int update(UPDATE_FUNC_ARGS)
 		}
 	}
 
+	// v0.35 cross reaction: Propane burns in liquid oxygen (rocket propellant pair) to CO2 + steam.
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (!rx && !ry) continue;
+			auto r = pmap[y+ry][x+rx];
+			if (!r || TYP(r)!=PT_LO2) continue;
+			if (parts[i].temp > 650.0f && sim->rng.chance(1, 20))
+			{
+				//@ PROP + LO2 -> CO2 + WTRV
+				sim->part_change_type(i,x,y,PT_CO2);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_WTRV);
+				return 0;
+			}
+		}
+	}
 	return 0;
 }

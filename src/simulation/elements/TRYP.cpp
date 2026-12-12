@@ -22,7 +22,7 @@ void Element::Element_TRYP()
 {
 	Identifier = "DEFAULT_PT_TRYP";
 	Name = "TRYP";
-	Colour = 0xE8DCC8_rgb;
+	Colour = 0xF0EAE0_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_POWDERS;
 	Enabled = 1;

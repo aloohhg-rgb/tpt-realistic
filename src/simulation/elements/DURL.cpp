@@ -26,7 +26,7 @@ void Element::Element_DURL()
 {
 	Identifier = "DEFAULT_PT_DURL";
 	Name = "DURL";
-	Colour = 0xD6D9DC_rgb;
+	Colour = 0xC9CDD2_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_SOLIDS;
 	Enabled = 1;

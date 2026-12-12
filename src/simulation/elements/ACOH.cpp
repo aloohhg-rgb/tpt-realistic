@@ -39,7 +39,7 @@ void Element::Element_ACOH()
 {
 	Identifier = "DEFAULT_PT_ACOH";
 	Name = "ACOH";
-	Colour = 0xEAF2F0_rgb;
+	Colour = 0xECF2EE_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_LIQUID;
 	Enabled = 1;
@@ -164,5 +164,22 @@ static int update(UPDATE_FUNC_ARGS)
 		}
 	}
 
+	// v0.35 cross reaction: Acetic acid attacks concrete, calcium acetate solution (BRIN proxy) + CO2.
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (!rx && !ry) continue;
+			auto r = pmap[y+ry][x+rx];
+			if (!r || TYP(r)!=PT_CNCT) continue;
+			if (sim->rng.chance(1, 100))
+			{
+				//@ ACOH + CNCT -> BRIN + CO2
+				sim->part_change_type(i,x,y,PT_BRIN);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_CO2);
+				return 0;
+			}
+		}
+	}
 	return 0;
 }

@@ -21,7 +21,7 @@ void Element::Element_DEOX()
 {
 	Identifier = "DEFAULT_PT_DEOX";
 	Name = "DEOX";
-	Colour = 0xFAF0DC_rgb;
+	Colour = 0xF6F2E8_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_POWDERS;
 	Enabled = 1;

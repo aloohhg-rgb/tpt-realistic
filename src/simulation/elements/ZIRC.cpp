@@ -40,7 +40,7 @@ void Element::Element_ZIRC()
 {
 	Identifier = "DEFAULT_PT_ZIRC";
 	Name = "ZIRC";
-	Colour = 0xB8BCC4_rgb;
+	Colour = 0xC2C6CC_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_SOLIDS;
 	Enabled = 1;

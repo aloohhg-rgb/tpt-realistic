@@ -22,7 +22,7 @@ void Element::Element_CYST()
 {
 	Identifier = "DEFAULT_PT_CYST";
 	Name = "CYST";
-	Colour = 0xEDE6D6_rgb;
+	Colour = 0xF2EEE4_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_POWDERS;
 	Enabled = 1;

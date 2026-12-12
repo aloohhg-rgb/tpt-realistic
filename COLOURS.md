@@ -88,3 +88,277 @@ Element `Colour` values audited against real-world appearance. No new elements; 
 ## Palette screenshots
 
 `palette-v34-before.png` / `palette-v34-after.png` (repo root, not pushed): same 48-block scene (`run-v34-palette/autorun.lua`) rendered with the v0.33 binary before the colour changes and with the v0.34 binary after.
+
+## Pass 2 (v0.35)
+
+Remaining elements audited: solids/liquids/gases, solution and
+oxidation-state colours, flame colours, molten/glow colours and
+temperature/state-varying graphics functions. Already-correct colours
+kept include the pigments and solution colours from pass 1, NIOH green
+nickel hydroxide, CUOX black, FERO/HEMA red-brown hematite, MAGT black
+magnetite, PBOX litharge yellow, LITM/LITR litmus blue/red, COPR/BRAS/
+BRON copper alloys, and the silvery metals (ALUM/MAGN/NICK/TIN/SILV/
+PTNM/PALL/CHRM/INDI/CERI/CADM/STRN/SODM/RBDM). Deliberate deviations
+kept for gameplay coding: PSCN/NSCN retain muted red/blue doping coding
+on a silicon-grey base, NBLE keeps neon-like orange discharge colour,
+RUBR stays vulcanised-tyre black (raw natural rubber is pale cream),
+FUSE keeps green safety-fuse colour, and fictional elements
+(BIZR/VOID/VIRS/EXOT/ISOZ etc.) are untouched. Graphics functions:
+CFLM cold-flame blue, PLSM violet plasma and LAVA temperature glow kept;
+FIRE flame table, PLNT leaf table and SLCN sparkle table corrected
+below. Colourless substances again keep a faint visibility tint.
+
+### Pass-1 refinements (6)
+
+Pass 1 misidentified two elements and left three blues too close
+together; corrected here.
+
+| Element | Old | New | Real-world basis |
+|---------|-----|-----|------------------|
+| RIBO | #E8A81C | #F6F2E8 | RIBO is ribose (white sugar), not riboflavin; pass 1 yellow-orange was wrong. |
+| INSL | #F2F2EE | #A8AEC0 | INSL is the electrical insulator (ceramic grey-blue), not insulin; also restores contrast against white powders. |
+| DSTW | #3A6FB8 | #6FA3D0 | Distilled water paler than WATR; pass-1 value was nearly identical to WATR #2E5FA3. |
+| FRZW | #5A8FC8 | #8FB8DC | Near-freezing water palest of the water family, distinct from DSTW. |
+| DEUT | #4A7FB8 | #2E6EA8 | Heavy water deeper blue than DSTW so the two no longer collide. |
+| HNO3 | #E8D88A | #E3C878 | Nitric acid deeper yellow (dissolved NO2) to separate from ACID #E8E0A8 and HSO4 #E8E4C8. |
+
+### Changed colours, pass 2 (62)
+
+| Element | Old | New | Real-world basis |
+|---------|-----|-----|------------------|
+| AMMO | #C0D8FF | #DCE8EE | Ammonia gas is colourless; was saturated blue, faint tint retained. |
+| ASH | #9A9A9A | #B0ACA4 | Wood ash is pale grey. |
+| BANG | #C05050 | #E8D88A | TNT is pale yellow crystals; was red. |
+| BGLA | #606060 | #9AB8B4 | Broken glass keeps the pale aqua tint of GLAS; was dark grey. |
+| BRMT | #705060 | #7A6A5E | Broken/rusted metal is brown-grey; was purple-grey. |
+| CACA | #8A7F70 | #5A564E | Calcium carbide lumps are grey-black. |
+| CBNW | #2030D0 | #4A86B8 | Carbonated water is near-colourless; pale blue retained, was saturated royal blue. |
+| CNCT | #C0C0C0 | #A8A8A2 | Cured concrete is mid grey, darker than pass-1 value. |
+| CRMC | #D6D1D4 | #C4A88E | Stoneware ceramic is tan; was lilac-grey. |
+| DMND | #CCFFFF | #E8F2F2 | Diamond is colourless; was cyan. |
+| DRIC | #E0E0E0 | #F2F6F8 | Dry ice is white frost. |
+| ELYT | #D8C86A | #E4DCA8 | Li-ion electrolyte is colourless to pale straw; was saturated yellow. |
+| ETHN | #C8DCE8 | #DCE6EA | Ethene gas is colourless; faint tint retained. |
+| EUGN | #C89858 | #E4D8A8 | Eugenol is colourless to pale yellow; was brown. |
+| FOG | #AAAAAA | #C8CCCC | Fog is pale grey-white. |
+| GALL | #B8C8E0 | #C4CBD2 | Gallium is silvery metal; blue tint removed. |
+| HPOX | #CFE8F5 | #E2EEF2 | Hydrogen peroxide is colourless; faint tint retained. |
+| HFAC | #D8E8C8 | #E4EEE4 | Hydrofluoric acid is colourless; faint green hazard tint retained (deliberate deviation). |
+| ICEI | #A0C0FF | #B8D4E8 | Ice is pale blue-white; was saturated blue. |
+| LNTG | #80A0DF | #A8C4DC | Liquid nitrogen is colourless; pale blue mist tint retained, was saturated. |
+| LO2 | #80A0EF | #7FA8D8 | Liquid oxygen is genuinely pale blue, kept deeper than LNTG to distinguish. |
+| MWAX | #E0E0AA | #EDE3C0 | Liquid wax is translucent cream. |
+| NICE | #C0E0FF | #E4EEF4 | Nitrogen ice is white. |
+| PLEX | #D080E0 | #EDE8DC | C-4 is off-white putty; was purple. |
+| PLNT | #0CAC00 | #3E8E2F | Leaf green; was neon green. Leaf-colour table usual-green entry matched (12,172,0) -> (62,142,47); dye-coded leaf colours kept. |
+| PQRT | #88BBBB | #DCE4E0 | Powdered quartz is white-grey like QRTZ; was cyan. |
+| PSCN | #805050 | #8A6A5E | Silicon is dark grey; muted red retained as p-type coding (deliberate deviation). |
+| NSCN | #505080 | #5E6E8A | Silicon is dark grey; muted blue retained as n-type coding (deliberate deviation). |
+| RFGL | #84C2CF | #B8D8DC | Liquid refrigerant is colourless; faint tint retained. |
+| RFRG | #72D2D4 | #C4DEE0 | Refrigerant gas is colourless; faint tint retained, was saturated cyan. |
+| RIME | #CCCCCC | #EEF2F2 | Rime frost is white. |
+| ROCK | #727272 | #6E6A64 | Rock is warm grey. |
+| STNE | #A0A0A0 | #98948C | Stone is warm grey, lighter than ROCK. |
+| SAWD | #F0F0A0 | #DCC08A | Sawdust is pale wood tan; was neon yellow. |
+| SLCN | #BCCDDF | #6A7684 | Silicon powder is dark grey with metallic lustre; sparkle table blues desaturated to match. |
+| SNOW | #C0E0FF | #F4F8FA | Snow is white; was blue. |
+| SO2 | #C8D8E0 | #DCE4E2 | Sulfur dioxide is colourless; faint tint retained. |
+| SO3 | #E8E0C8 | #ECE8DC | Sulfur trioxide is white fuming solid/liquid. |
+| SPNG | #FFBE30 | #E8C86A | Sponge is yellow-tan; was saturated orange. |
+| THRM | #A08090 | #8A6A58 | Thermite (iron oxide + aluminium) is reddish grey; was mauve. |
+| TTAN | #909090 | #A8ADB2 | Titanium is silvery grey, kept darker than fork TITN to distinguish. |
+| TUNG | #505050 | #8A8D90 | Tungsten is steel-grey; was near-black. |
+| VINE | #079A00 | #3A7D2A | Vine foliage green; was neon green. |
+| WAX | #F0F0BB | #EFE6CC | Wax is cream-white. |
+| ADRE | #F0E0C8 | #F4EFE2 | Adrenaline is white (darkens on oxidation). |
+| ATPS | #FFF2CC | #F6F2E4 | ATP salt is white. |
+| CORT | #E8E0B8 | #F2EFE4 | Cortisol is white. |
+| DAPH | #C8B890 | #E6DCC4 | Diammonium phosphate granules are cream. |
+| MAPH | #D8C8A8 | #EEE6D4 | Monoammonium phosphate is white. |
+| THYR | #E0C8A8 | #F0EAD8 | Thyroxine is off-white. |
+| VITD | #F6E8B0 | #F4EFE0 | Vitamin D is white. |
+| RETI | #F0D060 | #ECD88A | Retinol is pale yellow. |
+| TOCP | #D8A838 | #E0C078 | Alpha-tocopherol is pale amber oil. |
+| LINO | #E0D080 | #E8DC9E | Linoleic acid is pale yellow oil. |
+| PENT | #E8E0C0 | #EAEFEA | Pentane is colourless; faint tint retained. |
+| KAOL | #E8DCC8 | #F0EAE0 | Kaolin is white clay. |
+| FOLA | #F0C040 | #E8A81C | Folic acid is yellow-orange crystals, deepened. |
+| DEOX | #FAF0DC | #F6F2E8 | Deoxyribose is white. |
+| BWAX | #E8C860 | #DFB95C | Beeswax is golden yellow, softened. |
+| YEST | #EEE0C0 | #E4D4AC | Yeast is cream-tan. |
+| MIRON | #FF6000 | #FF9A28 | Molten iron near 1538 C glows yellow-orange, not deep orange. |
+| MGLS | #FF8030 | #FF9838 | Molten glass near 1200 C glows orange-yellow. |
+
+### Graphics-function colours (pass 2)
+
+- FIRE flame table (`Renderer::flameTable`): stops #60300F -> #7A2E08
+  (0.50), #DFBF6F -> #FFC46B (0.90), #AF9F0F -> #FFE8B0 (1.00):
+  hydrocarbon flame runs deep orange to orange-yellow to pale yellow
+  core, not olive-yellow.
+- PLNT leaf table and SLCN sparkle table: see PLNT/SLCN rows above.
+- CFLM blue, PLSM violet and LAVA temperature-driven glow audited and
+  kept (blackbody-consistent).
+
+Palette screenshots: `palette-v35-before.png` / `palette-v35-after.png`
+(repo root, not pushed): same 48-block scene (`run-v35-palette/autorun.lua`)
+rendered with the v0.34 binary before the pass-2 changes and with the
+v0.35 binary after.
+
+## Pass 3 (v0.36)
+
+Coverage after passes 1-2 was essentially complete for
+clearly-wrong colours: the remaining high-saturation
+elements are fictional/electronics coding
+(BIZR/VIRS/EXOT/sensors/clones/portals), pigments
+(AZUR/MALA/PRUS/ULTR/VERM/MADR/OCHR/CUSO/PERM/PDIC/
+litmus), flame-test and discharge colours, or genuinely
+saturated substances (BROM, CHLO, SULF, CARO, FOLA).
+Pass 3 therefore focused on (a) the last clearly-wrong
+values (POLO olive, LIFP light olive, ADEN/GUAN/CYST/
+TRYP/MALT cream/tan whites), (b) distinguishability
+conflicts among commonly co-occurring elements:
+identical PYRT/CHAL, RESN/BRAS, ANTM/INDI/NICK/CADM
+silver cluster, MERC/TITN/SOLD/ZIRC cluster,
+LEAD/SLCN, GRPH/GUNP, KCLO/ANIT, NH4C/POTA,
+UREA/SODA, TIOX/ZNOX/BORC, STEA/STAR, PALA/CELL,
+ETRD/INST, near-identical colourless liquids
+(ACET/ETOH/MTOH) and faint-tint gases, and the
+white-powder cluster (spread by lightness/warmth only;
+real whites stay white - deliberate), and (c)
+graphics-function colours below. Deliberate deviations
+kept: fictional/electronics coding, PSCN/NSCN doping
+coding, NBLE discharge orange, RUBR vulcanised black,
+FUSE/FSEP green, LIFE GoL green, BRCK pipe-glow blue,
+GEL viscosity coding (softened, below), Renderer
+heat/pressure/velocity colour modes (data visualisation,
+not substance colour), faint tints on colourless
+substances, and the THYM/THYN and gas-tint spreads
+noted per row.
+
+### Changed colours, pass 3 (91)
+
+| Element | Old | New | Real-world basis |
+|---------|-----|-----|------------------|
+| IRON | #707070 | #6E6A66 | Iron is warm silvery-grey; was neutral grey, now distinct from METL/STEL. |
+| CHLO | #B8D94A | #A8C93A | Chlorine is deeper yellow-green; separated from pale FLUO. |
+| FRZZ | #C0E0FF | #9CC8E8 | Freeze powder deepened to separate from SNOW/ICEI whites (fictional coding kept). |
+| POLO | #506030 | #7E8288 | Polonium is silvery-grey; was olive green. Graphics grey aligned. |
+| RESN | #D8A838 | #C98A2E | Rosin is deeper amber; was identical to BRAS brass. |
+| PYRT | #C8A838 | #CFC08A | Pyrite is pale brass; was identical to CHAL. |
+| CHAL | #C8A838 | #C9A227 | Chalcopyrite is deeper golden-yellow than pyrite. |
+| PBOX | #D8A03C | #E0B84A | Litharge is paler yellow; was near-identical to BRAS. |
+| FERO | #8A2A1A | #9A3A22 | Iron(III) oxide pigment is brighter red-brown; separated from HEMA. |
+| HEMA | #8A3324 | #7A2E20 | Hematite mineral is darker red-brown than FERO pigment. |
+| BAUX | #B06A3B | #BC7A44 | Bauxite lightened away from BRCK brick red-brown. |
+| CASS | #4A3628 | #55453A | Cassiterite is brown-black with grey cast; separated from PEAT/HUMS. |
+| GRPH | #3A3A42 | #33383F | Graphite is blue-grey black; was identical to GUNP. |
+| SOOT | #1A1A1A | #141210 | Soot is warm near-black; separated from COAL. |
+| CUOX | #2A2226 | #241E1C | Copper(II) oxide is warm black; separated from MAGT. |
+| MAGT | #2A2A2E | #35383E | Magnetite has blue-grey metallic sheen; separated from CUOX/LICO. |
+| LIFP | #5A6B4A | #4E5A4C | LiFePO4 cathode is dark grey-green; was light olive. |
+| ETOH | #E8F0F5 | #E6F0EA | Ethanol colourless; faint tint spread from ACET/MTOH (visibility coding). |
+| ACET | #E8F0F8 | #DCEBF2 | Acetone colourless; cooler faint tint vs ETOH/MTOH. |
+| MTOH | #DFF2E8 | #D8EEDC | Methanol colourless; greener faint tint vs ETOH/ACET. |
+| ETOV | #DCE8F0 | #E2EEE8 | Ethanol vapour colourless; paler than ETOH liquid. |
+| STEA | #F0EAD8 | #F4EFE6 | Stearic acid is white waxy solid; was identical to STAR starch. |
+| PALA | #EDE6D0 | #F2EDE2 | Palmitic acid is white; was identical to CELL pulp. |
+| AGIO | #EFE3B0 | #E8D878 | Silver iodide is deeper yellow; separated from pale AGBR. |
+| ADEN | #F2E8CF | #F4F1E8 | Adenine is white; was cream. |
+| GUAN | #E8E4D8 | #EEEEE6 | Guanine is white pearly; was cream-grey. |
+| DURL | #D6D9DC | #C9CDD2 | Duralumin slightly darker than ALUM to distinguish alloy from pure metal. |
+| ANTM | #C0C8D0 | #B8C4D0 | Antimony is bluish-white; was identical to INDI/NICK. |
+| INDI | #C0C8D0 | #C8CCD4 | Indium is silvery-white; separated from ANTM/NICK/CADM cluster. |
+| NICK | #C0C8D0 | #C8C4BC | Nickel has warm silvery tint; separated from ANTM/INDI/CADM. |
+| CADM | #C0C8CC | #BCC8D4 | Cadmium is blue-white metal; separated from ANTM/INDI/NICK. |
+| MERC | #B8BCC0 | #C4C9CE | Mercury is bright silvery liquid; was identical to TITN. |
+| TITN | #B8BCC0 | #AEB4BA | Titanium is darker grey than MERC/TTAN pair. |
+| SOLD | #B8BCC2 | #A8ACB0 | Solder is dull grey; separated from MERC/TITN/ZIRC cluster. |
+| PEWT | #C8CCD0 | #B4B8BC | Pewter is dull grey; was near-white silver cluster. |
+| PALL | #D8D8DC | #D0D4D8 | Palladium silvery-white; separated from ALUM/MAGN. |
+| CERI | #C0C4C8 | #B0B4B8 | Cerium is iron-grey; darkened from silver cluster. |
+| ZIRC | #B8BCC4 | #C2C6CC | Zirconium silvery-grey; separated from MERC/TITN/SOLD. |
+| BMTL | #8E9299 | #A2A8AE | Breakable metal aluminium-like, lightened away from STEL/METL. |
+| LEAD | #6E7680 | #646A72 | Lead is dark blue-grey; was near-identical to SLCN. |
+| SELN | #6E6E72 | #76726E | Grey selenium is warm grey; separated from LEAD. |
+| TUNG | #8A8D90 | #86898E | Tungsten steel-grey, separated from METL. |
+| AMMO | #DCE8EE | #D8E6F0 | Ammonia colourless; faint blue tint spread within gas cluster. |
+| SO2 | #DCE4E2 | #E2E4D4 | Sulfur dioxide colourless; warm faint tint (sulfur cue, deliberate). |
+| ETHN | #DCE6EA | #E0E8E2 | Ethene colourless; faint tint spread within gas cluster. |
+| PRPE | #DCE6DC | #D4E4D0 | Propene colourless; greener faint tint vs ETHN/PROP. |
+| PROP | #D8E2E6 | #DCE2E6 | Propane colourless; neutral faint tint. |
+| BUTN | #D2DEE4 | #D0DCE8 | Butane colourless; bluer faint tint vs PROP. |
+| N2OX | #DCE6EC | #E4EAF2 | Nitrous oxide colourless; palest gas tint. |
+| CMON | #CBD6DE | #C8D2DC | Carbon monoxide colourless; darker tint as toxicity cue (deliberate). |
+| H2 | #C8D4E4 | #C4D2E8 | Hydrogen colourless; faint blue tint spread from O2. |
+| O2 | #B8CCE0 | #AEC8E4 | Oxygen colourless (liquid pale blue); deepest blue gas tint to distinguish. |
+| CH4 | #D4DEE2 | #D8E2DA | Methane colourless; faint green-grey tint. |
+| WTRV | #C4D2DE | #CBD8E4 | Steam colourless; faint blue-grey, separated from gases. |
+| KCLO | #F2F2EC | #EEF0E8 | Potassium chlorate white; was identical to ANIT. |
+| ANIT | #F2F2EC | #F4F2EC | Ammonium nitrate warm white prills; separated from KCLO/KNO3. |
+| KNO3 | #F0F0EA | #EDEEE6 | Potassium nitrate white; separated from KCLO/ANIT/KOH cluster. |
+| NH4C | #E8E8E0 | #ECEAE4 | Ammonium chloride white; was identical to POTA. |
+| UREA | #F5F5F0 | #F2F2EA | Urea white; was identical to SODA. |
+| THIO | #EDE6D6 | #F0ECE0 | Sodium thiosulfate white; lightened from cream. |
+| HQON | #E8E0D0 | #EFE8D8 | Hydroquinone white (darkens on oxidation); lightened. |
+| TIOX | #F8F8F4 | #FAFAFC | Titanium dioxide is brightest white pigment; was identical to ZNOX/BORC. |
+| ZNOX | #F8F8F4 | #F2F2EC | Zinc oxide white; separated from TIOX. |
+| BORC | #F8F8F4 | #F4F4EE | Boric acid white flakes; separated from TIOX/ZNOX. |
+| GYPS | #E8E0D0 | #EDE6D8 | Plaster of Paris off-white; separated from CALC/LIME. |
+| CALC | #E8E0C8 | #E2D8BC | Calcite/limestone is buff cream; deepened from GYPS/LIME cluster. |
+| PHAC | #E4EFE8 | #E8EEDC | Phosphoric acid colourless syrup; warm tint vs HFAC green hazard tint. |
+| ACOH | #EAF2F0 | #ECF2EE | Acetic acid colourless; faint tint spread within solvent cluster. |
+| BENZ | #E9EDE4 | #E6EBE8 | Benzene colourless; faint tint spread from TOLU/GLYC. |
+| TOLU | #E4EBE6 | #E0EAE2 | Toluene colourless; faint tint spread from BENZ. |
+| GLYC | #E6EEE8 | #EAF0E4 | Glycerol colourless; warm faint tint for viscous liquid. |
+| PINN | #E2EBD8 | #DCE8CC | Alpha-pinene colourless; greener tint (pine cue, deliberate). |
+| FORA | #F0E8D8 | #ECF0E8 | Formic acid colourless; was cream. |
+| CYST | #EDE6D6 | #F2EEE4 | Cysteine is white; lightened from cream. |
+| TRYP | #E8DCC8 | #F0EAE0 | Tryptophan is white; lightened from tan. |
+| THYM | #EDE6D0 | #EFE3C8 | Thymol white crystals; warm tint to separate from THYN thymine (deliberate). |
+| THYN | #EFE6D0 | #F4F0E6 | Thymine is white; separated from THYM thymol. |
+| PYRU | #F0E6C8 | #F4F0E4 | Sodium pyruvate is white; was cream. |
+| LACO | #E8E0D0 | #F0ECE2 | Calcium lactate is white; lightened. |
+| SUCR | #FFFFFF | #FAF7F0 | Sucrose white; softened from pure white SALT. |
+| ASCO | #FFFFFF | #F8F6EE | Ascorbic acid white; softened from pure white. |
+| LYSN | #FFF8DC | #F8F2E2 | Lysine white; was cornsilk yellow-white. |
+| THIA | #F8F0E0 | #F6F1E6 | Thiamine white; lightened from cream. |
+| CITR | #F5F0DC | #F6F2E6 | Citric acid white; lightened from cream. |
+| MALT | #EDE0C8 | #F2EAD6 | Maltose is white; was tan. |
+| ERGO | #E8E0C8 | #EFE8D6 | Ergosterol is white; lightened from cream. |
+| LIGH | #FFFFC0 | #EAF2FF | Lightning is white-blue; menu colour aligned with graphics. |
+| THDR | #FFFFA0 | #FFF2B0 | Lightning bolt pale yellow-white; separated from LIGH. |
+| ETRD | #404040 | #4A4A4E | Electrode graphite grey; was identical to INST. |
+| POLY | #F0EDE4 | #E8E4D8 | Polyethylene is waxy translucent; separated from PLST/PVCL whites. |
+| OLEA | #E8E0A0 | #DFD08A | Oleic acid is pale yellow oil; deepened from LIMN/BANG cluster. |
+
+### Graphics-function colours (pass 3)
+
+- BASE graphics overrode the pass-1 pale Colour with
+  saturated blues (#334CD8/#5883E8/#7DBAF7 by life);
+  now pale caustic tints #B9D2C4/#C9DED2/#D8E8DC.
+- ACID concentration brightening (+4/+1/+2 per step,
+  saturating pink-white) softened to +1/+0.5/0.
+- GEL viscosity interpolation orange #FFBA00 -> blue
+  #2030D0 softened to cream #D8CDB4 -> grey-blue
+  #8FA8B8 (viscosity coding retained, deliberate).
+- SMKE graphics fixed grey 55 aligned to Colour
+  #55524E (85,82,78); POLO graphics grey aligned to
+  new Colour #7E8288.
+- LITH exploding-lithium flame #FFA040 orange ->
+  #E02040 crimson (lithium flame colour).
+- PLNT/VINE hot scorch added red+blue (magenta);
+  now browns (red up slightly, green/blue down).
+  Cold frost added green+blue (cyan); now whitens.
+- WOOD cold frost turned wood blue (+150 blue);
+  now whitens like rime.
+- Audited and kept: FIRE/CFLM/PLSM flame tables,
+  LAVA life-driven glow, COAL ember glow, SLCN
+  sparkle, PLNT leaf table, EMBR/SPRK/LIGH glow,
+  PHOT/FILT/BIZR wavelength coding, PIPE direction
+  coding, WIRE/WIFI/SWCH electronics coding.
+
+Palette screenshots: `palette-v36-before.png` /
+`palette-v36-after.png` (repo root, not pushed): same
+48-block scene (`run-v36-palette/autorun.lua`) rendered
+with the v0.35 binary before the pass-3 changes and
+with the v0.36 binary after.

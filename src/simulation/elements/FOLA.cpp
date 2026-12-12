@@ -23,7 +23,7 @@ void Element::Element_FOLA()
 {
 	Identifier = "DEFAULT_PT_FOLA";
 	Name = "FOLA";
-	Colour = 0xF0C040_rgb;
+	Colour = 0xE8A81C_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_POWDERS;
 	Enabled = 1;

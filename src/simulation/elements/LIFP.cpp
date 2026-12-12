@@ -23,7 +23,7 @@ void Element::Element_LIFP()
 {
 	Identifier = "DEFAULT_PT_LIFP";
 	Name = "LIFP";
-	Colour = 0x5A6B4A_rgb;
+	Colour = 0x4E5A4C_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_POWDERS;
 	Enabled = 1;

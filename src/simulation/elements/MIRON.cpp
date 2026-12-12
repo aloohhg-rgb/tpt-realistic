@@ -20,7 +20,7 @@ void Element::Element_MIRON()
 {
 	Identifier = "DEFAULT_PT_MIRON";
 	Name = "MIRON";
-	Colour = 0xFF6000_rgb;
+	Colour = 0xFF9A28_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_LIQUID;
 	Enabled = 1;

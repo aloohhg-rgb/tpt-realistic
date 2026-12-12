@@ -41,7 +41,7 @@ void Element::Element_CMON()
 {
 	Identifier = "DEFAULT_PT_CMON";
 	Name = "CMON";
-	Colour = 0xCBD6DE_rgb;
+	Colour = 0xC8D2DC_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_GAS;
 	Enabled = 1;
@@ -130,6 +130,22 @@ static int update(UPDATE_FUNC_ARGS)
 					sim->part_change_type(ID(r),x+rx,y+ry,PT_WATR);
 					return 0;
 				}
+			}
+		}
+	}
+	// v0.36 cross reaction: Hot platinum catalytic converter oxidises carbon monoxide to carbon dioxide; platinum remains.
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (!rx && !ry) continue;
+			auto r = pmap[y+ry][x+rx];
+			if (!r || TYP(r)!=PT_PTNM) continue;
+			if (parts[i].temp > 450.0f && sim->rng.chance(1, 60))
+			{
+				//@ CMON + PTNM -> CO2 + PTNM
+				sim->part_change_type(i,x,y,PT_CO2);
+				return 0;
 			}
 		}
 	}

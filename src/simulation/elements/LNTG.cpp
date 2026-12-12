@@ -4,7 +4,7 @@ void Element::Element_LNTG()
 {
 	Identifier = "DEFAULT_PT_LNTG";
 	Name = "LN2";
-	Colour = 0x80A0DF_rgb;
+	Colour = 0xA8C4DC_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_LIQUID;
 	Enabled = 1;

@@ -30,7 +30,7 @@ void Element::Element_CALC()
 {
 	Identifier = "DEFAULT_PT_CALC";
 	Name = "CALC";
-	Colour = 0xE8E0C8_rgb;
+	Colour = 0xE2D8BC_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_SOLIDS;
 	Enabled = 1;
@@ -149,6 +149,23 @@ static int update(UPDATE_FUNC_ARGS)
 				//@ CALC + SAND -> CNCR + CO2
 				sim->part_change_type(i,x,y,PT_CNCR);
 				sim->part_change_type(ID(r),x+rx,y+ry,PT_CO2);
+				return 0;
+			}
+		}
+	}
+	// v0.35 cross reaction: Calcite dissolves in carbonated water as calcium bicarbonate solution (BRIN proxy).
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (!rx && !ry) continue;
+			auto r = pmap[y+ry][x+rx];
+			if (!r || TYP(r)!=PT_CBNW) continue;
+			if (sim->rng.chance(1, 50))
+			{
+				//@ CALC + CBNW -> BRIN + BRIN
+				sim->part_change_type(i,x,y,PT_BRIN);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_BRIN);
 				return 0;
 			}
 		}

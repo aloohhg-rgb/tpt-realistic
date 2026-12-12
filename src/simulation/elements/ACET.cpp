@@ -29,7 +29,7 @@ void Element::Element_ACET()
 {
 	Identifier = "DEFAULT_PT_ACET";
 	Name = "ACET";
-	Colour = 0xE8F0F8_rgb;
+	Colour = 0xDCEBF2_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_LIQUID;
 	Enabled = 1;
@@ -101,6 +101,23 @@ static int update(UPDATE_FUNC_ARGS)
 					sim->part_change_type(i,x,y,PT_WATR);
 					return 0;
 				}
+			}
+		}
+	}
+	// v0.36 cross reaction: Acetone dissolves C-4 binder, leaving inert residue.
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (!rx && !ry) continue;
+			auto r = pmap[y+ry][x+rx];
+			if (!r || TYP(r)!=PT_PLEX) continue;
+			if (sim->rng.chance(1, 60))
+			{
+				//@ ACET + PLEX -> GAS + DYST
+				sim->part_change_type(i,x,y,PT_GAS);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_DYST);
+				return 0;
 			}
 		}
 	}

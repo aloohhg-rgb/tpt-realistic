@@ -37,7 +37,7 @@ void Element::Element_LEAD()
 {
 	Identifier = "DEFAULT_PT_LEAD";
 	Name = "LEAD";
-	Colour = 0x6E7680_rgb;
+	Colour = 0x646A72_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_SOLIDS;
 	Enabled = 1;

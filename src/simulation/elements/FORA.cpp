@@ -37,7 +37,7 @@ void Element::Element_FORA()
 {
 	Identifier = "DEFAULT_PT_FORA";
 	Name = "FORA";
-	Colour = 0xF0E8D8_rgb;
+	Colour = 0xECF0E8_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_LIQUID;
 	Enabled = 1;

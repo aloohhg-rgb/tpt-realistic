@@ -22,7 +22,7 @@ void Element::Element_CHLO()
 {
 	Identifier = "DEFAULT_PT_CHLO";
 	Name = "CHLO";
-	Colour = 0xB8D94A_rgb;
+	Colour = 0xA8C93A_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_GAS;
 	Enabled = 1;
@@ -167,6 +167,74 @@ static int update(UPDATE_FUNC_ARGS)
 				//@ CHLO + CH4 -> GAS + ACID
 				sim->part_change_type(i,x,y,PT_GAS);
 				sim->part_change_type(ID(r),x+rx,y+ry,PT_ACID);
+				return 0;
+			}
+		}
+	}
+	// v0.35 cross reaction: Hot chlorine chlorinates gold to AuCl3 (SALT proxy).
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (!rx && !ry) continue;
+			auto r = pmap[y+ry][x+rx];
+			if (!r || TYP(r)!=PT_GOLD) continue;
+			if (parts[i].temp > 450.0f && sim->rng.chance(1, 100))
+			{
+				//@ CHLO + GOLD -> SALT + SALT
+				sim->part_change_type(i,x,y,PT_SALT);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_SALT);
+				return 0;
+			}
+		}
+	}
+	// v0.35 cross reaction: Hot chlorine chlorinates tungsten to WCl6 (SALT proxy).
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (!rx && !ry) continue;
+			auto r = pmap[y+ry][x+rx];
+			if (!r || TYP(r)!=PT_TUNG) continue;
+			if (parts[i].temp > 650.0f && sim->rng.chance(1, 100))
+			{
+				//@ CHLO + TUNG -> SALT + SALT
+				sim->part_change_type(i,x,y,PT_SALT);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_SALT);
+				return 0;
+			}
+		}
+	}
+	// v0.35 cross reaction: Chlorine pulping/bleaching of sawdust to cellulose pulp + HCl (ACID proxy).
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (!rx && !ry) continue;
+			auto r = pmap[y+ry][x+rx];
+			if (!r || TYP(r)!=PT_SAWD) continue;
+			if (sim->rng.chance(1, 100))
+			{
+				//@ CHLO + SAWD -> ACID + CELL
+				sim->part_change_type(i,x,y,PT_ACID);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_CELL);
+				return 0;
+			}
+		}
+	}
+	// v0.36 cross reaction: Chlorine combines with mercury to mercury chloride (salt proxy).
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (!rx && !ry) continue;
+			auto r = pmap[y+ry][x+rx];
+			if (!r || TYP(r)!=PT_MERC) continue;
+			if (sim->rng.chance(1, 80))
+			{
+				//@ CHLO + MERC -> SALT + SALT
+				sim->part_change_type(i,x,y,PT_SALT);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_SALT);
 				return 0;
 			}
 		}

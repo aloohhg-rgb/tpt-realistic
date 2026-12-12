@@ -33,7 +33,7 @@ void Element::Element_CHAL()
 {
 	Identifier = "DEFAULT_PT_CHAL";
 	Name = "CHAL";
-	Colour = 0xC8A838_rgb;
+	Colour = 0xC9A227_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_POWDERS;
 	Enabled = 1;

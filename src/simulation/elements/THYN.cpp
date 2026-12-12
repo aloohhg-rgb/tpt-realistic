@@ -22,7 +22,7 @@ void Element::Element_THYN()
 {
 	Identifier = "DEFAULT_PT_THYN";
 	Name = "THYN";
-	Colour = 0xEFE6D0_rgb;
+	Colour = 0xF4F0E6_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_POWDERS;
 	Enabled = 1;

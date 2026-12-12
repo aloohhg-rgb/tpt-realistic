@@ -105,5 +105,56 @@ static int update(UPDATE_FUNC_ARGS)
 			}
 		}
 	}
+	// v0.35 cross reaction: Quicklime + quartz at clinker temperature gives calcium silicate (CNCR proxy).
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (!rx && !ry) continue;
+			auto r = pmap[y+ry][x+rx];
+			if (!r || TYP(r)!=PT_QRTZ) continue;
+			if (parts[i].temp > 1500.0f && sim->rng.chance(1, 50))
+			{
+				//@ CAO + QRTZ -> CNCR + CNCR
+				sim->part_change_type(i,x,y,PT_CNCR);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_CNCR);
+				return 0;
+			}
+		}
+	}
+	// v0.35 cross reaction: Quicklime carbonates with dry ice (solid CO2) back to calcite.
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (!rx && !ry) continue;
+			auto r = pmap[y+ry][x+rx];
+			if (!r || TYP(r)!=PT_DRIC) continue;
+			if (sim->rng.chance(1, 50))
+			{
+				//@ CAO + DRIC -> CALC + CALC
+				sim->part_change_type(i,x,y,PT_CALC);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_CALC);
+				return 0;
+			}
+		}
+	}
+	// v0.36 cross reaction: Quicklime slakes with snow; reaction heat flashes meltwater to steam.
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (!rx && !ry) continue;
+			auto r = pmap[y+ry][x+rx];
+			if (!r || TYP(r)!=PT_SNOW) continue;
+			if (sim->rng.chance(1, 40))
+			{
+				//@ CAO + SNOW -> CALH + WTRV
+				sim->part_change_type(i,x,y,PT_CALH);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_WTRV);
+				return 0;
+			}
+		}
+	}
 	return 0;
 }

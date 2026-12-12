@@ -39,7 +39,7 @@ void Element::Element_HNO3()
 {
 	Identifier = "DEFAULT_PT_HNO3";
 	Name = "HNO3";
-	Colour = 0xE8D88A_rgb;
+	Colour = 0xE3C878_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_LIQUID;
 	Enabled = 1;
@@ -170,6 +170,57 @@ static int update(UPDATE_FUNC_ARGS)
 				//@ HNO3 + WOOD -> SOOT + NO2
 				sim->part_change_type(i,x,y,PT_SOOT);
 				sim->part_change_type(ID(r),x+rx,y+ry,PT_NO2);
+				return 0;
+			}
+		}
+	}
+	// v0.36 cross reaction: Nitric acid oxidises organic dust to nitrogen dioxide and carbon dioxide.
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (!rx && !ry) continue;
+			auto r = pmap[y+ry][x+rx];
+			if (!r || TYP(r)!=PT_DUST) continue;
+			if (sim->rng.chance(1, 100))
+			{
+				//@ HNO3 + DUST -> NO2 + CO2
+				sim->part_change_type(i,x,y,PT_NO2);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_CO2);
+				return 0;
+			}
+		}
+	}
+	// v0.36 cross reaction: Nitric acid slowly oxidises coal to nitrogen dioxide and carbon dioxide.
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (!rx && !ry) continue;
+			auto r = pmap[y+ry][x+rx];
+			if (!r || TYP(r)!=PT_COAL) continue;
+			if (sim->rng.chance(1, 200))
+			{
+				//@ HNO3 + COAL -> NO2 + CO2
+				sim->part_change_type(i,x,y,PT_NO2);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_CO2);
+				return 0;
+			}
+		}
+	}
+	// v0.36 cross reaction: Nitric acid dissolves polonium, releasing nitrogen dioxide.
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (!rx && !ry) continue;
+			auto r = pmap[y+ry][x+rx];
+			if (!r || TYP(r)!=PT_POLO) continue;
+			if (sim->rng.chance(1, 80))
+			{
+				//@ HNO3 + POLO -> NO2 + SALT
+				sim->part_change_type(i,x,y,PT_NO2);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_SALT);
 				return 0;
 			}
 		}

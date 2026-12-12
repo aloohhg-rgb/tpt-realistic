@@ -38,7 +38,7 @@ void Element::Element_KAOL()
 {
 	Identifier = "DEFAULT_PT_KAOL";
 	Name = "KAOL";
-	Colour = 0xE8DCC8_rgb;
+	Colour = 0xF0EAE0_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_POWDERS;
 	Enabled = 1;

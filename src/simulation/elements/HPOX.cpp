@@ -30,7 +30,7 @@ void Element::Element_HPOX()
 {
 	Identifier = "DEFAULT_PT_HPOX";
 	Name = "HPOX";
-	Colour = 0xCFE8F5_rgb;
+	Colour = 0xE2EEF2_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_LIQUID;
 	Enabled = 1;
@@ -135,6 +135,56 @@ static int update(UPDATE_FUNC_ARGS)
 		//@ HPOX -> WATR (slow, uncatalysed)
 		sim->part_change_type(i,x,y,PT_WATR);
 		return 0;
+	}
+	// v0.36 cross reaction: Concentrated peroxide spontaneously ignites organic dust.
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (!rx && !ry) continue;
+			auto r = pmap[y+ry][x+rx];
+			if (!r || TYP(r)!=PT_DUST) continue;
+			if (sim->rng.chance(1, 200))
+			{
+				//@ HPOX + DUST -> FIRE + FIRE
+				sim->part_change_type(i,x,y,PT_FIRE);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_FIRE);
+				return 0;
+			}
+		}
+	}
+	// v0.36 cross reaction: Hydrogen peroxide disinfectant kills yeast.
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (!rx && !ry) continue;
+			auto r = pmap[y+ry][x+rx];
+			if (!r || TYP(r)!=PT_YEST) continue;
+			if (sim->rng.chance(1, 60))
+			{
+				//@ HPOX + YEST -> WATR + DYST
+				sim->part_change_type(i,x,y,PT_WATR);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_DYST);
+				return 0;
+			}
+		}
+	}
+	// v0.36 cross reaction: Platinum catalyses peroxide decomposition to water/oxygen; platinum remains.
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (!rx && !ry) continue;
+			auto r = pmap[y+ry][x+rx];
+			if (!r || TYP(r)!=PT_PTNM) continue;
+			if (sim->rng.chance(1, 40))
+			{
+				//@ HPOX + PTNM -> WATR/O2 + PTNM
+				sim->part_change_type(i,x,y,sim->rng.chance(1, 3) ? PT_O2 : PT_WATR);
+				return 0;
+			}
+		}
 	}
 	return 0;
 }

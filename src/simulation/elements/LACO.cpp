@@ -19,7 +19,7 @@ void Element::Element_LACO()
 {
 	Identifier = "DEFAULT_PT_LACO";
 	Name = "LACO";
-	Colour = 0xE8E0D0_rgb;
+	Colour = 0xF0ECE2_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_POWDERS;
 	Enabled = 1;

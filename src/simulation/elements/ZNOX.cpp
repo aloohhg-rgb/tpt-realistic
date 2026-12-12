@@ -34,7 +34,7 @@ void Element::Element_ZNOX()
 {
 	Identifier = "DEFAULT_PT_ZNOX";
 	Name = "ZNOX";
-	Colour = 0xF8F8F4_rgb;
+	Colour = 0xF2F2EC_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_POWDERS;
 	Enabled = 1;

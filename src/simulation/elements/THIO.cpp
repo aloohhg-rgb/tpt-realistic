@@ -38,7 +38,7 @@ void Element::Element_THIO()
 {
 	Identifier = "DEFAULT_PT_THIO";
 	Name = "THIO";
-	Colour = 0xEDE6D6_rgb;
+	Colour = 0xF0ECE0_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_POWDERS;
 	Enabled = 1;
@@ -145,6 +145,23 @@ static int update(UPDATE_FUNC_ARGS)
 					sim->part_change_type(ID(r),x+rx,y+ry,PT_ASH);
 					return 0;
 				}
+			}
+		}
+	}
+	// v0.35 cross reaction: Thiosulfate leaches gold as a soluble complex (BRIN proxy), slow without oxidant.
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (!rx && !ry) continue;
+			auto r = pmap[y+ry][x+rx];
+			if (!r || TYP(r)!=PT_GOLD) continue;
+			if (sim->rng.chance(1, 500))
+			{
+				//@ THIO + GOLD -> BRIN + BRIN
+				sim->part_change_type(i,x,y,PT_BRIN);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_BRIN);
+				return 0;
 			}
 		}
 	}

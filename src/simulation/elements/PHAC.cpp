@@ -41,7 +41,7 @@ void Element::Element_PHAC()
 {
 	Identifier = "DEFAULT_PT_PHAC";
 	Name = "PHAC";
-	Colour = 0xE4EFE8_rgb;
+	Colour = 0xE8EEDC_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_LIQUID;
 	Enabled = 1;

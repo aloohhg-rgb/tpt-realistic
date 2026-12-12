@@ -128,5 +128,22 @@ static int update(UPDATE_FUNC_ARGS)
 			}
 		}
 	}
+	// v0.35 cross reaction: Magnesium reduces silica to magnesia + silicon. Gate below 923 K melt.
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (!rx && !ry) continue;
+			auto r = pmap[y+ry][x+rx];
+			if (!r || TYP(r)!=PT_QRTZ) continue;
+			if (parts[i].temp > 820.0f && sim->rng.chance(1, 50))
+			{
+				//@ MAGN + QRTZ -> MGOX + SLCN
+				sim->part_change_type(i,x,y,PT_MGOX);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_SLCN);
+				return 0;
+			}
+		}
+	}
 	return 0;
 }

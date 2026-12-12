@@ -21,7 +21,7 @@ void Element::Element_GUAN()
 {
 	Identifier = "DEFAULT_PT_GUAN";
 	Name = "GUAN";
-	Colour = 0xE8E4D8_rgb;
+	Colour = 0xEEEEE6_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_POWDERS;
 	Enabled = 1;

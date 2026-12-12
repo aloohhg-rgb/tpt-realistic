@@ -25,7 +25,7 @@ void Element::Element_CH4()
 {
 	Identifier = "DEFAULT_PT_CH4";
 	Name = "CH4";
-	Colour = 0xD4DEE2_rgb;
+	Colour = 0xD8E2DA_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_GAS;
 	Enabled = 1;
@@ -93,6 +93,40 @@ static int update(UPDATE_FUNC_ARGS)
 						return 0;
 					}
 				}
+			}
+		}
+	}
+	// v0.35 cross reaction: Plasma pyrolysis of methane gives hydrogen + carbon soot.
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (!rx && !ry) continue;
+			auto r = pmap[y+ry][x+rx];
+			if (!r || TYP(r)!=PT_PLSM) continue;
+			if (sim->rng.chance(1, 20))
+			{
+				//@ CH4 + PLSM -> H2 + SOOT
+				sim->part_change_type(i,x,y,PT_H2);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_SOOT);
+				return 0;
+			}
+		}
+	}
+	// v0.36 cross reaction: Methane burns in liquid oxygen (rocket propellant pair) to carbon dioxide and steam.
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (!rx && !ry) continue;
+			auto r = pmap[y+ry][x+rx];
+			if (!r || TYP(r)!=PT_LO2) continue;
+			if (sim->rng.chance(1, 40))
+			{
+				//@ CH4 + LO2 -> CO2 + WTRV
+				sim->part_change_type(i,x,y,PT_CO2);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_WTRV);
+				return 0;
 			}
 		}
 	}

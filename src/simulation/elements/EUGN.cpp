@@ -24,7 +24,7 @@ void Element::Element_EUGN()
 {
 	Identifier = "DEFAULT_PT_EUGN";
 	Name = "EUGN";
-	Colour = 0xC89858_rgb;
+	Colour = 0xE4D8A8_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_LIQUID;
 	Enabled = 1;

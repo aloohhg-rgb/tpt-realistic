@@ -37,7 +37,7 @@ void Element::Element_MTOH()
 {
 	Identifier = "DEFAULT_PT_MTOH";
 	Name = "MTOH";
-	Colour = 0xDFF2E8_rgb;
+	Colour = 0xD8EEDC_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_LIQUID;
 	Enabled = 1;

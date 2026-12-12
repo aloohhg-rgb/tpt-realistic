@@ -6,7 +6,7 @@ void Element::Element_FOG()
 {
 	Identifier = "DEFAULT_PT_FOG";
 	Name = "FOG";
-	Colour = 0xAAAAAA_rgb;
+	Colour = 0xC8CCCC_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_GAS;
 	Enabled = 1;

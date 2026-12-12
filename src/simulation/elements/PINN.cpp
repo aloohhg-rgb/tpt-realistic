@@ -24,7 +24,7 @@ void Element::Element_PINN()
 {
 	Identifier = "DEFAULT_PT_PINN";
 	Name = "PINN";
-	Colour = 0xE2EBD8_rgb;
+	Colour = 0xDCE8CC_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_LIQUID;
 	Enabled = 1;
@@ -146,6 +146,23 @@ static int update(UPDATE_FUNC_ARGS)
 					sim->part_change_type(ID(r),x+rx,y+ry,PT_SALT);
 					return 0;
 				}
+			}
+		}
+	}
+	// v0.36 cross reaction: Turpentine pinene dissolves wax to liquid wax polish.
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (!rx && !ry) continue;
+			auto r = pmap[y+ry][x+rx];
+			if (!r || TYP(r)!=PT_WAX) continue;
+			if (sim->rng.chance(1, 60))
+			{
+				//@ PINN + WAX -> MWAX + MWAX
+				sim->part_change_type(i,x,y,PT_MWAX);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_MWAX);
+				return 0;
 			}
 		}
 	}

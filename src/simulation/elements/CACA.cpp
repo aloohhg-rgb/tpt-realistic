@@ -38,7 +38,7 @@ void Element::Element_CACA()
 {
 	Identifier = "DEFAULT_PT_CACA";
 	Name = "CACA";
-	Colour = 0x8A7F70_rgb;
+	Colour = 0x5A564E_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_POWDERS;
 	Enabled = 1;
@@ -140,6 +140,23 @@ static int update(UPDATE_FUNC_ARGS)
 					parts[i].temp = std::min(parts[i].temp + 100.0f, 600.0f);
 					return 0;
 				}
+			}
+		}
+	}
+	// v0.36 cross reaction: Calcium carbide with heavy water gives deuterated acetylene gas and slaked lime.
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (!rx && !ry) continue;
+			auto r = pmap[y+ry][x+rx];
+			if (!r || TYP(r)!=PT_DEUT) continue;
+			if (sim->rng.chance(1, 40))
+			{
+				//@ CACA + DEUT -> CALH + GAS
+				sim->part_change_type(i,x,y,PT_CALH);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_GAS);
+				return 0;
 			}
 		}
 	}

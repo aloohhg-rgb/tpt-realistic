@@ -4,7 +4,7 @@ void Element::Element_PSCN()
 {
 	Identifier = "DEFAULT_PT_PSCN";
 	Name = "PSCN";
-	Colour = 0x805050_rgb;
+	Colour = 0x8A6A5E_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_ELEC;
 	Enabled = 1;

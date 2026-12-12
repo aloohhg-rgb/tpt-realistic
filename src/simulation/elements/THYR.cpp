@@ -21,7 +21,7 @@ void Element::Element_THYR()
 {
 	Identifier = "DEFAULT_PT_THYR";
 	Name = "THYR";
-	Colour = 0xE0C8A8_rgb;
+	Colour = 0xF0EAD8_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_POWDERS;
 	Enabled = 1;

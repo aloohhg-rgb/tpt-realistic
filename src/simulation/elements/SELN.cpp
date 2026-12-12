@@ -41,7 +41,7 @@ void Element::Element_SELN()
 {
 	Identifier = "DEFAULT_PT_SELN";
 	Name = "SELN";
-	Colour = 0x6E6E72_rgb;
+	Colour = 0x76726E_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_SOLIDS;
 	Enabled = 1;

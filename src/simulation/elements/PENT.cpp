@@ -41,7 +41,7 @@ void Element::Element_PENT()
 {
 	Identifier = "DEFAULT_PT_PENT";
 	Name = "PENT";
-	Colour = 0xE8E0C0_rgb;
+	Colour = 0xEAEFEA_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_LIQUID;
 	Enabled = 1;

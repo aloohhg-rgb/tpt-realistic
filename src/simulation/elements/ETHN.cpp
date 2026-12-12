@@ -28,7 +28,7 @@ void Element::Element_ETHN()
 {
 	Identifier = "DEFAULT_PT_ETHN";
 	Name = "ETHN";
-	Colour = 0xC8DCE8_rgb;
+	Colour = 0xE0E8E2_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_GAS;
 	Enabled = 1;

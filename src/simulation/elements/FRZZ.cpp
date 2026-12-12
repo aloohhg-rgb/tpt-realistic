@@ -6,7 +6,7 @@ void Element::Element_FRZZ()
 {
 	Identifier = "DEFAULT_PT_FRZZ";
 	Name = "FRZZ";
-	Colour = 0xC0E0FF_rgb;
+	Colour = 0x9CC8E8_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_POWDERS;
 	Enabled = 1;

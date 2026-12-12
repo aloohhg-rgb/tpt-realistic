@@ -4,7 +4,7 @@ void Element::Element_INSL()
 {
 	Identifier = "DEFAULT_PT_INSL";
 	Name = "INSL";
-	Colour = 0xF2F2EE_rgb;
+	Colour = 0xA8AEC0_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_ELEC;
 	Enabled = 1;

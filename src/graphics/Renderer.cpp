@@ -1770,9 +1770,9 @@ void Renderer::PopulateTables()
 		tablesPopulated = true;
 		flameTable = Gradient({
 			{ 0x000000_rgb, 0.00f },
-			{ 0x60300F_rgb, 0.50f },
-			{ 0xDFBF6F_rgb, 0.90f },
-			{ 0xAF9F0F_rgb, 1.00f },
+			{ 0x7A2E08_rgb, 0.50f },
+			{ 0xFFC46B_rgb, 0.90f },
+			{ 0xFFE8B0_rgb, 1.00f },
 		}, 200);
 		plasmaTable = Gradient({
 			{ 0x000000_rgb, 0.00f },

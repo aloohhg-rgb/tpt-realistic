@@ -26,7 +26,7 @@ void Element::Element_KNO3()
 {
 	Identifier = "DEFAULT_PT_KNO3";
 	Name = "KNO3";
-	Colour = 0xF0F0EA_rgb;
+	Colour = 0xEDEEE6_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_SOLIDS;
 	Enabled = 1;
@@ -134,6 +134,40 @@ static int update(UPDATE_FUNC_ARGS)
 				//@ KNO3 + SAWD -> POTC + CO2
 				sim->part_change_type(i,x,y,PT_POTC);
 				sim->part_change_type(ID(r),x+rx,y+ry,PT_CO2);
+				return 0;
+			}
+		}
+	}
+	// v0.35 cross reaction: Saltpetre oxidises hot coal (black-powder chemistry); carbonate/salt proxy + CO2. Gate below 607 K melt.
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (!rx && !ry) continue;
+			auto r = pmap[y+ry][x+rx];
+			if (!r || TYP(r)!=PT_BCOL) continue;
+			if (parts[i].temp > 520.0f && sim->rng.chance(1, 50))
+			{
+				//@ KNO3 + BCOL -> SALT + CO2
+				sim->part_change_type(i,x,y,PT_SALT);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_CO2);
+				return 0;
+			}
+		}
+	}
+	// v0.36 cross reaction: Saltpetre seed priming triggers germination.
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (!rx && !ry) continue;
+			auto r = pmap[y+ry][x+rx];
+			if (!r || TYP(r)!=PT_SEED) continue;
+			if (sim->rng.chance(1, 100))
+			{
+				//@ KNO3 + SEED -> POTA + PLNT
+				sim->part_change_type(i,x,y,PT_POTA);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_PLNT);
 				return 0;
 			}
 		}

@@ -22,7 +22,7 @@ void Element::Element_MAPH()
 {
 	Identifier = "DEFAULT_PT_MAPH";
 	Name = "MAPH";
-	Colour = 0xD8C8A8_rgb;
+	Colour = 0xEEE6D4_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_POWDERS;
 	Enabled = 1;
@@ -160,6 +160,23 @@ static int update(UPDATE_FUNC_ARGS)
 						}
 					}
 				}
+			}
+		}
+	}
+	// v0.36 cross reaction: Phosphate fertiliser feeds vine growth into plant.
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (!rx && !ry) continue;
+			auto r = pmap[y+ry][x+rx];
+			if (!r || TYP(r)!=PT_VINE) continue;
+			if (sim->rng.chance(1, 100))
+			{
+				//@ MAPH + VINE -> DYST + PLNT
+				sim->part_change_type(i,x,y,PT_DYST);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_PLNT);
+				return 0;
 			}
 		}
 	}

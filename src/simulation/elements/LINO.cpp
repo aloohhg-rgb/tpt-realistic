@@ -23,7 +23,7 @@ void Element::Element_LINO()
 {
 	Identifier = "DEFAULT_PT_LINO";
 	Name = "LINO";
-	Colour = 0xE0D080_rgb;
+	Colour = 0xE8DC9E_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_LIQUID;
 	Enabled = 1;

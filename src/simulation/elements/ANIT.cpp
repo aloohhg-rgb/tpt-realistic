@@ -38,7 +38,7 @@ void Element::Element_ANIT()
 {
 	Identifier = "DEFAULT_PT_ANIT";
 	Name = "ANIT";
-	Colour = 0xF2F2EC_rgb;
+	Colour = 0xF4F2EC_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_POWDERS;
 	Enabled = 1;

@@ -20,7 +20,7 @@ void Element::Element_AMMO()
 {
 	Identifier = "DEFAULT_PT_AMMO";
 	Name = "AMMO";
-	Colour = 0xC0D8FF_rgb;
+	Colour = 0xD8E6F0_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_GAS;
 	Enabled = 1;

@@ -22,7 +22,7 @@ void Element::Element_BWAX()
 {
 	Identifier = "DEFAULT_PT_BWAX";
 	Name = "BWAX";
-	Colour = 0xE8C860_rgb;
+	Colour = 0xDFB95C_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_POWDERS;
 	Enabled = 1;

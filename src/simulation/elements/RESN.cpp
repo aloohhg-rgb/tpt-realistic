@@ -23,7 +23,7 @@ void Element::Element_RESN()
 {
 	Identifier = "DEFAULT_PT_RESN";
 	Name = "RESN";
-	Colour = 0xD8A838_rgb;
+	Colour = 0xC98A2E_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_POWDERS;
 	Enabled = 1;

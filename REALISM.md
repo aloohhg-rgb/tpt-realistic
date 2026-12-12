@@ -4715,3 +4715,234 @@ elements/proxies only.
 faint visibility tints, and DYST/BMTL/GAS/SALT
 remain the dead-tissue/sulfide-crust/SiF4-chloromethane/
 soluble-salt proxies for the new cross reactions.
+
+## Round 35 — real-world colours pass 2 + 46 cross reactions, no new elements (v0.35)
+
+Direction unchanged: element IDs frozen at 451, no new
+elements this round. Full colour table in
+[COLOURS.md](sandbox://workspace/tpt-realistic/COLOURS.md).
+
+### 35.1 Colours (68 elements recoloured)
+
+Pass 2 audited the remaining elements (solids/liquids/
+gases, solution and oxidation-state colours, flame and
+molten/glow colours, temperature/state-varying graphics
+functions). 62 changed: TNT red -> pale yellow, C-4
+purple -> off-white putty, snow/ice/fog/rime blues ->
+white/pale, PLNT/VINE neon green -> leaf green,
+SAWD neon yellow -> wood tan, SLCN pale blue -> dark
+grey silicon, TUNG near-black -> steel grey, BGLA/PQRT
+matched to GLAS/QRTZ, colourless AMMO/ETHN/SO2/RFRG/
+PENT faded to faint tints, LO2 kept genuinely pale
+blue and deeper than LNTG, MIRON/MGLS molten glow
+yellowed. 6 pass-1 refinements: RIBO is ribose (white),
+not riboflavin; INSL is the insulator (ceramic
+grey-blue), not insulin; DSTW/FRZW/DEUT blues spread
+apart; HNO3 deepened against ACID/HSO4. FIRE flame
+table stops corrected to orange-yellow/pale-yellow
+core; PLNT leaf and SLCN sparkle tables matched.
+Deliberate deviations kept: PSCN/NSCN muted doping
+coding, NBLE neon discharge orange, RUBR vulcanised
+black, faint tints on colourless substances. Palette
+before/after: `palette-v35-before.png` /
+`palette-v35-after.png` (same 48-block scene, v0.34 vs
+v0.35 binary, not pushed).
+
+### 35.2 Cross reactions (46 new, original x fork)
+
+Audit first: fork element files reference only a subset
+of original elements (WATR/ACID/BASE/O2/CO2/SALT heavily;
+BANG/BCOL/CNCT/CRMC/DMND/DRIC/GOLD/GUNP/INSL/LNTG/LO2/
+MWAX/NBLE/PLEX/PLSM/QRTZ/RFRG/SPNG/TTAN/TUNG/VINE etc.
+never). 46 chemically real reactions target those
+barely-interacting originals, each a bounded neighbour
+scan in the fork host with a `//@` line: hot HSO4/KNO3
+oxidising BCOL, KCLO+GUNP friction mixture, HFAC
+etching CRMC/CNCT/TTAN/INSL, ACOH/CITR attacking
+CNCT/STNE, KOH etching GLAS and alkali-activating
+CLST, glass/clinker batch SODC/CAO/BORX + QRTZ,
+ALUM/MAGN reducing QRTZ to SLCN, CHLO chlorinating
+GOLD/TUNG, PERM oxidising DESL/MWAX, LECI emulsifying
+DESL, SODM + ICEI/DEUT, BROM+LITH, IODN/AGNO + MERC,
+THIO leaching GOLD, BLEA + WAX/SPNG/PLEX, CHLO pulping
+SAWD, NO2 damaging PLNT, CALC dissolving in CBNW,
+CAO/KOH carbonating with DRIC, PROP burning in LO2,
+KCLO burning DMND, OZON damaging VINE, CACL capturing
+FOG, CALH scrubbing CAUS to GYPS, FLUO + NBLE XeF2,
+CH4 plasma pyrolysis, KOH hydrolysing BANG and
+dissolving in SNOW, CALH stabilising CLST, ZEOL
+filtering SMKE. Temperature gates checked against host
+phase transitions (KOH 420-480 K below 633 K melt,
+ALUM 850 K below 933 K, MAGN 820 K below 923 K, KNO3
+520 K below 607 K, BORX 900 K below 1016 K, HSO4
+500 K below 610 K); no orphans or dead branches,
+products are existing elements/proxies only.
+
+### 35.3 Build + headless tests (v0.35)
+
+- **Build:** Meson `-Dstatic=prebuilt`, `ninja -j1
+  powder`: **682/682, exit 0, 17m19s, binary 147 MB**
+  (pristine v0.34 tree, for the palette-before shot);
+  incremental rebuild after the colour/reaction edits:
+  **100/100, exit 0, 3m19s**. Element file count unchanged
+  at 451, meson element list untouched.
+- **Palette scene** (`run-v35-palette/`, Xvfb): 48
+  blocks, screenshot at frame 3 with the v0.34 binary
+  (`palette-v35-before.png`) and the v0.35 binary
+  (`palette-v35-after.png`); 201,364 of 235,008
+  pixels differ.
+- **Cross-reaction scene** (`run-v35-new/`, Xvfb): 28
+  host+partner block pairs, frame 1200, "done", no
+  crash; totals 40182 ->
+  30319 (600) -> 28545 (1200). Products by frame 1200:
+  SALT 1609, CO2 467, SO2 430, SILV 291, GEL 128,
+  BRIN 109, SLCN 82, CNCR 66, GAS 46, MGOX 39,
+  MNDX 33, WATR 29, BASE 22, H2 5, ALOX 4, VERM 1
+  (MGLS solidifies below 1473 K, so GLAS-side product
+  is not counted as MGLS at frame 1200). Screenshot `screenshot-v35-600.png`.
+- **Micro scenes** (`run-v35-micro/`, `run-v35-micro2/`,
+  frame 300, "done"): micro1
+  (PROP+LO2, KCLO+DMND, BLEA+SPNG, OZON+VINE,
+  CITR+STNE, CACL+FOG, CALH+CAUS, FLUO+NBLE):
+  CO2 0 -> 153, WTRV 0 -> 424, SALT 2 -> 395,
+  DYST 3 -> 115, BRIN 0 -> 203, GYPS 2 -> 106,
+  GAS 0 -> 82. micro2 (CH4+PLSM, SODM+DEUT,
+  KOH+BANG, BLEA+PLEX, PERM+MWAX, KOH+CLST,
+  CALH+CLST, KOH+SNOW, ZEOL+SMKE, HFAC+INSL):
+  BASE 5 -> 730, SALT 0 -> 592, MNDX 0 -> 168,
+  CNCR 0 -> 108, WATR 0 -> 287, DYST 1 -> 61,
+  BRIN 0 -> 16, GAS 1 -> 52, H2 10 -> 25.
+  micro3 (CHLO+SAWD, NO2+PLNT, KOH+DRIC,
+  IODN+MERC, high-contact layout): CELL 1 -> 938,
+  DYST 0 -> 113, VERM 178 -> 819, BRIN 0 -> 106,
+  POTA 8 at frame 1 (none seeded; partly consumed
+  again by frame 300).
+
+### 35.4 Totals after v0.35
+
+256 new elements (unchanged; IDs frozen at 451) and
+1813 new reactions (1767 + 46). Known limits from
+§7.5 otherwise stand; colourless gases/liquids keep
+faint visibility tints, and SALT/BRIN/GAS/DYST/GEL/
+VERM/CNCR remain the soluble-salt/solution/volatile-
+fluoride/dead-residue/emulsion/scarlet-HgI2/clinker
+proxies for the new cross reactions.
+
+## Round 36 — real-world colours pass 3 + 46 cross reactions, no new elements (v0.36)
+
+Direction unchanged: element IDs frozen at 451, no new
+elements this round. Full colour table in
+[COLOURS.md](sandbox://workspace/tpt-realistic/COLOURS.md).
+
+### 36.1 Colours (91 elements recoloured + 9 graphics functions)
+
+Pass 3 found coverage essentially complete for
+clearly-wrong colours (remaining saturated elements are
+fictional/electronics coding, pigments, or genuinely
+saturated substances), so it fixed the last wrong
+values (POLO olive -> silvery-grey, LIFP light olive ->
+dark grey-green, ADEN/GUAN/CYST/TRYP/MALT cream/tan ->
+white) and distinguishability conflicts among
+co-occurring elements: identical PYRT/CHAL, RESN/BRAS,
+ANTM/INDI/NICK/CADM and MERC/TITN/SOLD/ZIRC silver
+clusters, LEAD/SLCN, GRPH/GUNP, KCLO/ANIT, NH4C/POTA,
+UREA/SODA, TIOX/ZNOX/BORC, STEA/STAR, PALA/CELL,
+ETRD/INST, colourless ACET/ETOH/MTOH liquids and the
+faint-tint gas cluster (AMMO/SO2/ETHN/PRPE/PROP/BUTN/
+N2OX/CMON/H2/O2/CH4/WTRV spread by hue/lightness),
+plus white-powder cluster spread by warmth/lightness
+only. Graphics functions: BASE saturated-blue override
+(#334CD8 family) -> pale caustic tints, ACID
+concentration brightening softened, GEL viscosity
+orange->blue softened to cream->grey-blue, SMKE/POLO
+graphics greys aligned to Colour, LITH flame orange ->
+crimson, PLNT/VINE scorch magenta -> brown and frost
+cyan -> white, WOOD frost blue -> white. Deliberate
+deviations kept: fictional/electronics coding,
+PSCN/NSCN doping coding, NBLE discharge orange, RUBR
+vulcanised black, GEL viscosity coding, Renderer
+data-visualisation colour modes, faint tints on
+colourless substances. Palette before/after:
+`palette-v36-before.png` / `palette-v36-after.png`
+(same 48-block scene, v0.35 vs v0.36 binary, not
+pushed); 184,892 of 235,008 pixels differ.
+
+### 36.2 Cross reactions (46 new, original x fork + fork-fork)
+
+Audit first: fork files reference WATR/ACID/BASE/O2/
+CO2/SALT heavily, while RBDM/NITR/PLEX/DUST/GUNP/
+METL/BRCK/ROCK/IGNT/POLO/SLCN/PTNM/GOLD/MERC/LITH/
+LO2/SNOW/ICEI/FOG/GEL/SOAP/SEED/VINE/WAX/SPNG/DEUT
+etc. were barely touched. 46 chemically real reactions
+target those, each a bounded neighbour scan in the fork
+host with a `//@` line: snow/ice chemistry
+(SODM/ETOH/HSO4/CAO + SNOW, GLYC antifreeze + ICEI),
+halogens + RBDM/METL/GOLD/MERC, oxidiser + fuel
+(PERM+GUNP, KCLO+DUST/IGNT, HPOX+DUST), HNO3 + DUST/
+COAL/POLO, KOH + WOOD (440-600 K kraft pulping, below
+633 K melt)/NITR/SPNG/SLCN/ROCK (alkali-silica gel),
+ACET dissolving PLEX binder, SULF + METL (hot)/SILV
+tarnish/LITH, HFAC etching BRCK/ROCK, SODC flux
+remelting BGLA (>1000 K), PERM + COAL, PINN dissolving
+WAX, HPOX + YEST, MAPH + VINE, KNO3 + SEED priming,
+CACL + SOAP scum, BORX + GEL slime (PSTE product;
+PSTS reverts to PSTE at ambient pressure, caught in
+testing), AGIO cloud-seeding FOG to SNOW, ZEOL
+desiccant FOG, CACA + DEUT, platinum catalysis
+(HPOX + PTNM, CMON + PTNM >450 K), CH4 + LO2 rocket
+pair, and fork-fork ASCO + PERM/PDIC redox, CUSO +
+GLUC Fehling test (>340 K), WOOL + PERM. Temperature
+gates checked against host phase transitions (KOH
+440-600 K below 633 K, SODC 1000 K with no transition,
+SULF 500 K, CMON 450 K, CUSO 340 K); no orphans or
+dead branches, products are existing elements/proxies
+only (SALT halides, SOOT Ag2S, FERO Cu2O, GEL
+chromium(III)/silicate, DYST residues).
+
+### 36.3 Build + headless tests (v0.36)
+
+- **Build:** Meson `-Dstatic=prebuilt`, `ninja -j1
+  powder`: pristine v0.35 tree **682/682, exit 0**
+  (first run interrupted by a service restart at
+  ~287/682; resumed run 316/316 in 9m27s; binary
+  147 MB, for the palette-before shot); incremental
+  rebuild after colour/reaction edits: **120/120,
+  exit 0, 3m33s**; one-file product fix rebuild 3/3.
+  Element file count unchanged at 451, meson element
+  list untouched.
+- **Palette scene** (`run-v36-palette/`, Xvfb): 48
+  blocks, screenshot at frame 3 with the v0.35 binary
+  (`palette-v36-before.png`) and the v0.36 binary
+  (`palette-v36-after.png`); 184,892 of 235,008
+  pixels differ.
+- **Cross-reaction scene** (`run-v36-new/`, Xvfb): 28
+  host+partner block pairs, frame 1200, "done", no
+  crash; totals 40176 -> 25092 (600) -> 20035 (1200).
+  Products by frame 1200: SALT 2440, NO2 668, BASE
+  453, CO2 425, BRIN 403, DYST 502, O2 262, GAS 93,
+  WATR 68, KNO3 59, WTRV 59, GEL 44 (MGLS solidifies
+  to GLAS, CALH/CELL/POTA verified in micro3).
+  Screenshot `screenshot-v36-600.png`.
+- **Micro scenes** (frame 300, "done"): micro1
+  (PERM+GUNP, KCLO+DUST, HPOX+DUST, SULF+SILV,
+  HNO3+COAL, MAPH+VINE, KNO3+SEED, CMON+PTNM,
+  BROM+GOLD, SULF+LITH, HNO3+POLO, CH4+LO2):
+  FIRE 0 -> 371, SOOT 2 -> 100, NO2 1 -> 172,
+  CO2 1 -> 112, PLNT 93 -> 400, SALT 2 -> 203.
+  micro2 (KCLO+IGNT, KOH+ROCK, ASCO+PERM, CUSO+GLUC,
+  ASCO+PDIC, WOOL+PERM): GEL 3 -> 276, DYST 2 -> 531,
+  MNDX 1 -> 270, FERO 0 -> 23, SALT 1 -> 9.
+  micro3 (KOH+WOOD, BORX+GEL, CAO+SNOW, GLYC+ICEI,
+  SODC+BGLA, ETOH+SNOW): CELL 0 -> 6, POTA 0 -> 32,
+  PSTE 2 -> 65, GLAS 0 -> 21 (MGLS solidified),
+  WTRV 0 -> 11.
+
+### 36.4 Totals after v0.36
+
+256 new elements (unchanged; IDs frozen at 451) and
+1859 new reactions (1813 + 46). Known limits from
+§7.5 otherwise stand; colourless gases/liquids keep
+faint visibility tints, and SALT/SOOT/FERO/GEL/DYST/
+PSTE remain the halide/silver-sulfide/copper(I)-oxide/
+chromium(III)-silicate/residue/slime proxies for the
+new cross reactions.

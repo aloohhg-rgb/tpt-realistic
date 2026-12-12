@@ -30,7 +30,7 @@ void Element::Element_MAGT()
 {
 	Identifier = "DEFAULT_PT_MAGT";
 	Name = "MAGT";
-	Colour = 0x2A2A2E_rgb;
+	Colour = 0x35383E_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_POWDERS;
 	Enabled = 1;

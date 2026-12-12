@@ -11,7 +11,7 @@ void Element::Element_PLNT()
 {
 	Identifier = "DEFAULT_PT_PLNT";
 	Name = "PLNT";
-	Colour = 0x0CAC00_rgb;
+	Colour = 0x3E8E2F_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_SOLIDS;
 	Enabled = 1;
@@ -427,7 +427,7 @@ constexpr std::array<std::array<int, 3>, 8> leafColor = {{
     {{ 128, 206, 196 }}, // Cyan / light blue
     {{ 127, 255, 0   }}, // Bright green
     {{ 0,   74,  178 }}, // Blue
-    {{ 12,  172, 0   }}  // Usual PLNT green
+    {{ 62,  142, 47  }}  // Usual PLNT green
 }};
 
 static int graphics(GRAPHICS_FUNC_ARGS)
@@ -437,14 +437,15 @@ static int graphics(GRAPHICS_FUNC_ARGS)
 		float maxtemp = std::max((float)cpart->tmp2, cpart->temp);
 		if (maxtemp > 300)
 		{
-			*colr += (int)restrict_flt((maxtemp-300)/5,0,58);
+			*colr += (int)restrict_flt((maxtemp-300)/8,0,36);
 			*colg -= (int)restrict_flt((maxtemp-300)/2,0,102);
-			*colb += (int)restrict_flt((maxtemp-300)/5,0,70);
+			*colb -= (int)restrict_flt((maxtemp-300)/8,0,36);
 		}
 		if (maxtemp < 273)
 		{
-			*colg += (int)restrict_flt((273-maxtemp)/4,0,255);
-			*colb += (int)restrict_flt((273-maxtemp)/1.5,0,255);
+			*colr += (int)restrict_flt((273-maxtemp)/2,0,160);
+			*colg += (int)restrict_flt((273-maxtemp)/2,0,160);
+			*colb += (int)restrict_flt((273-maxtemp)/1.5,0,180);
 		}
 	}
 	else

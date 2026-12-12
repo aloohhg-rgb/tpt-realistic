@@ -30,7 +30,7 @@ void Element::Element_CADM()
 {
 	Identifier = "DEFAULT_PT_CADM";
 	Name = "CADM";
-	Colour = 0xC0C8CC_rgb;
+	Colour = 0xBCC8D4_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_SOLIDS;
 	Enabled = 1;

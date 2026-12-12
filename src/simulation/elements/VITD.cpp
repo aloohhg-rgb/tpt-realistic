@@ -22,7 +22,7 @@ void Element::Element_VITD()
 {
 	Identifier = "DEFAULT_PT_VITD";
 	Name = "VITD";
-	Colour = 0xF6E8B0_rgb;
+	Colour = 0xF4EFE0_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_POWDERS;
 	Enabled = 1;

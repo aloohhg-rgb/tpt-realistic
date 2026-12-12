@@ -23,7 +23,7 @@ void Element::Element_THYM()
 {
 	Identifier = "DEFAULT_PT_THYM";
 	Name = "THYM";
-	Colour = 0xEDE6D0_rgb;
+	Colour = 0xEFE3C8_rgb;
 	MenuVisible = 1;
 	MenuSection = SC_POWDERS;
 	Enabled = 1;
