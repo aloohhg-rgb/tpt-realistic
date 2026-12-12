@@ -968,3 +968,24 @@ any push, because the syntax check stubs jsoncpp.
   frame 300, no crash. Render-bound as always;
   particle totals are not frame times. **No speedup
   or slowdown is measured or claimed** for v0.24.
+
+## v0.25 — lipid neighbour scans only; no measurement claimed
+
+- Build: 619/619 targets, exit 0, 14m29s, binary
+  58 MB (Meson, ninja -j1, `-Dstatic=prebuilt`
+  reusing the v0.17 workaround; /tmp/luapc present).
+- New per-frame costs: the 8 new elements' updates
+  are per-particle neighbour scans with `rng.chance`
+  gates, same shape as v0.2–v0.24 (self-decomposition
+  spawn tries at most 4 neighbour cells, only on a
+  decomposition event); formation adds one branch
+  each inside the existing FATT/ETOH/LACT/WOOL scans
+  and changes only product types in two FATT
+  branches; 8 new `PropsForType` rows are read once
+  when the pair cache is built. No new O(n^2) scan
+  or allocation.
+- Xvfb new-elements scene reached frame 1200
+  (totals 28498 -> 20201) and both micro scenes
+  frame 300, no crash. Render-bound as always;
+  particle totals are not frame times. **No speedup
+  or slowdown is measured or claimed** for v0.25.

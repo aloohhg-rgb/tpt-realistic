@@ -138,6 +138,14 @@ static int update(UPDATE_FUNC_ARGS)
 					sim->part_change_type(ID(r),x+rx,y+ry,PT_WATR);
 					return 0;
 				}
+				// LACT + FATT -> CHOL + BRIN (milk-fat cholesterol extraction, v0.25; LACT is milk-solids proxy)
+				else if (rt==PT_FATT && sim->rng.chance(1, 500))
+				{
+					//@ LACT + FATT -> CHOL + BRIN (milk-fat cholesterol extraction)
+					sim->part_change_type(i,x,y,PT_CHOL);
+					sim->part_change_type(ID(r),x+rx,y+ry,PT_BRIN);
+					return 0;
+				}
 				// LACT + HSO4 -> SOOT + SO2 (concentrated-acid charring)
 				else if (rt==PT_HSO4 && sim->rng.chance(1, 50))
 				{

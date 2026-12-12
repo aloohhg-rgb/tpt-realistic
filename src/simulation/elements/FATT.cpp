@@ -20,11 +20,11 @@
 //     1/100 above 550 K)
 //     FATT + BASE -> SOAP + GLYC (saponification;
 //     1/50 above 320 K)
-//     FATT + WTRV -> GLYC + OIL (steam fat-
+//     FATT + WTRV -> GLYC + OLEA (steam fat-
 //     splitting; 1/100 above 450 K — OIL boils at
 //     333 K, so the fatty-acid proxy flashes to
 //     GAS onward at this temperature)
-//     FATT + ACID -> GLYC + OIL (acid hydrolysis,
+//     FATT + ACID -> GLYC + PALA (acid hydrolysis,
 //     slower; 1/200 above 400 K)
 //     FATT + O2 -> CO2 + WTRV (grease fire; 1/50
 //     above 500 K)
@@ -123,20 +123,20 @@ static int update(UPDATE_FUNC_ARGS)
 					sim->part_change_type(ID(r),x+rx,y+ry,PT_GLYC);
 					return 0;
 				}
-				// FATT + WTRV -> GLYC + OIL (steam fat-splitting)
+				// FATT + WTRV -> GLYC + OLEA (steam fat-splitting)
 				else if (rt==PT_WTRV && parts[i].temp > 450.15f && sim->rng.chance(1, 100))
 				{
-					//@ FATT + WTRV -> GLYC + OIL (steam fat-splitting)
+					//@ FATT + WTRV -> GLYC + OLEA (steam fat-splitting)
 					sim->part_change_type(i,x,y,PT_GLYC);
 					sim->part_change_type(ID(r),x+rx,y+ry,PT_OIL);
 					return 0;
 				}
-				// FATT + ACID -> GLYC + OIL (acid hydrolysis)
+				// FATT + ACID -> GLYC + PALA (acid hydrolysis, v0.25 saturated fraction)
 				else if (rt==PT_ACID && parts[i].temp > 400.15f && sim->rng.chance(1, 200))
 				{
-					//@ FATT + ACID -> GLYC + OIL (acid hydrolysis)
+					//@ FATT + ACID -> GLYC + PALA (acid hydrolysis)
 					sim->part_change_type(i,x,y,PT_GLYC);
-					sim->part_change_type(ID(r),x+rx,y+ry,PT_OIL);
+					sim->part_change_type(ID(r),x+rx,y+ry,PT_PALA);
 					return 0;
 				}
 				// FATT + O2 -> CO2 + WTRV (grease fire)
@@ -161,6 +161,14 @@ static int update(UPDATE_FUNC_ARGS)
 					//@ FATT + ETOH -> OIL + GLYC (biodiesel transesterification)
 					sim->part_change_type(i,x,y,PT_OIL);
 					sim->part_change_type(ID(r),x+rx,y+ry,PT_GLYC);
+					return 0;
+				}
+				// FATT + PLNT -> LINO + SAWD (seed-oil pressing, v0.25)
+				else if (rt==PT_PLNT && sim->rng.chance(1, 500))
+				{
+					//@ FATT + PLNT -> LINO + SAWD (seed-oil pressing)
+					sim->part_change_type(i,x,y,PT_LINO);
+					sim->part_change_type(ID(r),x+rx,y+ry,PT_SAWD);
 					return 0;
 				}
 			}

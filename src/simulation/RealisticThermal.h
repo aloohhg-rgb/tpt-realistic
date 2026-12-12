@@ -398,6 +398,16 @@ inline const ThermalProps *PropsForType(int type)
 		{ PT_AGAR, { 1500.0f, 1400.0f,  0.1f,  kNoTransitionC, kNoTransitionC } }, // agar
 		{ PT_CAFF, { 1230.0f, 1200.0f,  0.15f, kNoTransitionC, kNoTransitionC } }, // caffeine
 		{ PT_CASE, { 1300.0f, 1500.0f,  0.1f,  kNoTransitionC, kNoTransitionC } }, // casein
+		// v0.25 lipid elements (CRC/lipid references, 2-3 s.f.;
+		// powder-effective k for the solid fatty acids/waxes).
+		{ PT_OLEA, {  895.0f, 2000.0f,  0.17f, kNoTransitionC, kNoTransitionC } }, // oleic acid
+		{ PT_STEA, {  940.0f, 2100.0f,  0.15f, kNoTransitionC, kNoTransitionC } }, // stearic acid
+		{ PT_LINO, {  900.0f, 2000.0f,  0.17f, kNoTransitionC, kNoTransitionC } }, // linoleic acid
+		{ PT_PALA, {  850.0f, 2100.0f,  0.15f, kNoTransitionC, kNoTransitionC } }, // palmitic acid
+		{ PT_LECI, { 1030.0f, 1900.0f,  0.15f, kNoTransitionC, kNoTransitionC } }, // lecithin
+		{ PT_CHOL, { 1050.0f, 1800.0f,  0.15f, kNoTransitionC, kNoTransitionC } }, // cholesterol
+		{ PT_BWAX, {  960.0f, 2400.0f,  0.1f,  kNoTransitionC, kNoTransitionC } }, // beeswax
+		{ PT_LANO, {  940.0f, 2000.0f,  0.17f, kNoTransitionC, kNoTransitionC } }, // lanolin
 		// NOT in the table (deliberate): FIRE / PLSM / SMKE / EXOT.
 		// Their vanilla HeatConduct (88 / 5 / 88 / 250) makes the
 		// fallback give them metal-like k, which is wrong for a gas

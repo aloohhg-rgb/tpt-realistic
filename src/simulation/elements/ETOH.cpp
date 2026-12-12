@@ -118,6 +118,15 @@ static int update(UPDATE_FUNC_ARGS)
 				sim->part_change_type(ID(r),x+rx,y+ry,PT_SAWD);
 				return 0;
 			}
+			// v0.25: solvent extraction of lecithin from
+			// soy seed; residue is sawdust (seed meal).
+			else if (TYP(r)==PT_SEED && sim->rng.chance(1, 500))
+			{
+				//@ ETOH + SEED -> LECI + SAWD (lecithin solvent extraction)
+				sim->part_change_type(i,x,y,PT_LECI);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_SAWD);
+				return 0;
+			}
 			// Dye extraction: ethanol draws madder dye out
 			// of plant material (root proxy); the plant is
 			// kept, the ethanol parcel becomes the dye.

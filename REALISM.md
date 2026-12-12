@@ -3859,3 +3859,86 @@ otherwise stand; syrup/gel/caramel are BRIN/GEL/SOOT
 proxies, LACT doubles as milk solids for curdling,
 agar hysteresis and enzymatic sucrose synthesis are
 compressed, and no taste/sweetness model exists.
+
+## Round 25 — 8 new elements, 70 reactions, lipids + saturation ladder (v0.25)
+
+Full table, equations, sources, proxies, dead-gate
+check and test numbers in
+[REALISM-elements-v25.md](sandbox://workspace/tpt-realistic/REALISM-elements-v25.md).
+
+### 25.1 New elements (8, IDs 380–387) and reactions (70)
+
+| ID | Element | Type | Key real properties |
+|----|---------|------|---------------------|
+| 380 | OLEA — oleic acid | liquid | monounsaturated, non-drying, hydrogenates to STEA |
+| 381 | STEA — stearic acid | powder | saturated C18, candle/soap stock, no rancidity |
+| 382 | LINO — linoleic acid | liquid | polyunsaturated, drying oil, rancidifies fastest |
+| 383 | PALA — palmitic acid | powder | saturated C16, wax-ester precursor |
+| 384 | LECI — lecithin | powder | phospholipid emulsifier |
+| 385 | CHOL — cholesterol | powder | sterol, unsaponifiable |
+| 386 | BWAX — beeswax | powder | wax esters, balm/polish/candle |
+| 387 | LANO — lanolin | liquid | wool wax, water-absorbing ointment base |
+
+70 reactions (64 in the new elements, 8 each, + 6
+integration in FATT x3/ETOH/LACT/WOOL), all
+temperature gates verified reachable (v0.7 dead-gate
+rule; liquids GAS at 620 K above their 500–550 K
+gates, powders ITH, LINO drying ≤500 K disjoint
+from burning >500 K, FATT steam splitting at
+>450 K forms OLEA below its 550 K self gate).
+
+### 25.2 Saturation/saponification/emulsification ladders (system deepened)
+
+The chain reaches the fat phase. Double-bond count
+is structural: LINO (2) dries in air to a GEL
+linoxyn film and rancidifies fastest (OZON 1/50),
+OLEA (1) is non-drying (OZON 1/200), STEA/PALA (0)
+do neither. Hydrogenation walks LINO -> OLEA ->
+STEA one rung at a time (margarine manufacture),
+liquids becoming solid candle/soap stock. Free
+fatty acids saponify fast (BASE 1/50) and form
+calcium-soap GEL greases (CALC); wax esters
+BWAX/LANO saponify only slowly/hot; CHOL is
+unsaponifiable — BASE does nothing to it.
+Esterification with GLYC rebuilds FATT, ETOH gives
+biodiesel OIL proxy except PALA+ETOH -> BWAX wax
+ester. LECI/LANO emulsify FATT/OIL/WATR to GEL
+instead of separating. Neutral parcels, no pH
+change; thermal table gained the 8 v0.25 rows.
+Reaction-site arithmetic only.
+
+### 25.3 Build + headless tests (v0.25)
+
+- **Build:** Meson `-Dstatic=prebuilt` (v0.17
+  workaround), `ninja -j1 powder`: **619/619, exit
+  0, 14m29s, binary 58 MB**. Runtime IDs OLEA 380
+  … LANO 387.
+- **New-elements scene** (`run-v25-new/`, Xvfb):
+  frame 1200, "done", no crash; totals 28498 ->
+  20991 (600) -> 20201 (1200); all 8 present at
+  frame 1. By frame 1200: OLEA -> 1453, STEA ->
+  1965, LINO -> 689, PALA -> 1975, LECI -> 70,
+  CHOL -> 2040, BWAX -> 2133, LANO -> 2064, SOAP
+  1508, GEL 2008, BRIN 883. Screenshot
+  `screenshot-v25-600.png`. Caveat: rows mix.
+- **Micro scene** (`run-v25-micro/`, frame 300,
+  "done"): decomposition blocks ~1003 each —
+  OLEA 580 K -> 5, STEA 600 K -> 26, LINO -> 23,
+  PALA -> 29, LECI 550 K -> 62, CHOL -> 25, BWAX
+  -> 0, LANO -> 2, GAS 142, SOOT 1002, CO2 1043.
+- **Formation micro scene** (`run-v25-micro2/`,
+  frame 300, "done"): STEA 0 -> 64, LECI 0 -> 5,
+  CHOL 1 -> 94, BWAX 3 -> 23, LANO 0 -> 1, GLYC
+  0 -> 120, SAWD 27; seeded OLEA/LINO/PALA
+  formation masked by consumption.
+
+### 25.4 Totals after v0.25
+
+192 new elements (184 through v0.24 + 8) and 1169
+new reactions (1099 + 70). Known limits from §7.5
+otherwise stand; SOAP/GEL/OIL/ACOH/BRIN are
+fatty-salt/calcium-soap-film-emulsion/biodiesel/
+rancidity-aldehyde/solution proxies, hydrogenation
+catalyst and cetyl alcohol are compressed, and
+STEA/PALA/BWAX stay powder above their melting
+points.
