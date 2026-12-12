@@ -225,5 +225,73 @@ static int update(UPDATE_FUNC_ARGS)
 			}
 		}
 	}
+	// v0.38 cross reaction: Nitric acid attacks concrete, forming soluble calcium nitrate (salt proxy) and carbon dioxide.
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (!rx && !ry) continue;
+			auto r = pmap[y+ry][x+rx];
+			if (!r || TYP(r)!=PT_CNCT) continue;
+			if (sim->rng.chance(1, 100))
+			{
+				//@ HNO3 + CNCT -> SALT + CO2
+				sim->part_change_type(i,x,y,PT_SALT);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_CO2);
+				return 0;
+			}
+		}
+	}
+	// v0.38 cross reaction: Nitric acid oxidises liquid wax, releasing nitrogen dioxide.
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (!rx && !ry) continue;
+			auto r = pmap[y+ry][x+rx];
+			if (!r || TYP(r)!=PT_MWAX) continue;
+			if (sim->rng.chance(1, 120))
+			{
+				//@ HNO3 + MWAX -> NO2 + DYST
+				sim->part_change_type(i,x,y,PT_NO2);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_DYST);
+				return 0;
+			}
+		}
+	}
+	// v0.38 cross reaction: Nitric acid ignites black powder, releasing nitrogen dioxide.
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (!rx && !ry) continue;
+			auto r = pmap[y+ry][x+rx];
+			if (!r || TYP(r)!=PT_GUNP) continue;
+			if (sim->rng.chance(1, 150))
+			{
+				//@ HNO3 + GUNP -> NO2 + FIRE
+				sim->part_change_type(i,x,y,PT_NO2);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_FIRE);
+				return 0;
+			}
+		}
+	}
+	// v0.38 cross reaction: Nitric acid herbicide kills vine growth, releasing nitrogen dioxide.
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (!rx && !ry) continue;
+			auto r = pmap[y+ry][x+rx];
+			if (!r || TYP(r)!=PT_VINE) continue;
+			if (sim->rng.chance(1, 100))
+			{
+				//@ HNO3 + VINE -> NO2 + DYST
+				sim->part_change_type(i,x,y,PT_NO2);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_DYST);
+				return 0;
+			}
+		}
+	}
 	return 0;
 }

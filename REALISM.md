@@ -5072,3 +5072,92 @@ remain the halide/silicate/residue proxies for the
 new cross reactions. Colour audit is now complete:
 passes 1-4 changed 267 elements; remaining exact
 colour duplicates are deliberate coding pairs only.
+
+## Round 38 — cross reactions focus, no new elements (v0.38)
+
+Direction unchanged: element IDs frozen at 451, no new
+elements this round. Colour audit stands complete
+(passes 1-4, 267 elements changed; pass-5 note in
+[COLOURS.md](sandbox://workspace/tpt-realistic/COLOURS.md)
+records no genuine remaining errors and no colour
+changes in v0.38, so no palette screenshots).
+
+### 38.1 Cross reactions (47 new, original x fork + fork-fork)
+
+Audit first (PT_ references from fork files, and
+reverse references from partner files): original
+elements CNCT/BRCK/GOO/INSL/SPNG/PSTE/BANG/CBNW/
+CAUS/RIME/FOG/SMKE/VINE/GOLD/TUNG/TTAN/LO2/IGNT/
+NITR/PLEX/GUNP/MWAX (0-4 fork hosts each) and fork
+elements ANIT/PALL (1 host each) were barely
+touched; several candidates were already implemented
+and dropped (SODM+DEUT, THIO+GOLD, ANIT+OIL,
+N2OX+H2/CH4, PALL+CMON/HPOX, MOLY+O2/FLUO/CHLO,
+PYRT/GALN/SPHA/CHAL roasting, CASS+COAL,
+BAUX+KOH/HSO4, SILK/LETH+BLEA, CACA+HSO4,
+ANTM/BISM/STRN/SELN halogenation, PROP/BUTN+CHLO,
+PENT+OZON). 47 chemically real reactions target the
+gaps, each a bounded neighbour scan in the fork host
+with a `//@` line: concrete/brick/insulator attack
+(HSO4/HNO3/KOH/CACL + CNCT, HSO4 + BRCK, KOH/SODC +
+INSL), goo/sponge/paste oxidation and dissolution
+(PERM/OZON + GOO, PERM/HPOX/ACET + SPNG, PERM +
+PSTE), explosive/fuel desensitisation and ignition
+(SODC + BANG, PERM/KCLO/ETOH + NITR, HPOX + IGNT,
+KCLO/HNO3 + MWAX, HNO3 + GUNP, HSO4/KCLO + PLEX),
+liquid-oxygen pairs (ALUM/MAGN/BUTN/BENZ/H2S + LO2),
+carbonated-water and caustic-gas neutralisation
+(CALH/KOH/SODC + CBNW, AMMO/KOH/SODC + CAUS),
+frost/fog/smoke/vine (CACL/CAO + RIME, HSO4 + FOG
+hygroscopic absorption with acid remaining, OZON +
+SMKE, CAO + SMKE flue-gas scrubbing, HNO3/KNO3 +
+VINE), volatile halide formation and gold leaching
+(FLUO + TUNG -> WF6 gas proxy, CHLO + TTAN -> TiCl4
+gas proxy, IODN + GOLD), ANFO (ANIT + DESL hot) and
+catalysis (AMMO + PTNM Ostwald >800 K, H2 + PALL,
+catalyst remains). Temperature gates checked against
+host phase transitions (KOH 500-620 K below 633 K
+melt, SODC >1100 K with no transition, ANIT >500 K
+following the ANIT+OIL precedent, AMMO >800 K with
+no transition); no orphans or dead branches, products
+are existing elements/proxies only (SALT halides/
+nitrates/bicarbonate, GEL silicate, GAS volatile
+halides, DYST residues).
+
+### 38.2 Build + headless tests (v0.38)
+
+- **Build:** Meson `-Dstatic=prebuilt` (`/tmp/luapc`
+  present, meson/ninja from ~/.local/bin, PYTHONPATH
+  user site-packages), `ninja -j1 powder`:
+  **682/682, exit 0, 17m39s**, binary 147 MB.
+  Element file count unchanged at 451, meson element
+  list untouched. `build/` removed after testing.
+- **Cross-reaction scene** (`run-v38-new/`, Xvfb): 28
+  host+partner block pairs, frame 1200, "done", no
+  crash; totals 40599 -> 26719 (600) -> 26442 (1200).
+  Products by frame 1200: SALT 2999, NO2 1761, CO2
+  776, DYST 309, MNDX 279, GYPS 182, BRIN 72, CALC
+  46, GAS 36, WATR 31, FIRE 5, DSTW 4. Screenshot
+  `screenshot-v38-600.png` (not pushed).
+- **Micro scenes** (frame 300, "done"): micro
+  (KOH+CNCT/INSL, SODC+INSL, ANIT+DESL, AMMO+PTNM,
+  ALUM/MAGN/BUTN/BENZ/H2S+LO2, HSO4+FOG, OZON+SMKE):
+  GEL 0 -> 56, GLAS 0 -> 43 (MGLS solidified), SALT
+  0 -> 918, CO2 5 -> 775, WTRV 0 -> 785, SO2 3 ->
+  205, DSTW 0 -> 32, O2 89 -> 2131, MGOX 1 -> 7
+  (NO2 from AMMO+PTNM not observed in-scene; gas
+  dispersion). micro2 (CAO+SMKE, HNO3/KNO3+VINE,
+  FLUO+TUNG, CHLO+TTAN, IODN+GOLD, H2+PALL): GYPS
+  0 -> 15, DYST 3 -> 74, POTA 1 -> 10, PLNT 135 ->
+  1663, SALT 7 -> 170, GAS 4 -> 77, WATR 1 -> 68.
+
+### 38.3 Totals after v0.38
+
+256 new elements (unchanged; IDs frozen at 451) and
+1948 new reactions (1901 + 47). Known limits from
+§7.5 otherwise stand; SALT/GEL/GAS/DYST remain the
+halide-nitrate-bicarbonate/silicate/volatile-halide/
+residue proxies for the new cross reactions. Colour
+audit is complete: passes 1-4 changed 267 elements,
+pass 5 (v0.38) found no genuine remaining errors and
+changed nothing.

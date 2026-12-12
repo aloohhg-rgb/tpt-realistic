@@ -174,5 +174,21 @@ static int update(UPDATE_FUNC_ARGS)
 			}
 		}
 	}
+	// v0.38 cross reaction: Palladium catalyses hydrogen oxidation to water; palladium remains.
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (!rx && !ry) continue;
+			auto r = pmap[y+ry][x+rx];
+			if (!r || TYP(r)!=PT_PALL) continue;
+			if (sim->rng.chance(1, 60))
+			{
+				//@ H2 + PALL -> WATR + PALL
+				sim->part_change_type(i,x,y,PT_WATR);
+				return 0;
+			}
+		}
+	}
 	return 0;
 }

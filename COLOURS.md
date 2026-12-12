@@ -453,3 +453,16 @@ Palette screenshots: `palette-v37-before.png` /
 same 48-block scene (`run-v37-palette/autorun.lua`)
 rendered with the v0.36 binary before the pass-4
 changes and with the v0.37 binary after.
+
+## Pass 5 note (v0.38) — audit stands complete, no changes
+
+Round 38 re-checked for genuine remaining colour
+errors after passes 1-4 (267 elements changed) and
+found none: remaining saturated elements are
+fictional/electronics coding, pigments, flame/
+discharge colours, or genuinely saturated
+substances, and remaining exact duplicates are
+deliberate coding pairs. No element colours or
+graphics functions were changed in v0.38, so no
+palette before/after screenshots were taken this
+round. The colour audit stands complete.

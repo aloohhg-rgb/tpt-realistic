@@ -209,5 +209,22 @@ static int update(UPDATE_FUNC_ARGS)
 			}
 		}
 	}
+	// v0.38 cross reaction: Aluminium burns in liquid oxygen to alumina (rocket/explosive pair).
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (!rx && !ry) continue;
+			auto r = pmap[y+ry][x+rx];
+			if (!r || TYP(r)!=PT_LO2) continue;
+			if (sim->rng.chance(1, 60))
+			{
+				//@ ALUM + LO2 -> ALOX + FIRE
+				sim->part_change_type(i,x,y,PT_ALOX);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_FIRE);
+				return 0;
+			}
+		}
+	}
 	return 0;
 }

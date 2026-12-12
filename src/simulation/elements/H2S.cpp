@@ -160,5 +160,22 @@ static int update(UPDATE_FUNC_ARGS)
 			}
 		}
 	}
+	// v0.38 cross reaction: Hydrogen sulfide burns in liquid oxygen to sulfur dioxide and steam.
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (!rx && !ry) continue;
+			auto r = pmap[y+ry][x+rx];
+			if (!r || TYP(r)!=PT_LO2) continue;
+			if (sim->rng.chance(1, 40))
+			{
+				//@ H2S + LO2 -> SO2 + WTRV
+				sim->part_change_type(i,x,y,PT_SO2);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_WTRV);
+				return 0;
+			}
+		}
+	}
 	return 0;
 }

@@ -140,5 +140,38 @@ static int update(UPDATE_FUNC_ARGS)
 			}
 		}
 	}
+	// v0.38 cross reaction: Ammonia neutralises caustic (acidic) gas to salt and water.
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (!rx && !ry) continue;
+			auto r = pmap[y+ry][x+rx];
+			if (!r || TYP(r)!=PT_CAUS) continue;
+			if (sim->rng.chance(1, 50))
+			{
+				//@ AMMO + CAUS -> SALT + WATR
+				sim->part_change_type(i,x,y,PT_SALT);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_WATR);
+				return 0;
+			}
+		}
+	}
+	// v0.38 cross reaction: Platinum catalyses ammonia oxidation (Ostwald process) to nitrogen dioxide; platinum remains.
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (!rx && !ry) continue;
+			auto r = pmap[y+ry][x+rx];
+			if (!r || TYP(r)!=PT_PTNM) continue;
+			if (parts[i].temp > 800.0f && sim->rng.chance(1, 60))
+			{
+				//@ AMMO + PTNM -> NO2 + PTNM
+				sim->part_change_type(i,x,y,PT_NO2);
+				return 0;
+			}
+		}
+	}
 	return 0;
 }

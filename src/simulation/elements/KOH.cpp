@@ -390,5 +390,73 @@ static int update(UPDATE_FUNC_ARGS)
 			}
 		}
 	}
+	// v0.38 cross reaction: Hot caustic potash drives alkali-silica reaction in concrete, forming silicate gel.
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (!rx && !ry) continue;
+			auto r = pmap[y+ry][x+rx];
+			if (!r || TYP(r)!=PT_CNCT) continue;
+			if (parts[i].temp > 500.0f && parts[i].temp < 620.0f && sim->rng.chance(1, 100))
+			{
+				//@ KOH + CNCT -> GEL + DYST
+				sim->part_change_type(i,x,y,PT_GEL);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_DYST);
+				return 0;
+			}
+		}
+	}
+	// v0.38 cross reaction: Hot caustic potash dissolves glass-fibre insulation to potassium silicate gel.
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (!rx && !ry) continue;
+			auto r = pmap[y+ry][x+rx];
+			if (!r || TYP(r)!=PT_INSL) continue;
+			if (parts[i].temp > 500.0f && parts[i].temp < 620.0f && sim->rng.chance(1, 100))
+			{
+				//@ KOH + INSL -> GEL + WATR
+				sim->part_change_type(i,x,y,PT_GEL);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_WATR);
+				return 0;
+			}
+		}
+	}
+	// v0.38 cross reaction: Caustic potash absorbs carbonated water to potassium carbonate (potash).
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (!rx && !ry) continue;
+			auto r = pmap[y+ry][x+rx];
+			if (!r || TYP(r)!=PT_CBNW) continue;
+			if (sim->rng.chance(1, 60))
+			{
+				//@ KOH + CBNW -> POTA + WATR
+				sim->part_change_type(i,x,y,PT_POTA);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_WATR);
+				return 0;
+			}
+		}
+	}
+	// v0.38 cross reaction: Caustic potash neutralises caustic (acidic) gas to potash and water.
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (!rx && !ry) continue;
+			auto r = pmap[y+ry][x+rx];
+			if (!r || TYP(r)!=PT_CAUS) continue;
+			if (sim->rng.chance(1, 50))
+			{
+				//@ KOH + CAUS -> POTA + WATR
+				sim->part_change_type(i,x,y,PT_POTA);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_WATR);
+				return 0;
+			}
+		}
+	}
 	return 0;
 }

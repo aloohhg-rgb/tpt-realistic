@@ -270,5 +270,73 @@ static int update(UPDATE_FUNC_ARGS)
 			}
 		}
 	}
+	// v0.38 cross reaction: Soda flux remelts silicate insulation to molten glass at furnace heat.
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (!rx && !ry) continue;
+			auto r = pmap[y+ry][x+rx];
+			if (!r || TYP(r)!=PT_INSL) continue;
+			if (parts[i].temp > 1100.0f && sim->rng.chance(1, 80))
+			{
+				//@ SODC + INSL -> MGLS + MGLS
+				sim->part_change_type(i,x,y,PT_MGLS);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_MGLS);
+				return 0;
+			}
+		}
+	}
+	// v0.38 cross reaction: Soda ash alkaline hydrolysis degrades TNT to salt and residue (pink-water chemistry).
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (!rx && !ry) continue;
+			auto r = pmap[y+ry][x+rx];
+			if (!r || TYP(r)!=PT_BANG) continue;
+			if (sim->rng.chance(1, 100))
+			{
+				//@ SODC + BANG -> SALT + DYST
+				sim->part_change_type(i,x,y,PT_SALT);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_DYST);
+				return 0;
+			}
+		}
+	}
+	// v0.38 cross reaction: Soda ash in carbonated water forms sodium bicarbonate (salt proxy).
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (!rx && !ry) continue;
+			auto r = pmap[y+ry][x+rx];
+			if (!r || TYP(r)!=PT_CBNW) continue;
+			if (sim->rng.chance(1, 80))
+			{
+				//@ SODC + CBNW -> SALT + WATR
+				sim->part_change_type(i,x,y,PT_SALT);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_WATR);
+				return 0;
+			}
+		}
+	}
+	// v0.38 cross reaction: Soda ash neutralises caustic (acidic) gas, fizzing carbon dioxide.
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (!rx && !ry) continue;
+			auto r = pmap[y+ry][x+rx];
+			if (!r || TYP(r)!=PT_CAUS) continue;
+			if (sim->rng.chance(1, 60))
+			{
+				//@ SODC + CAUS -> SALT + CO2
+				sim->part_change_type(i,x,y,PT_SALT);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_CO2);
+				return 0;
+			}
+		}
+	}
 	return 0;
 }

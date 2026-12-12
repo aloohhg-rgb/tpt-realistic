@@ -260,5 +260,72 @@ static int update(UPDATE_FUNC_ARGS)
 			}
 		}
 	}
+	// v0.38 cross reaction: Sulfuric acid sulfate-attacks concrete, forming gypsum and releasing carbon dioxide.
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (!rx && !ry) continue;
+			auto r = pmap[y+ry][x+rx];
+			if (!r || TYP(r)!=PT_CNCT) continue;
+			if (sim->rng.chance(1, 100))
+			{
+				//@ HSO4 + CNCT -> GYPS + CO2
+				sim->part_change_type(i,x,y,PT_GYPS);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_CO2);
+				return 0;
+			}
+		}
+	}
+	// v0.38 cross reaction: Sulfuric acid attacks brick mortar joints, forming gypsum efflorescence and residue.
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (!rx && !ry) continue;
+			auto r = pmap[y+ry][x+rx];
+			if (!r || TYP(r)!=PT_BRCK) continue;
+			if (sim->rng.chance(1, 120))
+			{
+				//@ HSO4 + BRCK -> GYPS + DYST
+				sim->part_change_type(i,x,y,PT_GYPS);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_DYST);
+				return 0;
+			}
+		}
+	}
+	// v0.38 cross reaction: Sulfuric acid hydrolyses C-4/RDX explosive, releasing nitrogen oxides.
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (!rx && !ry) continue;
+			auto r = pmap[y+ry][x+rx];
+			if (!r || TYP(r)!=PT_PLEX) continue;
+			if (sim->rng.chance(1, 100))
+			{
+				//@ HSO4 + PLEX -> DYST + NO2
+				sim->part_change_type(i,x,y,PT_DYST);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_NO2);
+				return 0;
+			}
+		}
+	}
+	// v0.38 cross reaction: Hygroscopic sulfuric acid absorbs fog moisture, condensing it to distilled water; acid remains.
+	{
+		for (auto rx = -1; rx <= 1; rx++)
+		for (auto ry = -1; ry <= 1; ry++)
+		{
+			if (!rx && !ry) continue;
+			auto r = pmap[y+ry][x+rx];
+			if (!r || TYP(r)!=PT_FOG) continue;
+			if (sim->rng.chance(1, 80))
+			{
+				//@ HSO4 + FOG -> HSO4 + DSTW
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_DSTW);
+				return 0;
+			}
+		}
+	}
 	return 0;
 }
