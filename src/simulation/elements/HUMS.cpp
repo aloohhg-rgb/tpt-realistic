@@ -157,6 +157,54 @@ static int update(UPDATE_FUNC_ARGS)
 				sim->part_change_type(ID(r),x+rx,y+ry,PT_CO2);
 				return 0;
 			}
+			// v0.28: microbial alanine synthesis; second GLUC branch
+			else if (rt==PT_GLUC && sim->rng.chance(1, 500))
+			{
+				//@ HUMS + GLUC -> ALAN + CO2 (microbial alanine synthesis)
+				sim->part_change_type(i,x,y,PT_ALAN);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_CO2);
+				return 0;
+			}
+			// v0.29: microbial serine synthesis; third GLUC branch
+			else if (rt==PT_GLUC && sim->rng.chance(1, 500))
+			{
+				//@ HUMS + GLUC -> SERI + CO2 (microbial serine synthesis)
+				sim->part_change_type(i,x,y,PT_SERI);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_CO2);
+				return 0;
+			}
+			// v0.30: microbial pyrimidine synthesis; fourth GLUC branch
+			else if (rt==PT_GLUC && sim->rng.chance(1, 200))
+			{
+				//@ HUMS + GLUC -> URAC + CO2 (microbial pyrimidine synthesis)
+				sim->part_change_type(i,x,y,PT_URAC);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_CO2);
+				return 0;
+			}
+			// v0.28: ammonia-fed microbial glutamate fermentation
+			else if (rt==PT_AMMO && sim->rng.chance(1, 200))
+			{
+				//@ HUMS + AMMO -> GLUT + WATR (microbial glutamate fermentation, MSG feedstock)
+				sim->part_change_type(i,x,y,PT_GLUT);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_WATR);
+				return 0;
+			}
+			// v0.29: ammonia-fed microbial arginine fermentation; second AMMO branch
+			else if (rt==PT_AMMO && sim->rng.chance(1, 100))
+			{
+				//@ HUMS + AMMO -> ARGN + WATR (microbial arginine fermentation)
+				sim->part_change_type(i,x,y,PT_ARGN);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_WATR);
+				return 0;
+			}
+			// v0.30: ammonia-fed microbial thymine synthesis; third AMMO branch
+			else if (rt==PT_AMMO && sim->rng.chance(1, 100))
+			{
+				//@ HUMS + AMMO -> THYN + WATR (microbial thymine synthesis)
+				sim->part_change_type(i,x,y,PT_THYN);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_WATR);
+				return 0;
+			}
 			// HUMS + PLNT -> ASH + 2xPLNT (mineralisation feeds plant, sprouts)
 				else if (rt==PT_PLNT && sim->rng.chance(1, 100))
 				{
@@ -178,6 +226,14 @@ static int update(UPDATE_FUNC_ARGS)
 							}
 						}
 					}
+				}
+				// v0.30: plant DNA turnover releases cytosine; second PLNT branch
+				else if (rt==PT_PLNT && sim->rng.chance(1, 200))
+				{
+					//@ HUMS + PLNT -> CYTS + ASH (plant DNA turnover, cytosine release)
+					sim->part_change_type(i,x,y,PT_CYTS);
+					sim->part_change_type(ID(r),x+rx,y+ry,PT_ASH);
+					return 0;
 				}
 			}
 		}

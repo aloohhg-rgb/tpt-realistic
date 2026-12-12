@@ -145,6 +145,22 @@ static int update(UPDATE_FUNC_ARGS)
 					sim->part_change_type(ID(r),x+rx,y+ry,PT_WATR);
 					return 0;
 				}
+				// CHOL + YEST -> TEST + DYST (steroidogenesis proxy to testosterone)
+				else if (rt==PT_YEST && sim->rng.chance(1, 200))
+				{
+					//@ CHOL + YEST -> TEST + DYST (steroidogenesis proxy to testosterone)
+					sim->part_change_type(i,x,y,PT_TEST);
+					sim->part_change_type(ID(r),x+rx,y+ry,PT_DYST);
+					return 0;
+				}
+				// CHOL + YEST -> CORT + DYST (steroidogenesis proxy to cortisol; second YEST branch)
+				else if (rt==PT_YEST && sim->rng.chance(1, 200))
+				{
+					//@ CHOL + YEST -> CORT + DYST (steroidogenesis proxy to cortisol; second YEST branch)
+					sim->part_change_type(i,x,y,PT_CORT);
+					sim->part_change_type(ID(r),x+rx,y+ry,PT_DYST);
+					return 0;
+				}
 			}
 		}
 	}

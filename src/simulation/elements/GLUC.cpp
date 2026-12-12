@@ -120,6 +120,20 @@ static int update(UPDATE_FUNC_ARGS)
 					sim->part_change_type(i,x,y,sim->rng.chance(1, 2) ? PT_ETOH : PT_CO2);
 					return 0;
 				}
+				// v0.30: glycolysis ATP yield proxy; second YEST branch, yeast kept
+				else if (rt==PT_YEST && sim->rng.chance(1, 100))
+				{
+					//@ GLUC + YEST -> ATPS + YEST (glycolysis ATP yield proxy; yeast kept)
+					sim->part_change_type(i,x,y,PT_ATPS);
+					return 0;
+				}
+				// v0.32: glycolysis end product; third YEST branch, yeast kept
+				else if (rt==PT_YEST && sim->rng.chance(1, 200))
+				{
+					//@ GLUC + YEST -> PYRU + YEST (glycolysis to pyruvate proxy; yeast kept)
+					sim->part_change_type(i,x,y,PT_PYRU);
+					return 0;
+				}
 				// Dissolves: GLUC becomes WATR (sugar water,
 				// not SLTW); the water is unchanged.
 				else if ((rt==PT_WATR || rt==PT_DSTW) && sim->rng.chance(1, 100))
@@ -152,6 +166,14 @@ static int update(UPDATE_FUNC_ARGS)
 				{
 					//@ GLUC + HPOX -> CO2 + WATR
 					sim->part_change_type(i,x,y,PT_CO2);
+					sim->part_change_type(ID(r),x+rx,y+ry,PT_WATR);
+					return 0;
+				}
+				// v0.30: oxidative pentose-phosphate proxy; second HPOX branch
+				else if (rt==PT_HPOX && sim->rng.chance(1, 100))
+				{
+					//@ GLUC + HPOX -> RIBO + WATR (oxidative pentose-phosphate proxy)
+					sim->part_change_type(i,x,y,PT_RIBO);
 					sim->part_change_type(ID(r),x+rx,y+ry,PT_WATR);
 					return 0;
 				}

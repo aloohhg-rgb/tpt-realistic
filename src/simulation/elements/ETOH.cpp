@@ -199,6 +199,56 @@ static int update(UPDATE_FUNC_ARGS)
 				sim->part_change_type(ID(r),x+rx,y+ry,PT_DYST);
 				return 0;
 			}
+			// v0.28: yeast-extract histidine extraction;
+			// third YEST branch, rolled after the two above.
+			else if (TYP(r)==PT_YEST && sim->rng.chance(1, 50))
+			{
+				//@ ETOH + YEST -> HIST + DYST (yeast-extract histidine extraction)
+				sim->part_change_type(i,x,y,PT_HIST);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_DYST);
+				return 0;
+			}
+			// v0.29: yeast-extract threonine extraction; fourth YEST branch
+			else if (TYP(r)==PT_YEST && sim->rng.chance(1, 50))
+			{
+				//@ ETOH + YEST -> THRN + DYST (yeast-extract threonine extraction)
+				sim->part_change_type(i,x,y,PT_THRN);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_DYST);
+				return 0;
+			}
+			// v0.30: yeast nucleic-acid adenine extraction; fifth YEST branch
+			else if (TYP(r)==PT_YEST && sim->rng.chance(1, 20))
+			{
+				//@ ETOH + YEST -> ADEN + DYST (yeast nucleic-acid adenine extraction)
+				sim->part_change_type(i,x,y,PT_ADEN);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_DYST);
+				return 0;
+			}
+			// v0.30: yeast nucleic-acid guanine extraction; sixth YEST branch
+			else if (TYP(r)==PT_YEST && sim->rng.chance(1, 20))
+			{
+				//@ ETOH + YEST -> GUAN + DYST (yeast nucleic-acid guanine extraction)
+				sim->part_change_type(i,x,y,PT_GUAN);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_DYST);
+				return 0;
+			}
+			// v0.28: seed-protein tryptophan extraction;
+			// third SEED branch, rolled after lecithin/tocopherol.
+			else if (TYP(r)==PT_SEED && sim->rng.chance(1, 200))
+			{
+				//@ ETOH + SEED -> TRYP + SAWD (seed-protein tryptophan extraction)
+				sim->part_change_type(i,x,y,PT_TRYP);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_SAWD);
+				return 0;
+			}
+			// v0.29: seed-protein phenylalanine extraction; fourth SEED branch
+			else if (TYP(r)==PT_SEED && sim->rng.chance(1, 200))
+			{
+				//@ ETOH + SEED -> PHEN + SAWD (seed-protein phenylalanine extraction)
+				sim->part_change_type(i,x,y,PT_PHEN);
+				sim->part_change_type(ID(r),x+rx,y+ry,PT_SAWD);
+				return 0;
+			}
 			// Soap emulsification, co-solvent role: when
 				// SOAP is adjacent, a neighbouring OIL droplet
 				// is dispersed and carried along with the

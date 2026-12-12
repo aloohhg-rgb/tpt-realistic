@@ -135,6 +135,14 @@ static int update(UPDATE_FUNC_ARGS)
 					sim->part_change_type(ID(r),x+rx,y+ry,PT_WATR);
 					return 0;
 				}
+				// v0.32: aconitase isomerisation, Krebs cycle
+				else if (rt==PT_YEST && sim->rng.chance(1, 100))
+				{
+					//@ CITR + YEST -> ISOC + DYST (aconitase proxy to isocitrate)
+					sim->part_change_type(i,x,y,PT_ISOC);
+					sim->part_change_type(ID(r),x+rx,y+ry,PT_DYST);
+					return 0;
+				}
 			}
 		}
 	}

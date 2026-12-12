@@ -121,6 +121,22 @@ static int update(UPDATE_FUNC_ARGS)
 					sim->part_change_type(ID(r),x+rx,y+ry,PT_WATR);
 					return 0;
 				}
+				// v0.28: keratin is cystine-rich; second BASE branch
+				else if (rt==PT_BASE && sim->rng.chance(1, 20))
+				{
+					//@ WOOL + BASE -> CYST + BRIN (keratin alkaline hydrolysis, cysteine)
+					sim->part_change_type(i,x,y,PT_CYST);
+					sim->part_change_type(ID(r),x+rx,y+ry,PT_BRIN);
+					return 0;
+				}
+				// v0.29: keratin hydrolysis yields valine; third BASE branch
+				else if (rt==PT_BASE && sim->rng.chance(1, 50))
+				{
+					//@ WOOL + BASE -> VALN + BRIN (keratin alkaline hydrolysis, valine)
+					sim->part_change_type(i,x,y,PT_VALN);
+					sim->part_change_type(ID(r),x+rx,y+ry,PT_BRIN);
+					return 0;
+				}
 				// WOOL + BLEA -> ASH + SALT (bleach destroys wool)
 				else if (rt==PT_BLEA && sim->rng.chance(1, 20))
 				{

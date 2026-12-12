@@ -115,6 +115,14 @@ static int update(UPDATE_FUNC_ARGS)
 					sim->part_change_type(ID(r),x+rx,y+ry,PT_WATR);
 					return 0;
 				}
+				// v0.32: ascorbate catabolism to oxalate; second O2 branch
+				else if (rt==PT_O2 && sim->rng.chance(1, 500))
+				{
+					//@ ASCO + O2 -> OXAL + WATR (ascorbate catabolism to oxalate proxy)
+					sim->part_change_type(i,x,y,PT_OXAL);
+					sim->part_change_type(ID(r),x+rx,y+ry,PT_WATR);
+					return 0;
+				}
 				// ASCO + RUST -> BRIN + BRIN (reductive dissolution of rust, Fe(II) solution proxy)
 				else if (rt==PT_RUST && sim->rng.chance(1, 100))
 				{

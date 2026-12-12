@@ -1043,3 +1043,120 @@ any push, because the syntax check stubs jsoncpp.
   frame 300, no crash. Render-bound as always;
   particle totals are not frame times. **No speedup
   or slowdown is measured or claimed** for v0.27.
+
+## v0.28 — amino-acid neighbour scans only; no measurement claimed
+
+- Build: 644/644 targets, exit 0, 14m21s, binary
+  56 MB (Meson, ninja -j1, `-Dstatic=prebuilt`
+  reusing the v0.17 workaround; /tmp/luapc present).
+  Target count 636 -> 644: +8 elements. Incremental
+  rebuilds after formation-rate tuning also exit 0.
+- New per-frame costs: the 8 new elements' updates
+  are per-particle neighbour scans with `rng.chance`
+  gates, same shape as v0.2–v0.27 (self-decarboxylation
+  spawn tries at most 4 neighbour cells, only on a
+  decomposition event); three of them fall back to
+  one `sim->photons` lookup when `pmap` is empty;
+  formation adds branches inside the existing
+  GELT/CASE/WOOL/HUMS/ETOH scans; 8 new `PropsForType`
+  rows are read once when the pair cache is built.
+  No new O(n^2) scan or allocation.
+- Xvfb new-elements scene reached frame 1200
+  (totals 28497 -> 18970) and both micro scenes
+  frame 300, no crash. Render-bound as always;
+  particle totals are not frame times. **No speedup
+  or slowdown is measured or claimed** for v0.28.
+
+## v0.29 — amino-acid neighbour scans only; no measurement claimed
+
+- Build: 651/651 targets, exit 0, 14m38s, binary
+  59 MB (Meson, ninja -j1, `-Dstatic=prebuilt`
+  reusing the v0.17 workaround; /tmp/luapc present).
+  Incremental rebuild after formation-rate tuning
+  also exit 0.
+- New per-frame costs: the 8 new elements' updates
+  are per-particle neighbour scans with `rng.chance`
+  gates, same shape as v0.2–v0.28 (self-decarboxylation
+  spawn tries at most 4 neighbour cells, only on a
+  decomposition event); no PHOT fallback this round;
+  formation adds branches inside the existing
+  ETOH/GELT/HUMS/CASE/WOOL scans; 8 new `PropsForType`
+  rows are read once when the pair cache is built.
+  No new O(n^2) scan or allocation.
+- Xvfb new-elements scene reached frame 1200
+  (totals 28493 -> 25999) and both micro scenes
+  frame 300, no crash. Render-bound as always;
+  particle totals are not frame times. **No speedup
+  or slowdown is measured or claimed** for v0.29.
+
+## v0.30 — nucleobase/pentose/ATP neighbour scans only; no measurement claimed
+
+- Build: 660/660 targets, exit 0, 14m56s, binary
+  57 MB (Meson, ninja -j1, `-Dstatic=prebuilt`
+  reusing the v0.17 workaround; /tmp/luapc
+  recreated). Incremental rebuild after
+  formation-rate tuning also exit 0.
+- New per-frame costs: the 8 new elements' updates
+  are per-particle neighbour scans with
+  `rng.chance` gates, same shape as v0.2–v0.29
+  (self-decomposition spawn tries at most 4
+  neighbour cells, only on a decomposition event);
+  three of them fall back to one `sim->photons`
+  lookup when `pmap` is empty; formation adds
+  branches inside the existing ETOH/HUMS/GLUC
+  scans; 8 new `PropsForType` rows are read once
+  when the pair cache is built. No new O(n^2) scan
+  or allocation.
+- Xvfb new-elements scene reached frame 1200
+  (totals 28493 -> 22560) and both micro scenes
+  frame 300, no crash. Render-bound as always;
+  particle totals are not frame times. **No speedup
+  or slowdown is measured or claimed** for v0.30.
+
+## v0.31 — hormone neighbour scans only; no measurement claimed
+
+- Build: 668/668 targets, exit 0, 14m50s, binary
+  57 MB (Meson, ninja -j1, `-Dstatic=prebuilt`
+  reusing the v0.17 workaround; /tmp/luapc present).
+  Target count 660 -> 668: +8 elements.
+- New per-frame costs: the 8 new elements' updates
+  are per-particle neighbour scans with
+  `rng.chance` gates, same shape as v0.2–v0.30
+  (self-decomposition spawn tries at most 4
+  neighbour cells, only on a decomposition event);
+  two of them fall back to one `sim->photons`
+  lookup when `pmap` is empty; formation adds
+  branches inside the existing TYRO/TRYP/CHOL
+  scans; 8 new `PropsForType` rows are read once
+  when the pair cache is built. No new O(n^2) scan
+  or allocation.
+- Xvfb new-elements scene reached frame 1200
+  (totals 28505 -> 19754) and both micro scenes
+  frame 300, no crash. Render-bound as always;
+  particle totals are not frame times. **No speedup
+  or slowdown is measured or claimed** for v0.31.
+
+## v0.32 — Krebs-cycle neighbour scans only; no measurement claimed
+
+- Build: 674/674 targets, exit 0, 17m56s, binary
+  145 MB (Meson, ninja -j1, `-Dstatic=prebuilt`
+  reusing the v0.17 workaround; /tmp/luapc recreated
+  after a VM restart, meson/ninja from ~/.local/bin).
+  Target count 668 -> 674 as reported by ninja this
+  run (+8 elements; count basis differs slightly from
+  the v0.31 run).
+- New per-frame costs: the 8 new elements' updates
+  are per-particle neighbour scans with `rng.chance`
+  gates, same shape as v0.2–v0.31 (self-decomposition
+  spawn tries at most 4 neighbour cells, only on a
+  decomposition event); one of them (OXAL) falls back
+  to one `sim->photons` lookup when `pmap` is empty;
+  formation adds branches inside the existing
+  GLUC/CITR/GLUT/ASCO scans; 8 new `PropsForType`
+  rows are read once when the pair cache is built.
+  No new O(n^2) scan or allocation.
+- Xvfb new-elements scene reached frame 1200
+  (totals 28501 -> 24132) and both micro scenes
+  frame 300, no crash. Render-bound as always;
+  particle totals are not frame times. **No speedup
+  or slowdown is measured or claimed** for v0.32.

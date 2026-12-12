@@ -97,12 +97,44 @@ static int update(UPDATE_FUNC_ARGS)
 					sim->part_change_type(ID(r),x+rx,y+ry,PT_SALT);
 					return 0;
 				}
+				// v0.28: alkaline hydrolysis yields alkali-soluble tyrosine; second BASE branch
+				else if (rt==PT_BASE && sim->rng.chance(1, 200))
+				{
+					//@ CASE + BASE -> TYRO + BRIN (casein alkaline hydrolysis, tyrosine)
+					sim->part_change_type(i,x,y,PT_TYRO);
+					sim->part_change_type(ID(r),x+rx,y+ry,PT_BRIN);
+					return 0;
+				}
+				// v0.29: alkaline hydrolysis yields aspartate; third BASE branch
+				else if (rt==PT_BASE && sim->rng.chance(1, 200))
+				{
+					//@ CASE + BASE -> ASPA + BRIN (casein alkaline hydrolysis, aspartate)
+					sim->part_change_type(i,x,y,PT_ASPA);
+					sim->part_change_type(ID(r),x+rx,y+ry,PT_BRIN);
+					return 0;
+				}
 				// CASE + ACID -> BRIN + WATR (protein hydrolysis, amino-acid solution proxy)
 				else if (rt==PT_ACID && sim->rng.chance(1, 200))
 				{
 					//@ CASE + ACID -> BRIN + WATR (protein hydrolysis, amino-acid solution proxy)
 					sim->part_change_type(i,x,y,PT_BRIN);
 					sim->part_change_type(ID(r),x+rx,y+ry,PT_WATR);
+					return 0;
+				}
+				// v0.28: casein acid hydrolysis yields lysine; second ACID branch
+				else if (rt==PT_ACID && sim->rng.chance(1, 200))
+				{
+					//@ CASE + ACID -> LYSN + BRIN (casein acid hydrolysis, lysine-rich)
+					sim->part_change_type(i,x,y,PT_LYSN);
+					sim->part_change_type(ID(r),x+rx,y+ry,PT_BRIN);
+					return 0;
+				}
+				// v0.29: casein is leucine-rich; third ACID branch
+				else if (rt==PT_ACID && sim->rng.chance(1, 200))
+				{
+					//@ CASE + ACID -> LEUC + BRIN (casein acid hydrolysis, leucine-rich)
+					sim->part_change_type(i,x,y,PT_LEUC);
+					sim->part_change_type(ID(r),x+rx,y+ry,PT_BRIN);
 					return 0;
 				}
 				// CASE + FATT -> LACT + WATR (milk-solids drying proxy, lactose-bearing powder)

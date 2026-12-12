@@ -428,6 +428,56 @@ inline const ThermalProps *PropsForType(int type)
 		{ PT_VITD, {  970.0f, 1700.0f,  0.15f, kNoTransitionC, kNoTransitionC } }, // cholecalciferol
 		{ PT_FOLA, { 1680.0f, 1300.0f,  0.15f, kNoTransitionC, kNoTransitionC } }, // folic acid
 		{ PT_THIA, { 1300.0f, 1400.0f,  0.15f, kNoTransitionC, kNoTransitionC } }, // thiamine
+		// v0.28 amino-acid elements (CRC/amino-acid references,
+		// 2-3 s.f.; powder-effective k for solid amino acids).
+		{ PT_GLYN, { 1610.0f, 1200.0f,  0.15f, kNoTransitionC, kNoTransitionC } }, // glycine
+		{ PT_ALAN, { 1420.0f, 1300.0f,  0.15f, kNoTransitionC, kNoTransitionC } }, // alanine
+		{ PT_LYSN, { 1100.0f, 1500.0f,  0.15f, kNoTransitionC, kNoTransitionC } }, // lysine
+		{ PT_CYST, { 1300.0f, 1300.0f,  0.15f, kNoTransitionC, kNoTransitionC } }, // cysteine
+		{ PT_TRYP, { 1340.0f, 1400.0f,  0.15f, kNoTransitionC, kNoTransitionC } }, // tryptophan
+		{ PT_GLUT, { 1460.0f, 1300.0f,  0.15f, kNoTransitionC, kNoTransitionC } }, // glutamic acid
+		{ PT_HIST, { 1500.0f, 1400.0f,  0.15f, kNoTransitionC, kNoTransitionC } }, // histidine
+		{ PT_TYRO, { 1460.0f, 1300.0f,  0.15f, kNoTransitionC, kNoTransitionC } }, // tyrosine
+		// v0.29 amino-acid elements (CRC/amino-acid references,
+		// 2-3 s.f.; powder-effective k for solid amino acids).
+		{ PT_PHEN, { 1290.0f, 1300.0f,  0.15f, kNoTransitionC, kNoTransitionC } }, // phenylalanine
+		{ PT_PROL, { 1350.0f, 1300.0f,  0.15f, kNoTransitionC, kNoTransitionC } }, // proline
+		{ PT_ARGN, { 1100.0f, 1400.0f,  0.15f, kNoTransitionC, kNoTransitionC } }, // arginine
+		{ PT_ASPA, { 1660.0f, 1300.0f,  0.15f, kNoTransitionC, kNoTransitionC } }, // aspartic acid
+		{ PT_SERI, { 1500.0f, 1300.0f,  0.15f, kNoTransitionC, kNoTransitionC } }, // serine
+		{ PT_THRN, { 1100.0f, 1300.0f,  0.15f, kNoTransitionC, kNoTransitionC } }, // threonine
+		{ PT_VALN, { 1320.0f, 1400.0f,  0.15f, kNoTransitionC, kNoTransitionC } }, // valine
+		{ PT_LEUC, { 1290.0f, 1400.0f,  0.15f, kNoTransitionC, kNoTransitionC } }, // leucine
+		// v0.30 nucleobase/pentose/ATP elements (CRC/biochemistry
+		// references, 2-3 s.f.; powder-effective k).
+		{ PT_ADEN, { 1450.0f, 1200.0f,  0.15f, kNoTransitionC, kNoTransitionC } }, // adenine
+		{ PT_GUAN, { 1600.0f, 1200.0f,  0.15f, kNoTransitionC, kNoTransitionC } }, // guanine
+		{ PT_CYTS, { 1550.0f, 1200.0f,  0.15f, kNoTransitionC, kNoTransitionC } }, // cytosine
+		{ PT_THYN, { 1300.0f, 1300.0f,  0.15f, kNoTransitionC, kNoTransitionC } }, // thymine
+		{ PT_URAC, { 1320.0f, 1300.0f,  0.15f, kNoTransitionC, kNoTransitionC } }, // uracil
+		{ PT_RIBO, { 1680.0f, 1300.0f,  0.15f, kNoTransitionC, kNoTransitionC } }, // ribose
+		{ PT_DEOX, { 1500.0f, 1300.0f,  0.15f, kNoTransitionC, kNoTransitionC } }, // deoxyribose
+		{ PT_ATPS, { 1700.0f, 1400.0f,  0.15f, kNoTransitionC, kNoTransitionC } }, // ATP
+		// v0.31 hormone/neurotransmitter elements (biochemistry
+		// references, 2-3 s.f.; powder-effective k).
+		{ PT_DOPA, { 1300.0f, 1300.0f,  0.15f, kNoTransitionC, kNoTransitionC } }, // dopamine
+		{ PT_ADRE, { 1400.0f, 1300.0f,  0.15f, kNoTransitionC, kNoTransitionC } }, // adrenaline
+		{ PT_SERO, { 1300.0f, 1300.0f,  0.15f, kNoTransitionC, kNoTransitionC } }, // serotonin
+		{ PT_MELA, { 1300.0f, 1300.0f,  0.15f, kNoTransitionC, kNoTransitionC } }, // melatonin
+		{ PT_THYR, { 1900.0f, 1000.0f,  0.15f, kNoTransitionC, kNoTransitionC } }, // thyroxine
+		{ PT_TEST, { 1200.0f, 1400.0f,  0.15f, kNoTransitionC, kNoTransitionC } }, // testosterone
+		{ PT_ESTR, { 1200.0f, 1400.0f,  0.15f, kNoTransitionC, kNoTransitionC } }, // estradiol
+		{ PT_CORT, { 1300.0f, 1400.0f,  0.15f, kNoTransitionC, kNoTransitionC } }, // cortisol
+		// v0.32 Krebs-cycle / organic-acid elements (CRC
+		// Handbook, biochemistry references, 2-3 s.f.).
+		{ PT_PYRU, { 1500.0f, 1200.0f,  0.15f, kNoTransitionC, kNoTransitionC } }, // sodium pyruvate
+		{ PT_LACO, { 1500.0f, 1200.0f,  0.15f, kNoTransitionC, kNoTransitionC } }, // calcium lactate
+		{ PT_ISOC, { 1600.0f, 1200.0f,  0.15f, kNoTransitionC, kNoTransitionC } }, // isocitrate salt
+		{ PT_AKET, { 1500.0f, 1200.0f,  0.15f, kNoTransitionC, kNoTransitionC } }, // alpha-ketoglutarate salt
+		{ PT_SUCC, { 1560.0f, 1200.0f,  0.15f, kNoTransitionC, kNoTransitionC } }, // succinic acid
+		{ PT_FUMA, { 1630.0f, 1100.0f,  0.15f, kNoTransitionC, kNoTransitionC } }, // fumaric acid
+		{ PT_MALC, { 1600.0f, 1200.0f,  0.15f, kNoTransitionC, kNoTransitionC } }, // malic acid
+		{ PT_OXAL, { 1900.0f, 1100.0f,  0.15f, kNoTransitionC, kNoTransitionC } }, // oxalic acid dihydrate
 		// NOT in the table (deliberate): FIRE / PLSM / SMKE / EXOT.
 		// Their vanilla HeatConduct (88 / 5 / 88 / 250) makes the
 		// fallback give them metal-like k, which is wrong for a gas

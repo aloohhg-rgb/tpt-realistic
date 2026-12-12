@@ -4118,3 +4118,418 @@ extraction-residue proxies, VITD covers D2 and
 D3, dioxygenase/microbial enzymes and the photon
 light field are compressed, and CARO/ERGO/VITD
 stay powder above their melting points.
+
+## Round 28 — 8 new elements, 72 reactions, amino acids (v0.28)
+
+Full table, equations, sources, proxies, dead-gate
+check and test numbers in
+[REALISM-elements-v28.md](sandbox://workspace/tpt-realistic/REALISM-elements-v28.md).
+
+### 28.1 New elements (8, IDs 404–411) and reactions (72)
+
+| ID | Element | Type | Key real properties |
+|----|---------|------|---------------------|
+| 404 | GLYN — glycine | powder | simplest amino acid, copper chelate, peptide condensation |
+| 405 | ALAN — alanine | powder | microbial deamination to pyruvate proxy |
+| 406 | LYSN — lysine | powder | basic, fastest Maillard (epsilon-amino), very soluble |
+| 407 | CYST — cysteine | powder | thiol, iodine to disulfide, metal binding, H2S on heating |
+| 408 | TRYP — tryptophan | powder | indole, acid/light-labile |
+| 409 | GLUT — glutamic acid | powder | acidic, alkali salt is MSG, slowest Maillard |
+| 410 | HIST — histidine | powder | imidazole, strong Cu/Ni chelation |
+| 411 | TYRO — tyrosine | powder | phenolic, least soluble, melanin/iodotyrosine |
+
+72 reactions (64 in the new elements, 8 each, + 8
+integration in GELT/CASE x2/WOOL/HUMS x2/ETOH x2), all
+temperature gates verified reachable (v0.7 dead-gate
+rule; eight ITH powders, Maillard gates 400–440 K
+below every self gate, ALAN/LYSN burning windows
+below their self gates; PHOT branches read the
+photons map, not pmap).
+
+### 28.2 Solubility/Maillard/decarboxylation ladders (system deepened)
+
+The chain reaches protein monomers. WATR solubility
+is a ladder in real order LYSN 1/20 > GLYN 1/50 >
+ALAN/HIST 1/100 > TRYP/GLUT 1/200 > CYST 1/500 >
+TYRO 1/1000, and acid/base flips it structurally:
+basic LYSN fastest in ACID (lysine HCl), acidic
+GLUT fastest in BASE (MSG), phenolic TYRO only in
+BASE. Maillard browning with GLUC runs by
+amino-group availability: LYSN 1/50, GLYN/CYST 1/100
+(CYST vents H2S), ALAN/TRYP/TYRO 1/200, GLUT 1/500.
+Thermal decarboxylation names the biogenic amines
+(methylamine, ethylamine, cadaverine, tryptamine,
+GABA, histamine, tyramine as GAS proxy + CO2); CYST
+vents H2S instead. Hydrolysis closes the protein
+loop: GELT/CASE/WOOL + ACID/BASE yield the amino
+acids their proteins are rich in, GLYN condenses
+back toward GELT when hot. Neutral parcels, no pH
+change; thermal table gained the 8 v0.28 rows.
+Reaction-site arithmetic only.
+
+### 28.3 Build + headless tests (v0.28)
+
+- **Build:** Meson `-Dstatic=prebuilt` (v0.17
+  workaround, `/tmp/luapc` present), `ninja -j1
+  powder`: **644/644, exit 0, 14m21s, binary
+  56 MB**; incremental rebuilds after formation-rate
+  tuning also exit 0. Runtime IDs GLYN 404 …
+  TYRO 411.
+- **New-elements scene** (`run-v28-new/`, Xvfb):
+  frame 1200, "done", no crash; totals 28497 ->
+  19557 (600) -> 18970 (1200); all 8 present at
+  frame 1. By frame 1200: GLYN -> 1292, ALAN -> 290,
+  LYSN -> 79 (most soluble), CYST -> 442, TRYP ->
+  751, GLUT -> 1423, HIST -> 819, TYRO -> 1718
+  (least soluble), BRIN 3956, SALT 915. Screenshot
+  `screenshot-v28-600.png`. Caveat: rows mix.
+- **Micro scene** (`run-v28-micro/`, frame 300,
+  "done"): hot blocks ~1003 each — GLYN 540 K -> 6,
+  ALAN 550 K -> 234, LYSN 500 K -> 44, CYST 500 K
+  -> 38, TRYP 540 K -> 50, GLUT 490 K -> 41, HIST
+  540 K -> 59, TYRO 560 K -> 191, GAS 1272, H2S 965.
+- **Formation micro scene** (`run-v28-micro2/`,
+  frame 300, "done"): GLYN 0 -> 41, ALAN 0 -> 119,
+  LYSN 1 -> 76, CYST 2 -> 5 (contact-limited),
+  TRYP 0 -> 25, GLUT 0 -> 27, HIST 2 -> 4, TYRO
+  1 -> 38.
+
+### 28.4 Totals after v0.28
+
+216 new elements (208 through v0.27 + 8) and 1381
+new reactions (1309 + 72). Known limits from §7.5
+otherwise stand; BRIN/GAS/SOOT/ACOH/GELT are
+solution-salt-chelate/biogenic-amine/Maillard-
+melanoidin-melanine/pyruvate-photooxidation/peptide
+proxies, enzymes and protein composition are
+compressed, and the amino acids decompose rather
+than melt.
+
+## Round 29 — 8 new elements, 72 reactions, amino acids part 2 (v0.29)
+
+Full table, equations, sources, proxies, dead-gate
+check and test numbers in
+[REALISM-elements-v29.md](sandbox://workspace/tpt-realistic/REALISM-elements-v29.md).
+
+### 29.1 New elements (8, IDs 412–419) and reactions (72)
+
+| ID | Element | Type | Key real properties |
+|----|---------|------|---------------------|
+| 412 | PHEN — phenylalanine | powder | aromatic hydrophobic, ring ozonolysis, aspartame partner |
+| 413 | PROL — proline | powder | secondary amine, most soluble, slowest Maillard, collagen-rich |
+| 414 | ARGN — arginine | powder | most basic, guanidinium, deiminase vents AMMO |
+| 415 | ASPA — aspartic acid | powder | acidic, alkali salt fast, decarboxylates to ALAN proxy |
+| 416 | SERI — serine | powder | hydroxyl, dehydratase to pyruvate proxy + AMMO |
+| 417 | THRN — threonine | powder | hydroxyl, aldolase to GLYN + acetaldehyde proxy |
+| 418 | VALN — valine | powder | branched-chain hydrophobic, burns below self gate |
+| 419 | LEUC — leucine | powder | branched-chain, Ehrlich pathway fusel alcohol proxy |
+
+72 reactions (64 in the new elements, 8 each, + 8
+integration in ETOH x2/GELT/HUMS x2/CASE x2/WOOL),
+all temperature gates verified reachable (v0.7
+dead-gate rule; eight ITH powders, Maillard gates
+420–450 K below every self gate, VALN/LEUC burning
+windows below their self gates, ASPA+PHEN aspartame
+gate 350 K below both self gates; no PHOT branches).
+
+### 29.2 Side-chain class ladders (system deepened)
+
+The chain completes the common protein amino acids.
+Side-chain class is structural: basic ARGN fastest
+in ACID (1/20) and slowest in BASE (1/1000), acidic
+ASPA the mirror (BASE 1/20, no ACID branch),
+hydroxyl SERI/THRN split by enzymes (dehydratase,
+aldolase), hydrophobic PHEN/VALN/LEUC sparingly
+soluble but ETOH-soluble, secondary-amine PROL the
+solubility pole (WATR 1/10) yet slowest Maillard
+(1/1000). Thermal decarboxylation names the
+biogenic amines (phenethylamine, pyrrolidine,
+agmatine, ethanolamine, aminopropanol,
+isobutylamine, isoamylamine as GAS proxy + CO2);
+ASPA instead gives beta-alanine (ALAN proxy), and
+ASPA + PHEN condenses to the aspartame proxy when
+warm. Neutral parcels, no pH change; thermal table
+gained the 8 v0.29 rows. Reaction-site arithmetic
+only.
+
+### 29.3 Build + headless tests (v0.29)
+
+- **Build:** Meson `-Dstatic=prebuilt` (v0.17
+  workaround, `/tmp/luapc` present), `ninja -j1
+  powder`: **651/651, exit 0, 14m38s, binary
+  59 MB**; incremental rebuild after formation-rate
+  tuning also exit 0. Runtime IDs PHEN 412 …
+  LEUC 419.
+- **New-elements scene** (`run-v29-new/`, Xvfb):
+  frame 1200, "done", no crash; totals 28493 ->
+  26124 (600) -> 25999 (1200); all 8 present at
+  frame 1. By frame 1200: PHEN 2440, PROL 195
+  (most soluble), ARGN 2373, ASPA 2040, SERI 573,
+  THRN 520, VALN 2142, LEUC 2476, BRIN 4930,
+  SALT 1115. Screenshot `screenshot-v29-600.png`.
+  Caveat: rows settle apart, late counts plateau.
+- **Micro scene** (`run-v29-micro/`, frame 300,
+  "done"): hot blocks ~1003 each — PHEN 550 K ->
+  459, PROL 490 K -> 50, ARGN 500 K -> 45, ASPA
+  540 K -> 46, SERI 500 K -> 43, THRN 530 K -> 81,
+  VALN 580 K -> 460, LEUC 550 K -> 55, GAS 2377,
+  CO2 4042, ALAN 156.
+- **Formation micro scene** (`run-v29-micro2/`,
+  frame 300, "done"): PHEN 0 -> 80, PROL 2 -> 5,
+  ARGN 2 -> 3, ASPA 1 -> 23, SERI 0 -> 70, THRN
+  1 -> 1, VALN 0 -> 1, LEUC 0 -> 62
+  (PROL/ARGN/THRN/VALN contact-limited, masked by
+  product dissolution).
+
+### 29.4 Totals after v0.29
+
+224 new elements (216 through v0.28 + 8) and 1453
+new reactions (1381 + 72). Known limits from §7.5
+otherwise stand; BRIN/GAS/SOOT/ACOH/ALAN/ETOH are
+solution-salt-chelate-aspartame/biogenic-amine/
+Maillard-melanoidin/pyruvate-acetaldehyde/
+beta-alanine/isoamyl-alcohol proxies, enzymes and
+protein composition are compressed, and the amino
+acids decompose rather than melt.
+
+## Round 30 — 8 new elements, 71 reactions, nucleobases + pentose sugars + ATP (v0.30)
+
+Full table, equations, sources, proxies, dead-gate
+check and test numbers in
+[REALISM-elements-v30.md](sandbox://workspace/tpt-realistic/REALISM-elements-v30.md).
+
+### 30.1 New elements (8, IDs 420–427) and reactions (71)
+
+| ID | Element | Type | Key real properties |
+|----|---------|------|---------------------|
+| 420 | ADEN — adenine | powder | purine, very sparingly soluble, A-T/A-U pairing |
+| 421 | GUAN — guanine | powder | purine, almost insoluble, alkali-soluble, G-C strongest pair |
+| 422 | CYTS — cytosine | powder | pyrimidine, deaminates to URAC, photohydrate |
+| 423 | THYN — thymine | powder | DNA base (THYM is thymol), acidic NH, UV photodimer |
+| 424 | URAC — uracil | powder | RNA base, acidic NH, catabolism/methylation |
+| 425 | RIBO — ribose | powder | RNA pentose, very soluble, fastest Maillard sugar |
+| 426 | DEOX — deoxyribose | powder | DNA pentose, no 2'-OH, slower Maillard/fermentation |
+| 427 | ATPS — ATP | powder | energy currency, acid-labile, alkali-stable hydrolysis |
+
+71 reactions (64 in the new elements, 8 each, + 7
+integration in ETOH x2/HUMS x3/GLUC x2; DEOX
+formation is the reductase branch in RIBO), all
+temperature gates verified reachable (v0.7 dead-gate
+rule; eight ITH powders, Maillard gates 400 K below
+the 420 K pentose self gates, THYN burning window
+below its self gate, nucleoside gates 320 K below
+every partner self gate; PHOT branches read
+`sim->photons`).
+
+### 30.2 Nucleic-acid chemistry (system deepened)
+
+Pairing strength is structural: G-C (three hydrogen
+bonds) 1/50, A-T/A-U (two) 1/200, mismatches have
+no branch. Acid/base solubility inverts by ring
+chemistry: purines/CYTS dissolve in ACID, THYN/URAC
+carry an acidic NH and dissolve in BASE instead;
+GUAN is the water-solubility floor yet
+alkali-soluble. Deamination is the mutation pathway
+(CYTS -> URAC by enzyme or hot water, ADEN/GUAN
+vent AMMO), URAC is catabolised to the beta-alanine
+proxy or methylated to THYN, and UV lesions split
+THYN photodimerisation (1/200) from CYTS/URAC
+photohydration (1/500). Pentoses split on the
+2'-OH: RIBO fastest Maillard/fermentation, DEOX
+slower at both. ATPS hydrolysis is acid-labile and
+alkali-stable, with Ca-ATP chelation and yeast
+salvage to ADEN. Neutral parcels, no pH change;
+thermal table gained the 8 v0.30 rows.
+Reaction-site arithmetic only.
+
+### 30.3 Build + headless tests (v0.30)
+
+- **Build:** Meson `-Dstatic=prebuilt` (v0.17
+  workaround, `/tmp/luapc` recreated), `ninja -j1
+  powder`: **660/660, exit 0, 14m56s, binary
+  57 MB**; incremental rebuild after formation-rate
+  tuning also exit 0. Runtime IDs ADEN 420 …
+  ATPS 427.
+- **New-elements scene** (`run-v30-new/`, Xvfb):
+  frame 1200, "done", no crash; totals 28493 ->
+  23322 (600) -> 22560 (1200); all 8 present at
+  frame 1. By frame 1200: ADEN 952, GUAN 859,
+  CYTS 808, THYN 451, URAC 699, RIBO 2, DEOX 4,
+  ATPS 2462, BRIN 8937, SALT 932. Screenshot
+  `screenshot-v30-600.png`. Caveat: rows mix.
+- **Micro scene** (`run-v30-micro/`, frame 300,
+  "done"): hot blocks ~1003 each — ADEN 620 K ->
+  11, GUAN 620 K -> 553, CYTS 580 K -> 441,
+  THYN 580 K -> 368, URAC 600 K -> 14, RIBO 440 K
+  -> 50, DEOX 440 K -> 19, ATPS 480 K -> 56,
+  AMMO 1172, SOOT 4903.
+- **Formation micro scene** (`run-v30-micro2/`,
+  frame 300, "done", after rate tuning): ADEN
+  6 -> 13, GUAN 5 -> 9, CYTS 1 -> 19, THYN 2 -> 64,
+  URAC 2 -> 332, ATPS 0 -> 24; RIBO/DEOX formation
+  contact-limited and masked by rapid pentose
+  dissolution/reaction.
+
+### 30.4 Totals after v0.30
+
+232 new elements (224 through v0.29 + 8) and 1524
+new reactions (1453 + 71). Known limits from §7.5
+otherwise stand; BRIN/ACOH/ALAN/DYST/ASH are
+solution-salt-base-pair-nucleoside-photolesion-ADP/
+furfural/beta-alanine/residue proxies, enzymes and
+DNA/RNA polymers are compressed, and the nucleobases
+decompose rather than melt.
+
+## Round 31 — 8 new elements, 69 reactions, hormones + neurotransmitters (v0.31)
+
+Full table, equations, sources, proxies, dead-gate
+check and test numbers in
+[REALISM-elements-v31.md](sandbox://workspace/tpt-realistic/REALISM-elements-v31.md).
+
+### 31.1 New elements (8, IDs 428–435) and reactions (69)
+
+| ID | Element | Type | Key real properties |
+|----|---------|------|---------------------|
+| 428 | DOPA — dopamine | powder | catecholamine, autoxidises, iron chelate |
+| 429 | ADRE — adrenaline | powder | fight-or-flight, fastest autoxidation |
+| 430 | SERO — serotonin | powder | indoleamine, from tryptophan |
+| 431 | MELA — melatonin | powder | sleep hormone, antioxidant, photodegrades |
+| 432 | THYR — thyroxine | powder | 4 iodine atoms, alkali-soluble, deiodinates |
+| 433 | TEST — testosterone | powder | androgen steroid, aromatises to ESTR |
+| 434 | ESTR — estradiol | powder | phenolic estrogen, phenolate in alkali |
+| 435 | CORT — cortisol | powder | glucocorticoid, enzyme-inactivated |
+
+69 reactions (64 in the new elements, 8 each, + 5
+integration in TYRO x2/TRYP/CHOL x2; ADRE/MELA/ESTR
+formation inside DOPA/SERO/TEST), all temperature
+gates verified reachable (v0.7 dead-gate rule; eight
+ITH powders, no hot neighbour gates; PHOT branches
+read `sim->photons`).
+
+### 31.2 Endocrine biosynthesis (system deepened)
+
+Three precursor trees run end to end: tyrosine ->
+DOPA -> ADRE and tyrosine + iodine -> THYR;
+tryptophan -> SERO -> MELA; cholesterol -> TEST/CORT
+with TEST aromatising to ESTR consuming O2.
+Solubility follows structure (amine hydrochlorides in
+ACID, phenolates THYR/ESTR in BASE, steroids the
+water floor but ETOH-soluble) and oxidation follows
+the ring (catecholamines fastest, MELA antioxidant
+floor in air yet fastest peroxide scavenger). THYR
+vents IODN on decomposition/deiodination. Neutral
+parcels, no pH change; thermal table gained the 8
+v0.31 rows. Reaction-site arithmetic only.
+
+### 31.3 Build + headless tests (v0.31)
+
+- **Build:** Meson `-Dstatic=prebuilt` (v0.17
+  workaround, `/tmp/luapc` present), `ninja -j1
+  powder`: **668/668, exit 0, 14m50s, binary
+  57 MB**. Runtime IDs DOPA 428 … CORT 435.
+- **New-elements scene** (`run-v31-new/`, Xvfb):
+  frame 1200, "done", no crash; totals 28505 ->
+  20494 (600) -> 19754 (1200); all 8 present at
+  frame 1. By frame 1200: DOPA 570, ADRE 2091,
+  SERO 1412, MELA 492, THYR 2486, TEST 1443,
+  ESTR 1441, CORT 2384, BRIN 1541, SALT 878.
+  Screenshot `screenshot-v31-600.png`.
+- **Micro scene** (`run-v31-micro/`, frame 300,
+  "done"): hot blocks 1003 each — DOPA 520 K -> 1,
+  ADRE 560 K -> 60, SERO 540 K -> 48, MELA 520 K
+  -> 52, THYR 580 K -> 7, TEST 540 K -> 55,
+  ESTR 560 K -> 52, CORT 580 K -> 146,
+  AMMO 1262, SOOT 5610, CO2 1723.
+- **Formation micro scene** (`run-v31-micro2/`,
+  frame 300, "done"): ADRE 0 -> 61, MELA 0 -> 11,
+  THYR 0 -> 11, ESTR 0 -> 16, CORT 0 -> 9;
+  DOPA/SERO/TEST seeded as substrates.
+
+### 31.4 Totals after v0.31
+
+240 new elements (232 through v0.30 + 8) and 1593
+new reactions (1524 + 69). Known limits from §7.5
+otherwise stand; BRIN/SOOT/DYST are
+solution-salt-chelate-T3-cortisone/melanin-
+adrenochrome/enzyme-residue proxies, enzymes and
+biosynthetic intermediates are compressed, and the
+hormones decompose rather than melt.
+
+## Round 32 — 8 new elements, 68 reactions, Krebs cycle + organic acids (v0.32)
+
+Full table, equations, sources, proxies, dead-gate
+check and test numbers in
+[REALISM-elements-v32.md](sandbox://workspace/tpt-realistic/REALISM-elements-v32.md).
+
+### 32.1 New elements (8, IDs 436–443) and reactions (68)
+
+| ID | Element | Type | Key real properties |
+|----|---------|------|---------------------|
+| 436 | PYRU — sodium pyruvate | powder | glycolysis end product, very soluble salt |
+| 437 | LACO — calcium lactate | powder | fermentation product, acid gives lactic acid |
+| 438 | ISOC — isocitrate salt | powder | Krebs intermediate, decarboxylates to AKET |
+| 439 | AKET — alpha-ketoglutarate | powder | Krebs/nitrogen hub, aminated to GLUT |
+| 440 | SUCC — succinic acid | powder | mp 185 °C, moderately soluble, to FUMA |
+| 441 | FUMA — fumaric acid | powder | sparingly soluble, ethanol-soluble, hydrates |
+| 442 | MALC — malic acid | powder | apple acid, very soluble, dehydrates to FUMA |
+| 443 | OXAL — oxalic acid dihydrate | powder | Ca oxalate precipitate, Fe chelate, CO + CO2 |
+
+68 reactions (64 in the new elements, 8 each, + 4
+integration in GLUC/CITR/GLUT/ASCO), all temperature
+gates verified reachable (v0.7 dead-gate rule; eight
+ITH powders, thermal ISOC/AKET/MALC products form
+below their own gates; OXAL PHOT branch reads
+`sim->photons`).
+
+### 32.2 Krebs cycle closure (system deepened)
+
+The cycle runs end to end with an energy cost at
+every enzyme step: GLUC -> PYRU -> CITR (spends ATPS)
+-> ISOC -> AKET -> SUCC -> FUMA -> MALC -> CITR,
+each YEST step converting yeast to DYST so the loop
+cannot run for free. Thermal decarboxylation
+shortcuts vent CO2, MALC dehydrates back to FUMA
+when hot, and nitrogen ties in at AKET + AMMO ->
+GLUT / GLUT -> AKET. Solubility follows the real
+acids (MALC fastest, FUMA the floor but
+ethanol-soluble, free acids fast in BASE and near-non
+in ACID, salts release liquid acids in ACID). OXAL
+is the ascorbate-catabolism end product outside the
+cycle. Neutral parcels, no pH change; thermal table
+gained the 8 v0.32 rows. Reaction-site arithmetic
+only.
+
+### 32.3 Build + headless tests (v0.32)
+
+- **Build:** Meson `-Dstatic=prebuilt` (v0.17
+  workaround, `/tmp/luapc` recreated after VM
+  restart), `ninja -j1 powder`: **674/674, exit 0,
+  17m56s, binary 145 MB**. Runtime IDs PYRU 436 …
+  OXAL 443.
+- **New-elements scene** (`run-v32-new/`, Xvfb):
+  frame 1200, "done", no crash; totals 28501 ->
+  24377 (600) -> 24132 (1200); all 8 present at
+  frame 1. By frame 1200: PYRU 444, LACO 1710,
+  ISOC 2239, AKET 2001, SUCC 820, FUMA 1013,
+  MALC 2547, OXAL 2379, BRIN 4100, SALT 409.
+  Screenshot `screenshot-v32-600.png`.
+- **Micro scene** (`run-v32-micro/`, frame 300,
+  "done"): hot blocks 1003 each — PYRU 560 K -> 43,
+  LACO 540 K -> 51, ISOC 520 K -> 454, AKET 540 K
+  -> 729, SUCC 580 K -> 880, FUMA 580 K -> 1045,
+  MALC 470 K -> 52, OXAL 480 K -> 39, CO2 3525,
+  SOOT 2115, CMON 416.
+- **Formation micro scene** (`run-v32-micro2/`,
+  frame 300, "done"): LACO 0 -> 15, ISOC 1 -> 11,
+  AKET 0 -> 11, OXAL 0 -> 24 (PYRU/SUCC/FUMA/MALC
+  seeded as substrates).
+
+### 32.4 Totals after v0.32
+
+248 new elements (240 through v0.31 + 8) and 1661
+new reactions (1593 + 68). Known limits from §7.5
+otherwise stand; BRIN/CALC/DYST/GAS are
+solution-salt-chelate/calcium-oxalate/enzyme-residue/
+acetaldehyde proxies, enzymes and acetyl-CoA/
+oxaloacetate intermediates are compressed, and the
+acids decompose rather than melt.

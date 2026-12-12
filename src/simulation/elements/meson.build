@@ -540,6 +540,58 @@ simulation_elem_names = [
 	'VITD',
 	'FOLA',
 	'THIA',
+	# Realistic fork v0.28 (new elements): appended at the end
+	# so every existing element keeps its ID and old saves
+	# still load. IDs 404-411 (ID = list index + 1: the
+	# disabler() entry above EMBR occupies ID 146 - see
+	# build/src/ElementNumbers.h, not the list index, for the
+	# true IDs).
+	'GLYN',
+	'ALAN',
+	'LYSN',
+	'CYST',
+	'TRYP',
+	'GLUT',
+	'HIST',
+	'TYRO',
+	'PHEN',
+	'PROL',
+	'ARGN',
+	'ASPA',
+	'SERI',
+	'THRN',
+	'VALN',
+	'LEUC',
+	# Realistic fork v0.30 (nucleobases, pentose sugars, ATP):
+	# IDs 420-427, appended so existing IDs are unchanged.
+	'ADEN',
+	'GUAN',
+	'CYTS',
+	'THYN',
+	'URAC',
+	'RIBO',
+	'DEOX',
+	'ATPS',
+	# Realistic fork v0.31 (hormones, neurotransmitters):
+	# IDs 428-435, appended so existing IDs are unchanged.
+	'DOPA',
+	'ADRE',
+	'SERO',
+	'MELA',
+	'THYR',
+	'TEST',
+	'ESTR',
+	'CORT',
+	# Realistic fork v0.32 (Krebs cycle, organic acids):
+	# IDs 436-443, appended so existing IDs are unchanged.
+	'PYRU',
+	'LACO',
+	'ISOC',
+	'AKET',
+	'SUCC',
+	'FUMA',
+	'MALC',
+	'OXAL',
 ]
 
 simulation_elem_src = []

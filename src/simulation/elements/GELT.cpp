@@ -142,12 +142,28 @@ static int update(UPDATE_FUNC_ARGS)
 					sim->part_change_type(ID(r),x+rx,y+ry,PT_WATR);
 					return 0;
 				}
+				// v0.29: collagen is proline-rich; second BASE branch
+				else if (rt==PT_BASE && sim->rng.chance(1, 50))
+				{
+					//@ GELT + BASE -> PROL + BRIN (collagen alkaline hydrolysis, proline-rich)
+					sim->part_change_type(i,x,y,PT_PROL);
+					sim->part_change_type(ID(r),x+rx,y+ry,PT_BRIN);
+					return 0;
+				}
 				// GELT + ACID -> SALT + WATR (acid hydrolysis)
 				else if (rt==PT_ACID && sim->rng.chance(1, 100))
 				{
 					//@ GELT + ACID -> SALT + WATR (acid hydrolysis)
 					sim->part_change_type(i,x,y,PT_SALT);
 					sim->part_change_type(ID(r),x+rx,y+ry,PT_WATR);
+					return 0;
+				}
+				// v0.28: gelatin is ~1/3 glycine; second ACID branch
+				else if (rt==PT_ACID && sim->rng.chance(1, 200))
+				{
+					//@ GELT + ACID -> GLYN + BRIN (gelatin acid hydrolysis, glycine-rich)
+					sim->part_change_type(i,x,y,PT_GLYN);
+					sim->part_change_type(ID(r),x+rx,y+ry,PT_BRIN);
 					return 0;
 				}
 				// GELT + BLEA -> ASH + SALT (bleach damage)
